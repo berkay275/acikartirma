@@ -1,0 +1,28 @@
+{
+  "id": "/acikartirma/",
+  "name": "Açık Artırma Arenası",
+  "short_name": "Açık Artırma",
+  "description": "5v5 Kör Açık Artırma ve Yapay Zeka Jürisi oyunu",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
+  "lang": "tr",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
