@@ -416,6 +416,7 @@
               <span class="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-black text-xs flex items-center justify-center shrink-0">1</span>
               <h3 id="arenaP1Name" class="font-extrabold text-sm sm:text-base text-white truncate">1. Oyuncu</h3>
               <span id="p1YouTag" class="hidden px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-black">SEN</span>
+              <span id="p1FullTag" class="hidden px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-black shrink-0">5/5 KADRO DOLU</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <span id="arenaP1Money" class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-extrabold">💰 20</span>
@@ -446,6 +447,7 @@
               <span class="w-7 h-7 rounded-lg bg-purple-500/20 border border-purple-500/40 text-purple-300 font-black text-xs flex items-center justify-center shrink-0">2</span>
               <h3 id="arenaP2Name" class="font-extrabold text-sm sm:text-base text-white truncate">2. Oyuncu</h3>
               <span id="p2YouTag" class="hidden px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[10px] font-black">SEN</span>
+              <span id="p2FullTag" class="hidden px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-black shrink-0">5/5 KADRO DOLU</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <span id="arenaP2Money" class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-extrabold">💰 20</span>
@@ -472,6 +474,10 @@
 
       <!-- 3D KART SAHNESİ & TEKLİF KONTROLLERİ -->
       <section id="auctionStageSection" class="panel-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+
+        <!-- 5/5 DOLU OYUNCU SONRASI BİLGİ ŞERİDİ -->
+        <div id="freeClaimBanner" class="hidden rounded-xl px-4 py-3 bg-gradient-to-r from-emerald-950/80 via-amber-950/60 to-emerald-950/80 border border-amber-400/55 text-amber-200 text-xs sm:text-sm font-bold text-center">
+        </div>
 
         <!-- 3D Flip Card -->
         <div class="flip-scene">
@@ -537,6 +543,18 @@
           <div id="reverseBanner" class="hidden rounded-xl px-3.5 py-2.5 bg-gradient-to-r from-rose-950/80 to-orange-950/80 border border-rose-500/50 text-rose-200 text-xs font-bold text-center">
             💣 TERS AÇIK ARTIRMA AKTİF: Kazanan teklif sahibi parayı öder, kart <strong>RAKİBİN</strong> kadrosuna 0 paraya zorla eklenir!
           </div>
+        </div>
+
+        <!-- =====================================================
+             TEKLİF PANELİ 0: 5/5 SONRASI TEK TEK BEDAVA ALIM
+             ===================================================== -->
+        <div id="freeClaimPanel" class="hidden rounded-xl p-5 bg-emerald-950/30 border border-emerald-500/45 flex-col items-center text-center gap-3">
+          <p id="freeClaimSubtext" class="text-xs sm:text-sm text-emerald-200 font-semibold"></p>
+          <button id="freeClaimBtn" type="button" class="w-full max-w-md btn-gold py-3.5 px-6 rounded-xl font-black text-sm sm:text-base flex items-center justify-center gap-2">
+            <span>🎁</span>
+            <span id="freeClaimBtnText">Bedavadan Al (0 Para)</span>
+          </button>
+          <p id="freeClaimWaitText" class="hidden text-xs sm:text-sm text-amber-300 font-bold"></p>
         </div>
 
         <!-- =====================================================
@@ -874,7 +892,7 @@
         <button type="button" onclick="closeModal('rulesModal')" class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 font-bold">✕</button>
       </div>
       <ul class="text-xs sm:text-sm text-slate-300 space-y-2 list-disc pl-5 leading-relaxed">
-        <li><strong class="text-white">5-5 Kadro:</strong> 10 tur sonunda her iki oyuncu tam 5 madde toplar. Biri 5'e ulaşınca kalan kartlar otomatik olarak diğer oyuncuya 0 paraya geçer.</li>
+        <li><strong class="text-white">5-5 Kadro:</strong> 10 tur sonunda her iki oyuncu tam 5 madde toplar. Bir oyuncu 5/5 kadrosunu tamamladığında kilitlenir; kalan kartlar yine tek tek kapalı gelip açılarak <strong>0 Para (Bedava)</strong> ile diğer oyuncuya verilir.</li>
         <li><strong class="text-amber-300">Canlı Açık Artırma:</strong> İstediğin kadar artırma yapabilirsin! Bir oyuncu artırdığında tur otomatik bitmez; karşı taraf daha yüksek teklif verebilir veya <strong>🏳️ Çekil / Rakibe Bırak</strong> diyerek turu bitirir (Süreli Mod açıksa süre 0 olunca biter).</li>
         <li><strong class="text-emerald-300">Kalan Para Önemsizdir:</strong> Oyun sonunda artan paranın puanlamaya <strong>hiçbir etkisi yoktur</strong>. Jüri sadece 5'li kadroların kalitesini puanlar.</li>
         <li><strong class="text-sky-300">🔍 Röntgen:</strong> Sadece kullanan oyuncuya gizli ekranda bir sonraki turun kartının İyi / Orta / Kötü seviyesini gösterir.</li>
@@ -1842,11 +1860,35 @@ KURALLAR:
 
     function currentItem() { return state.deck[state.round - 1]; }
 
+    // Bir oyuncu 5/5 dolduysa kalan oyuncunun numarasını (1 veya 2) döndürür, yoksa 0
+    function getFreeClaimTarget() {
+      const p1Full = state.players[1].items.length >= 5;
+      const p2Full = state.players[2].items.length >= 5;
+      if (p1Full && !p2Full) return 2;
+      if (p2Full && !p1Full) return 1;
+      return 0;
+    }
+
+    // 5/5 sonrası tek tek bedava alım işlemi
+    function claimFreeItem() {
+      const targetNum = getFreeClaimTarget();
+      if (!targetNum || !state.revealed || state.finished) return;
+      if (isOnline() && state.myPlayerNum !== targetNum && state.myPlayerNum !== 1) return;
+
+      const lockKey = state.roundLockId;
+      if (resolvingRoundKey === lockKey) return;
+      resolvingRoundKey = lockKey;
+
+      pushHistory();
+      executeTransfer(targetNum, 0, '(5/5 sonrası bedava alım)');
+    }
+
     // ---------------------------------------------------------
     // 13. KART AÇMA, RÖNTGEN, YAK/VETO, KARŞIYA KİTLE
     // ---------------------------------------------------------
     function revealCard() {
       if (state.finished || state.revealed) return;
+      const freeTarget = getFreeClaimTarget();
       pushHistory();
       FX.play('reveal');
       state.revealed = true;
@@ -1855,10 +1897,10 @@ KURALLAR:
       state.live = {
         highestBid: 0,
         highestBidder: 0,
-        deadline: state.activeSettings.timed ? Date.now() + state.activeSettings.timerSec * 1000 : 0
+        deadline: (!freeTarget && state.activeSettings.timed) ? Date.now() + state.activeSettings.timerSec * 1000 : 0
       };
       state.blind = {
-        phase: state.activeSettings.bidStyle === 'blind' ? 'p1_input' : 'idle',
+        phase: (!freeTarget && state.activeSettings.bidStyle === 'blind') ? 'p1_input' : 'idle',
         p1Bid: 0, p2Bid: 0, p1Locked: false, p2Locked: false, minBid: 0
       };
       resetDraftBids();
@@ -2429,27 +2471,7 @@ KURALLAR:
       const p1Full = state.players[1].items.length >= 5;
       const p2Full = state.players[2].items.length >= 5;
 
-      if (p1Full && p2Full) {
-        finishAuction();
-        return;
-      }
-
-      if (p1Full || p2Full) {
-        const targetNum = p1Full ? 2 : 1;
-        const target = state.players[targetNum];
-        while (state.round < state.maxRounds && target.items.length < 5) {
-          state.round += 1;
-          const nextIt = currentItem();
-          if (nextIt) {
-            target.items.push({ name: nextIt.name, sub: nextIt.sub, power: nextIt.power, cost: 0, lockedByCost: 0 });
-            addLog(`⚡ Otomatik 5-5: "${nextIt.name}" maddesi 0💰 ile ${target.name} kadrosuna geçti.`);
-          }
-        }
-        finishAuction();
-        return;
-      }
-
-      if (state.round >= state.maxRounds) {
+      if ((p1Full && p2Full) || state.round >= state.maxRounds) {
         finishAuction();
       } else {
         state.round += 1;
@@ -2508,12 +2530,25 @@ KURALLAR:
       if (waiting) return;
 
       const isRev = state.auctionType === 'reverse';
+      const freeTarget = getFreeClaimTarget();
+      const fullPlayerNum = freeTarget ? (freeTarget === 1 ? 2 : 1) : 0;
+
+      // 5/5 dolu oyuncu bilgi şeridi
+      const freeBanner = document.getElementById('freeClaimBanner');
+      if (freeTarget && !state.finished) {
+        freeBanner.textContent = `🏆 ${state.players[fullPlayerNum].name} 5/5 kadrosunu tamamladı! Kalan kartlar tek tek açılıp 0 Para (Bedava) ile ${state.players[freeTarget].name} oyuncusuna verilecek.`;
+        freeBanner.classList.remove('hidden');
+      } else {
+        freeBanner.classList.add('hidden');
+      }
 
       [1, 2].forEach(num => {
         const p = state.players[num];
         const opp = state.players[num === 1 ? 2 : 1];
+        const isPlayerFull = p.items.length >= 5;
         document.getElementById(`arenaP${num}Name`).textContent = p.name;
         document.getElementById(`p${num}YouTag`).classList.toggle('hidden', !(online && state.myPlayerNum === num));
+        document.getElementById(`p${num}FullTag`).classList.toggle('hidden', !isPlayerFull);
         document.getElementById(`arenaP${num}Money`).textContent = `💰 ${p.money}`;
         document.getElementById(`arenaP${num}Slots`).textContent = `📦 ${p.items.length}/5`;
 
@@ -2522,8 +2557,8 @@ KURALLAR:
         const hideForOpp = online && state.myPlayerNum !== num;
         xrayBtn.classList.toggle('hidden', !state.activeSettings.xray || hideForOpp);
         vetoBtn.classList.toggle('hidden', !state.activeSettings.veto || hideForOpp);
-        xrayBtn.disabled = p.xrayLeft <= 0 || state.finished || state.round >= state.maxRounds || !state.revealed;
-        vetoBtn.disabled = p.vetoLeft <= 0 || state.finished || !state.revealed || state.reserveDeck.length === 0;
+        xrayBtn.disabled = isPlayerFull || p.xrayLeft <= 0 || state.finished || state.round >= state.maxRounds || !state.revealed;
+        vetoBtn.disabled = isPlayerFull || p.vetoLeft <= 0 || state.finished || !state.revealed || state.reserveDeck.length === 0;
         xrayBtn.classList.toggle('line-through', p.xrayLeft <= 0);
         vetoBtn.classList.toggle('line-through', p.vetoLeft <= 0);
 
@@ -2558,26 +2593,28 @@ KURALLAR:
         flipBack.classList.toggle('reverse-mode', isRev);
         document.getElementById('cardSubCat').textContent = item.sub;
         document.getElementById('cardTitle').textContent = item.name;
-        document.getElementById('cardHint').textContent = isRev
-          ? '💣 Karşıya Kitle Modu! Kazanan öder, kart rakibe gider.'
-          : 'Teklifler açık — istediğin kadar artırabilir veya çekilebilirsin.';
+        document.getElementById('cardHint').textContent = freeTarget
+          ? `🎁 ${state.players[freeTarget].name} bu kartı 0 Para (Bedava) ile kadrosuna ekleyebilir.`
+          : (isRev
+            ? '💣 Karşıya Kitle Modu! Kazanan öder, kart rakibe gider.'
+            : 'Teklifler açık — istediğin kadar artırabilir veya çekilebilirsin.');
       } else {
         flipInner.classList.remove('is-flipped');
         flipBack.classList.remove('reverse-mode');
         const revealBtn = document.getElementById('revealCardBtn');
-        const canReveal = !online || state.myPlayerNum === 1;
+        const canReveal = !online || state.myPlayerNum === 1 || (freeTarget && state.myPlayerNum === freeTarget);
         revealBtn.classList.toggle('hidden', !canReveal);
         document.getElementById('closedCardHint').textContent = canReveal
           ? 'Kimse sırada ne geldiğini bilmiyor. Açmak için butona dokunun.'
-          : 'Oda kurucusunun sıradaki maddeyi açması bekleniyor...';
+          : 'Sıradaki maddenin açılması bekleniyor...';
       }
 
-      // Karşıya Kitle Anahtarı
+      // Karşıya Kitle Anahtarı (5/5 dolu oyuncu varsa gizlenir)
       const swBox = document.getElementById('auctionTypeSwitchBox');
-      const showSw = state.activeSettings.reverse && state.revealed && (!online || state.myPlayerNum === 1);
+      const showSw = !freeTarget && state.activeSettings.reverse && state.revealed && (!online || state.myPlayerNum === 1);
       swBox.classList.toggle('hidden', !showSw);
       swBox.classList.toggle('flex', showSw);
-      document.getElementById('reverseBanner').classList.toggle('hidden', !isRev);
+      document.getElementById('reverseBanner').classList.toggle('hidden', !isRev || !!freeTarget);
 
       const tNorm = document.getElementById('typeNormalBtn');
       const tRev = document.getElementById('typeReverseBtn');
@@ -2585,15 +2622,33 @@ KURALLAR:
       tRev.className = isRev ? 'py-2.5 px-3 rounded-lg font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition btn-danger-grad' : 'py-2.5 px-3 rounded-lg font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition text-slate-300';
 
       // Hangi Teklif Paneli Görünecek?
+      const freePanel = document.getElementById('freeClaimPanel');
       const livePanel = document.getElementById('liveAuctionPanel');
       const blindPanel = document.getElementById('blindControlsPanel');
       const modPanel = document.getElementById('modControlsPanel');
 
+      freePanel.classList.add('hidden'); freePanel.classList.remove('flex');
       livePanel.classList.add('hidden'); livePanel.classList.remove('flex');
       blindPanel.classList.add('hidden'); blindPanel.classList.remove('flex');
       modPanel.classList.add('hidden'); modPanel.classList.remove('grid');
 
-      if (state.activeSettings.tableType === 'moderator') {
+      if (freeTarget) {
+        if (state.revealed) {
+          freePanel.classList.remove('hidden'); freePanel.classList.add('flex');
+          const targetName = state.players[freeTarget].name;
+          const canClickFree = !online || state.myPlayerNum === freeTarget || state.myPlayerNum === 1;
+          const hasVeto = state.activeSettings.veto && state.players[freeTarget].vetoLeft > 0 && state.reserveDeck.length > 0;
+          document.getElementById('freeClaimSubtext').textContent = hasVeto
+            ? `İstersen yukarıdaki 🔥 Yak butonunu kullanıp kartı değiştirebilir veya doğrudan bedavadan alabilirsin.`
+            : `${state.players[fullPlayerNum].name} 5/5 dolu olduğu için bu kart sadece ${targetName} oyuncusuna geçer.`;
+          const freeBtn = document.getElementById('freeClaimBtn');
+          const waitTxt = document.getElementById('freeClaimWaitText');
+          freeBtn.classList.toggle('hidden', !canClickFree);
+          waitTxt.classList.toggle('hidden', canClickFree);
+          document.getElementById('freeClaimBtnText').textContent = `${targetName} — Bedavadan Al (0 Para)`;
+          waitTxt.textContent = `⏳ ${targetName} kartı bedavadan alıyor...`;
+        }
+      } else if (state.activeSettings.tableType === 'moderator') {
         modPanel.classList.remove('hidden'); modPanel.classList.add('grid');
         modPanel.classList.toggle('opacity-45', !state.revealed);
         modPanel.classList.toggle('pointer-events-none', !state.revealed);
@@ -2823,6 +2878,7 @@ KESİN KURAL: KALAN PARANIN PUANLAMAYA HİÇBİR ETKİSİ YOKTUR. Yalnızca 5'li
     document.getElementById('endBackLobbyBtn').addEventListener('click', () => { FX.play('click'); switchScreen('lobby'); });
     document.getElementById('undoBtn').addEventListener('click', undoLastAction);
     document.getElementById('revealCardBtn').addEventListener('click', revealCard);
+    document.getElementById('freeClaimBtn').addEventListener('click', claimFreeItem);
 
     document.getElementById('aiGenerateTrackBtn').addEventListener('click', handleAIGenerateTrack);
     document.getElementById('saveManualTrackBtn').addEventListener('click', handleSaveManualTrack);
