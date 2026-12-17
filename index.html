@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MÜZAYEDE ARENASI — 5v5 Kör Açık Artırma & Yapay Zeka Jürisi</title>
+  <title>AÇIK ARTIRMA ARENASI — 5v5 Kör Açık Artırma & Yapay Zeka Jürisi</title>
 
   <!-- PWA Meta Etiketleri -->
   <meta name="theme-color" content="#070b14" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Müzayede Arenası" />
+  <meta name="apple-mobile-web-app-title" content="Açık Artırma" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-512.png" />
   <link rel="apple-touch-icon" href="./icon-512.png" />
@@ -222,7 +222,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-xl font-black tracking-tight leading-none">
-            <span class="text-white">MÜZAYEDE</span> <span class="text-amber-400">ARENASI</span>
+            <span class="text-white">AÇIK ARTIRMA</span> <span class="text-amber-400">ARENASI</span>
           </h1>
           <p class="text-[11px] sm:text-xs text-slate-400 mt-1 font-medium">
             5v5 Kör Açık Artırma &amp; Yapay Zeka Jürisi
@@ -913,7 +913,7 @@
   <div id="rulesModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
     <div class="panel-card rounded-2xl max-w-lg w-full p-5 sm:p-6 flex flex-col gap-4 border-amber-500/35 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-black text-amber-400">❓ Müzayede Arenası Kuralları</h3>
+        <h3 class="text-lg font-black text-amber-400">❓ Açık Artırma Arenası Kuralları</h3>
         <button type="button" onclick="closeModal('rulesModal')" class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 font-bold">✕</button>
       </div>
       <ul class="text-xs sm:text-sm text-slate-300 space-y-2 list-disc pl-5 leading-relaxed">
@@ -2802,7 +2802,7 @@
     // 18. YAPAY ZEKA KATEGORİ / MADDE ÜRETİCİ
     // ---------------------------------------------------------
     function buildTrackPrompt(topic) {
-      return `Sen "Müzayede Arenası" 5v5 kör açık artırma oyunu için gerçekçi, eğlenceli ve Türkçe kulvar listesi hazırlayan bir içerik üreticisisin.
+      return `Sen "Açık Artırma Arenası" 5v5 kör açık artırma oyunu için gerçekçi, eğlenceli ve Türkçe kulvar listesi hazırlayan bir içerik üreticisisin.
 KONU / KULVAR: "${topic}"
 
 Bu konuyla birebir ilgili, gerçek ve bilinen TAM 12 ADET madde üret (10 ana tur + 2 yedek kart):
@@ -2925,7 +2925,7 @@ SADECE şu JSON formatında yanıt ver:
       const persona = PERSONAS.find(p => p.id === state.activeSettings.personaId) || PERSONAS[0];
       const p1List = state.players[1].items.map(i => i.name).join(', ');
       const p2List = state.players[2].items.map(i => i.name).join(', ');
-      return `Sen "Müzayede Arenası" 5v5 kör draft oyununun Yapay Zeka Jürisisin.
+      return `Sen "Açık Artırma Arenası" 5v5 kör draft oyununun Yapay Zeka Jürisisin.
 PERSONA: ${persona.name} — ${persona.style}
 KULVAR: "${state.trackLabel}"
 KESİN KURAL: KALAN PARANIN PUANLAMAYA HİÇBİR ETKİSİ YOKTUR. Yalnızca 5'li kadroların kalitesini ve uyumunu değerlendir.
@@ -3016,7 +3016,7 @@ SADECE şu JSON formatında yanıt ver:
         ctx.strokeStyle = 'rgba(245, 158, 11, 0.5)'; ctx.lineWidth = 6; ctx.strokeRect(28, 28, 1024, 1294);
 
         ctx.textAlign = 'center'; ctx.fillStyle = '#fbbf24'; ctx.font = '900 54px Inter, sans-serif';
-        ctx.fillText('MÜZAYEDE ARENASI', 540, 115);
+        ctx.fillText('AÇIK ARTIRMA ARENASI', 540, 115);
         ctx.fillStyle = '#94a3b8'; ctx.font = '700 26px Inter, sans-serif';
         ctx.fillText(state.trackLabel.slice(0, 48), 540, 162);
 
@@ -3057,10 +3057,10 @@ SADECE şu JSON formatında yanıt ver:
         ctx.textAlign = 'center'; ctx.fillStyle = '#f8fafc'; ctx.font = '700 25px Inter, sans-serif';
         ctx.fillText(`"${String(res.shortSummary || '').slice(0, 68)}"`, 540, 1185);
         ctx.fillStyle = '#64748b'; ctx.font = '600 20px Inter, sans-serif';
-        ctx.fillText('MÜZAYEDE ARENASI • 5v5 Kör Açık Artırma & Yapay Zeka Jürisi', 540, 1280);
+        ctx.fillText('AÇIK ARTIRMA ARENASI • 5v5 Kör Açık Artırma & Yapay Zeka Jürisi', 540, 1280);
 
         const a = document.createElement('a');
-        a.download = `muzayede-arenasi-${Date.now()}.png`;
+        a.download = `acik-artirma-arenasi-${Date.now()}.png`;
         a.href = c.toDataURL('image/png');
         a.click();
         showToast('Sonuç kartı (PNG) indirildi!', 'success');
@@ -3110,7 +3110,7 @@ SADECE şu JSON formatında yanıt ver:
 
     document.getElementById('shareWhatsappBtn').addEventListener('click', () => {
       const url = `${window.location.origin}${window.location.pathname}?oda=${state.roomCode}`;
-      const msg = encodeURIComponent(`⚖️ Müzayede Arenası'na gel! Oda Kodu: ${state.roomCode}\nHemen katıl: ${url}`);
+      const msg = encodeURIComponent(`⚖️ Açık Artırma Arenası'na gel! Oda Kodu: ${state.roomCode}\nHemen katıl: ${url}`);
       window.open(`https://wa.me/?text=${msg}`, '_blank');
     });
     document.getElementById('copyInviteLinkBtn').addEventListener('click', () => {
@@ -3153,7 +3153,7 @@ SADECE şu JSON formatında yanıt ver:
       deferredInstallPrompt = null;
       const btn = document.getElementById('installAppBtn');
       if (btn) btn.classList.add('hidden');
-      showToast('🎉 Müzayede Arenası cihazına kuruldu!', 'success');
+      showToast('🎉 Açık Artırma Arenası cihazına kuruldu!', 'success');
     });
 
     document.getElementById('installAppBtn').addEventListener('click', async () => {
