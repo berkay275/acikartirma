@@ -1053,7 +1053,7 @@
     };
 
     // ---------------------------------------------------------
-    // 3. HAZIR KULVAR HAVUZU (10+ POPÜLER KATEGORİ)
+    // 3. HAZIR KULVAR HAVUZU (POPÜLER KATEGORİLER)
     // ---------------------------------------------------------
     const BASE_TRACKS = {
       football_narrow: {
@@ -1590,7 +1590,7 @@
     }
 
     // ---------------------------------------------------------
-    // 8. ÖZEL KATEGORİ & AI 12 MADDE ÜRETİCİ
+    // 8. ÖZEL KATEGORİ & AI 12 MADDE ÜRETİCİ (GÜÇLENDİRİLMİŞ)
     // ---------------------------------------------------------
     function openCustomModal(fromNextMatch = false) {
       returnToNextMatchAfterCustom = fromNextMatch;
@@ -1609,36 +1609,112 @@
       copyTextSafe(prompt, 'Kategori promptu kopyalandı! Gemini\'ye yapıştırabilirsin.');
     }
 
-    async function callGeminiWithRetry(payload, maxRetries = 3) {
+    // Tüm olası Gemini (düşünce blokları dahil) ve özel Proxy yanıt formatlarından metni güvenle çıkarır
+    function extractTextFromAiResponse(result) {
+      if (!result) return '';
+      if (typeof result === 'string') return result.trim();
+      const parts = result?.candidates?.[0]?.content?.parts;
+      if (Array.isArray(parts) && parts.length > 0) {
+        const normalText = parts
+          .filter(p => !p.thought && typeof p.text === 'string' && p.text.trim())
+          .map(p => p.text)
+          .join('\n')
+          .trim();
+        if (normalText) return normalText;
+        const anyText = parts
+          .filter(p => typeof p.text === 'string' && p.text.trim())
+          .map(p => p.text)
+          .join('\n')
+          .trim();
+        if (anyText) return anyText;
+      }
+      if (typeof result.text === 'string' && result.text.trim()) return result.text.trim();
+      if (typeof result.reply === 'string' && result.reply.trim()) return result.reply.trim();
+      if (typeof result.output === 'string' && result.output.trim()) return result.output.trim();
+      if (typeof result.response === 'string' && result.response.trim()) return result.response.trim();
+      if (result?.choices?.[0]?.message?.content) return String(result.choices[0].message.content).trim();
+      return '';
+    }
+
+    // Kod bloğu sarmalı veya ek açıklamalı JSON metnini esnekçe çözümler
+    function parseJsonLoose(rawText, expectArray = false) {
+      if (!rawText) return null;
+      const cleaned = String(rawText)
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch (e) {}
+      const match = expectArray ? cleaned.match(/\[[\s\S]*\]/) : cleaned.match(/\{[\s\S]*\}/);
+      if (match) {
+        try {
+          return JSON.parse(match[0]);
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    async function callGeminiWithRetry(payload, maxRetries = 2) {
       const userKey = (SafeStorage.get(STORAGE_API_KEY) || '').trim();
       const proxyUrl = (SafeStorage.get(STORAGE_PROXY_KEY) || '').trim();
-      const url = proxyUrl || `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${userKey}`;
 
-      let delay = 1000;
-      for (let attempt = 0; attempt < maxRetries; attempt++) {
-        try {
-          const resp = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (!resp.ok) {
-            const errJson = await resp.json().catch(() => ({}));
-            const msg = errJson?.error?.message || `HTTP ${resp.status}`;
-            if ((resp.status === 429 || resp.status === 503) && attempt < maxRetries - 1) {
+      const endpoints = proxyUrl
+        ? [proxyUrl]
+        : [
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${userKey}`,
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${userKey}`,
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${userKey}`
+          ];
+
+      let lastErr = new Error('AI sunucusuna ulaşılamadı.');
+
+      for (const url of endpoints) {
+        let delay = 800;
+        for (let attempt = 0; attempt < maxRetries; attempt++) {
+          try {
+            const resp = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+
+            const rawBody = await resp.text();
+            let parsedBody = null;
+            try { parsedBody = rawBody ? JSON.parse(rawBody) : null; } catch (e) {}
+
+            if (!resp.ok) {
+              const msg = parsedBody?.error?.message || `HTTP ${resp.status}`;
+              if ((resp.status === 429 || resp.status === 503) && attempt < maxRetries - 1) {
+                await new Promise(r => setTimeout(r, delay));
+                delay *= 2;
+                continue;
+              }
+              throw new Error(msg);
+            }
+
+            if (parsedBody?.error?.message) {
+              throw new Error(parsedBody.error.message);
+            }
+
+            const text = extractTextFromAiResponse(parsedBody || rawBody);
+            if (!text) {
+              throw new Error('Model boş metin döndürdü.');
+            }
+            return text;
+          } catch (err) {
+            lastErr = err;
+            if (attempt < maxRetries - 1 && /429|503|demand|overloaded|network|fetch/i.test(String(err.message))) {
               await new Promise(r => setTimeout(r, delay));
               delay *= 2;
               continue;
             }
-            throw new Error(msg);
+            break; // Diğer yedek modele geç
           }
-          return await resp.json();
-        } catch (err) {
-          if (attempt === maxRetries - 1) throw err;
-          await new Promise(r => setTimeout(r, delay));
-          delay *= 2;
         }
       }
+
+      throw lastErr;
     }
 
     async function generateCustomItemsWithAI() {
@@ -1654,12 +1730,9 @@
       btn.disabled = true;
 
       try {
+        const promptText = `"${title}" konusu için 5v5 açık artırma oyununda oynanacak tam 12 adet gerçekçi ve eğlenceli Türkçe madde üret (3 çok güçlü efsane, 6 iyi/orta seviye, 3 sürpriz veya zayıf trol madde). Sadece geçerli bir JSON dizisi döndür. Format: [{"name":"Madde Adı","power":85,"hint":"Kısa esprili ipucu"}]`;
         const payload = {
-          contents: [{
-            parts: [{
-              text: `"${title}" konusu için 5v5 açık artırma oyununda oynanacak 12 gerçekçi ve eğlenceli Türkçe madde üret (güçlüler, ortalar ve sürpriz/zayıflar karışık).`
-            }]
-          }],
+          contents: [{ parts: [{ text: promptText }] }],
           generationConfig: {
             responseMimeType: 'application/json',
             responseSchema: {
@@ -1676,19 +1749,45 @@
             }
           }
         };
-        const result = await callGeminiWithRetry(payload);
-        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawText) throw new Error('Boş yanıt geldi.');
-        const arr = JSON.parse(rawText);
-        if (!Array.isArray(arr) || arr.length < 10) throw new Error('Yeterli madde üretilemedi.');
 
-        const names = arr.slice(0, 12).map(x => String(x.name || '').trim()).filter(Boolean);
+        let rawText = '';
+        try {
+          rawText = await callGeminiWithRetry(payload);
+        } catch (firstErr) {
+          // Bazı proxy'ler responseSchema desteklemez; şemasız saf promptla bir kez daha dene
+          rawText = await callGeminiWithRetry({
+            contents: [{ parts: [{ text: promptText }] }]
+          }, 1);
+        }
+
+        let arr = parseJsonLoose(rawText, true);
+        let names = [];
+        let meta = [];
+
+        if (Array.isArray(arr) && arr.length >= 10) {
+          meta = arr.slice(0, 12).map((x, idx) => ({
+            name: typeof x === 'string' ? x.trim() : String(x?.name || '').trim(),
+            power: Number(x?.power) || Math.max(45, 94 - idx * 3),
+            hint: String(x?.hint || `${title} kulvarından madde.`).trim()
+          })).filter(x => x.name);
+          names = meta.map(x => x.name);
+        } else {
+          // JSON değilse düz satır/virgül listesini de kurtar
+          names = rawText
+            .split(/[\n,;]+/)
+            .map(s => s.replace(/^\s*[\d\-\*\•]+[\.\)\-:]?\s*/, '').replace(/^["']|["']$/g, '').trim())
+            .filter(s => s.length > 1 && s.length < 60);
+          names = [...new Set(names)].slice(0, 12);
+        }
+
+        if (names.length < 10) throw new Error('Yeterli madde ayrıştırılamadı.');
+
         document.getElementById('customItemsInput').value = names.join(', ');
-        window._lastAiCustomMeta = arr.slice(0, 12);
-        statusBox.textContent = '✅ 12 madde başarıyla üretildi! İnceleyip Listeye Kaydet diyebilirsin.';
+        window._lastAiCustomMeta = meta;
+        statusBox.textContent = `✅ ${names.length} madde başarıyla üretildi! İnceleyip Listeye Kaydet diyebilirsin.`;
         FX.play('fanfare');
       } catch (err) {
-        statusBox.textContent = `Canlı AI yanıt vermedi (${err.message}). Aşağıdaki promptu kopyalayıp Gemini'ye sorabilir veya maddeleri elle yazabilirsin.`;
+        statusBox.textContent = `Canlı AI yanıt vermedi (${err.message}). Ayarlar'dan Gemini API Key/Proxy kontrol edebilir veya aşağıdaki promptu kopyalayıp Gemini'ye sorabilirsin.`;
       } finally {
         btn.disabled = false;
       }
@@ -1765,7 +1864,6 @@
       const pool = shuffleArray(t.items).map(item => Object.assign({}, item, { category: `${t.icon || '🎯'} ${t.name}` }));
       const mainDeck = pool.slice(0, 10);
       const reserve = pool.slice(10, 14);
-      // Yedek kalmazsa güvenlikle tekrar doldur
       while (reserve.length < 2 && pool.length > 0) {
         reserve.push(Object.assign({}, pool[reserve.length % pool.length]));
       }
@@ -2357,13 +2455,11 @@
     function getMinRequiredBid(pNum) {
       const p = state.players[pNum];
       if (!p) return 1;
-      // Kitleme düellosu aktifse: son kitleme teklifinden en az +lockStep (varsayılan +2💰, örn: 5 -> min 7)
       if (state.live && state.live.lockActive) {
         const step = Number(state.activeSettings.lockStep) || 2;
         return (Number(state.live.lockBid) || 0) + step;
       }
       const minNext = state.live.highestBidder === 0 ? 1 : state.live.highestBid + 1;
-      // Sadece parası gerçekten 0 ise softlock olmasın diye 0 izin verilir
       if (p.money <= 0 && state.live.highestBidder === 0) return 0;
       return minNext;
     }
@@ -2423,7 +2519,6 @@
 
     function submitLiveBid() {
       if (state.finished) return;
-      // Kitleme düellosundaysa ana buton "Geri Kitle" olarak çalışır
       if (state.live.lockActive) {
         useLockToOpponent();
         return;
@@ -2460,7 +2555,6 @@
       state.live.highestBid = liveDraftBid;
       state.live.highestBidder = pNum;
 
-      // Eğer rakibin kadrosu 5/5 doluysa veya teklifi karşılayacak parası yoksa direkt sat!
       const oppObj = state.players[opp];
       if (oppObj.items.length >= 5 || oppObj.money < liveDraftBid + 1) {
         addLog(`${p.name}, ${card.name} için ${liveDraftBid}💰 verdi ve rakip yükseltemediği için kaptı!`);
@@ -2486,7 +2580,6 @@
         return;
       }
 
-      // KİTLEME DÜELLOSUNDA KABUL ET (KARTI AL): Son kitleyen parayı öder ve kitleme hakkını harcar, kart kabul edene 0💰'ya geçer!
       if (state.live.lockActive) {
         pushUndoSnapshot();
         const lockerNum = state.live.lockBidder;
@@ -2494,14 +2587,13 @@
         const locker = state.players[lockerNum];
         const receiver = state.players[pNum];
         locker.money = Math.max(0, locker.money - lockPrice);
-        locker.lockLeft = 0; // Kitleme başarılı oldu, maçtaki 1 hakkı kullanıldı!
+        locker.lockLeft = 0;
         addLog(`💣 ${receiver.name} kabul etti! ${locker.name} ${lockPrice}💰 ödeyip "${card.name}" kartını ${receiver.name} kadrosuna KİTLEDİ!`);
         FX.play('lock');
         awardCardAndAdvance(pNum, 0, true);
         return;
       }
 
-      // KURAL: 0💰 teklif varken PAS geçip bedavaya kapatmaya izin YOK!
       if (state.live.highestBidder === 0) {
         showToast('Önce en az 1💰 teklif verilmesi zorunludur! Bedavaya kapatılamaz.', 'warn');
         const stage = document.getElementById('auctionStageCard');
@@ -2542,12 +2634,10 @@
       syncStateOut();
     }
 
-    // KURAL: 5/5 dolu olsa bile oyuncu 🔥 Yak hakkını kullanabilir!
     function useVeto(explicitPlayerNum = null) {
       if (state.finished) return;
       const pNum = explicitPlayerNum || (isOnline() ? state.myPlayerNum : state.live.currentTurn);
       if (isOnline() && explicitPlayerNum === null && state.activeSettings.auctionMode === 'live' && pNum !== state.myPlayerNum) {
-        // 5/5 dolu oyuncu ekstra yakma butonunu kullanır (useExtraFullPlayerBurn)
         showToast('Sıra rakipteyken sadece 5/5 doluyken ekstra yak kullanabilirsin.', 'warn');
         return;
       }
@@ -2577,7 +2667,6 @@
       p.vetoLeft -= 1;
       state.deck[state.round - 1] = newCard;
       state.xrayShownForRound = null;
-      // Tur teklifleri ve varsa kitleme düellosu sıfırlanır, aynı açılış oyuncusu tekrar 1💰'dan açar
       const nextTurn = state.players[state.roundStarter].items.length >= 5 ? (state.roundStarter === 1 ? 2 : 1) : state.roundStarter;
       state.live = {
         highestBid: 0,
@@ -2596,7 +2685,6 @@
       syncStateOut();
     }
 
-    // KURAL: Serbest Tutarlı & Karşı Ataklı Kitleme Düellosu (Maçta SADECE 1 kez kitleme hakkı!)
     function useLockToOpponent() {
       if (state.finished) return;
       const pNum = state.live.currentTurn;
@@ -2642,11 +2730,9 @@
 
       pushUndoSnapshot();
 
-      // Rakip karşı kitleme yapabilir mi? (Rakibin kitleme hakkı olmalı, kitleyenin boş slotu olmalı ve rakibin parası offer+step yetmeli)
       const oppCanCounter = oppObj.lockLeft > 0 && p.items.length < 5 && oppObj.money >= (offer + step);
 
       if (!oppCanCounter) {
-        // Rakip karşılık veremiyor -> anında rakibe kitlenir!
         p.money = Math.max(0, p.money - offer);
         p.lockLeft = 0;
         addLog(`💣 ${p.name}, ${offer}💰 ödeyip "${card.name}" kartını ${oppObj.name} kadrosuna KİTLEDİ! (Karşı kitleme imkânı yok)`);
@@ -2655,7 +2741,6 @@
         return;
       }
 
-      // Kitleme düellosu başlar / devam eder!
       state.live.lockActive = true;
       state.live.lockBid = offer;
       state.live.lockBidder = pNum;
@@ -2692,7 +2777,6 @@
       }
       FX.play('sold');
 
-      // Oyun bitti mi? (10 tur veya iki taraf da 5/5)
       if (state.round >= state.maxRounds || (state.players[1].items.length >= 5 && state.players[2].items.length >= 5)) {
         state.finished = true;
         stopLiveTimer();
@@ -2701,11 +2785,9 @@
         return;
       }
 
-      // Sonraki tur — açılış sırası adil şekilde değişir!
       state.round += 1;
       state.roundStarter = state.roundStarter === 1 ? 2 : 1;
       let nextTurn = state.roundStarter;
-      // Açılış oyuncusu 5/5 doluysa teklif sırası boş yeri olan diğer oyuncuya geçer
       if (state.players[nextTurn].items.length >= 5) {
         nextTurn = nextTurn === 1 ? 2 : 1;
       }
@@ -2771,7 +2853,6 @@
       else winner = state.players[state.roundStarter].items.length >= 5 ? (state.roundStarter === 1 ? 2 : 1) : state.roundStarter;
 
       const winPrice = winner === 1 ? Math.max(0, b1) : Math.max(0, b2);
-      const card = getCurrentCard();
       addLog(`✉️ Zarflar açıldı! (${state.players[1].name}: ${b1 < 0 ? 'DOLU' : b1 + '💰'} vs ${state.players[2].name}: ${b2 < 0 ? 'DOLU' : b2 + '💰'}) → ${state.players[winner].name} aldı!`);
       awardCardAndAdvance(winner, winPrice, false);
     }
@@ -3055,7 +3136,6 @@
             lockBtn.disabled = !isMyTurn || oppObj.items.length >= 5 || p.money < 1 || state.live.highestBidder !== 0;
           }
 
-          // 5/5 dolu oyuncu ekstra yakma çubuğu
           const extraBar = document.getElementById('extraFullBurnBar');
           const fullPlayerNum = [1, 2].find(num => state.players[num].items.length >= 5 && state.players[num].vetoLeft > 0);
           if (fullPlayerNum && state.reserveDeck.length > 0 && (!isOnline() || state.myPlayerNum === fullPlayerNum)) {
@@ -3070,7 +3150,6 @@
         }
       }
 
-      // Logları yazdır
       const logList = document.getElementById('eventLogList');
       document.getElementById('logCountBadge').textContent = `${state.logs.length} kayıt`;
       logList.innerHTML = state.logs.map(l => `<div class="px-2.5 py-1.5 rounded-lg bg-slate-950/65 border border-slate-800/80">${escapeHtml(l)}</div>`).join('');
@@ -3127,7 +3206,8 @@
         `Kulvar: ${state.trackLabel}.`,
         `${p1.name} Kadrosu (Kalan bütçe ${p1.money}💰): ${p1.items.map(i => `${i.name} (${i.cost}💰${i.locked ? ', kitlendi' : ''})`).join(', ')}`,
         `${p2.name} Kadrosu (Kalan bütçe ${p2.money}💰): ${p2.items.map(i => `${i.name} (${i.cost}💰${i.locked ? ', kitlendi' : ''})`).join(', ')}`,
-        `Bu iki kadroyu esprili ve çarpıcı şekilde yorumla, 100 üzerinden puan ver ve kazananı ilan et!`
+        `Bu iki kadroyu esprili ve çarpıcı şekilde yorumla, 100 üzerinden puan ver ve kazananı ilan et!`,
+        `Sadece JSON döndür: {"p1Score":85,"p2Score":80,"winner":"Kazanan Adı","shortSummary":"Tek cümle özet","p1Comment":"1. oyuncu yorumu","p2Comment":"2. oyuncu yorumu"}`
       ].join('\n');
     }
 
@@ -3173,8 +3253,9 @@
 
       const jp = JURY_PERSONAS.find(x => x.id === selectedPersona) || JURY_PERSONAS[0];
       try {
+        const promptText = buildJuryPromptText();
         const payload = {
-          contents: [{ parts: [{ text: buildJuryPromptText() }] }],
+          contents: [{ parts: [{ text: promptText }] }],
           generationConfig: {
             responseMimeType: 'application/json',
             responseSchema: {
@@ -3191,10 +3272,17 @@
             }
           }
         };
-        const result = await callGeminiWithRetry(payload);
-        const raw = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!raw) throw new Error('Boş yanıt');
-        const parsed = JSON.parse(raw);
+
+        let raw = '';
+        try {
+          raw = await callGeminiWithRetry(payload);
+        } catch (firstErr) {
+          raw = await callGeminiWithRetry({ contents: [{ parts: [{ text: promptText }] }] }, 1);
+        }
+
+        const parsed = parseJsonLoose(raw, false);
+        if (!parsed) throw new Error('Jüri JSON yanıtı çözümlenemedi.');
+
         const finalRes = {
           personaName: `${jp.icon} ${jp.name}`,
           source: 'Canlı Yapay Zeka Jürisi',
@@ -3269,7 +3357,6 @@
       ctx.font = '700 28px Inter, sans-serif';
       ctx.fillText(state.trackLabel, 540, 152);
 
-      // Skor kutusu
       ctx.fillStyle = 'rgba(15,23,42,0.88)';
       ctx.fillRect(80, 200, 920, 180);
       ctx.strokeStyle = '#fbbf24';
@@ -3298,7 +3385,6 @@
       ctx.font = '900 34px Inter, sans-serif';
       ctx.fillText(`🏆 Kazanan: ${res.winner}`, 540, 445);
 
-      // Kadrolar
       const drawSquad = (p, x, color) => {
         ctx.fillStyle = 'rgba(15,23,42,0.82)';
         ctx.fillRect(x, 500, 440, 500);
