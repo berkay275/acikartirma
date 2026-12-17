@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#070a14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Açık Artırma" />
-  <title>Açık Artırma Arenası — 5v5 Kör Müzayede</title>
+  <meta name="apple-mobile-web-app-title" content="Parti Arenası" />
+  <title>Parti Arenası — Açık Artırma &amp; 5 Parti Oyunu</title>
 
   <!-- PWA Manifest bağlantısı -->
   <link rel="manifest" href="manifest.json" />
@@ -204,21 +204,25 @@
 
     <!-- ÜST BAŞLIK (HEADER) — Mobilde oyun başlayınca yer açmak için gizlenir -->
     <header id="mainHeader" class="panel-card rounded-2xl px-3.5 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2.5">
-      <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" onclick="confirmReturnLobby()">
+      <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" onclick="openPartyHub()">
         <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 flex items-center justify-center text-xl sm:text-2xl shadow-lg shadow-amber-500/25 shrink-0">
-          🔨
+          🎮
         </div>
         <div class="min-w-0">
           <h1 class="text-sm sm:text-lg font-black tracking-tight text-white truncate">
-            Açık Artırma <span class="text-amber-400">Arenası</span>
+            Parti <span class="text-amber-400">Arenası</span>
           </h1>
           <p class="text-[10px] sm:text-xs text-slate-400 font-semibold truncate">
-            5v5 Stratejik Müzayede &amp; Yapay Zeka Jürisi
+            Açık Artırma &amp; Arkadaş Parti Oyunları Paketi
           </p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <button id="openHubHeaderBtn" type="button" onclick="openPartyHub()" class="px-2.5 sm:px-3 py-2 rounded-xl bg-sky-500/15 border border-sky-500/45 hover:bg-sky-500/25 text-xs font-extrabold text-sky-200 flex items-center gap-1.5 transition">
+          <span>🎮</span>
+          <span class="hidden sm:inline">Oyunlar</span>
+        </button>
         <button id="installAppBtn" type="button" class="px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/45 hover:bg-emerald-500/25 text-xs font-extrabold text-emerald-300 flex items-center gap-1.5 transition">
           <span>📲</span>
           <span class="hidden sm:inline">Uygulamayı Kur</span>
@@ -243,76 +247,219 @@
     </header>
 
     <!-- =========================================================
-         EKRAN 1: LOBİ / KURULUM
+         EKRAN 0: PARTİ MERKEZİ (6 OYUNLU ANA MENÜ)
          ========================================================= -->
-    <main id="lobbyScreen" class="flex flex-col gap-4 pb-8">
+    <main id="hubScreen" class="flex flex-col gap-4 pb-10">
+      <section class="hero-stage rounded-2xl p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex flex-col gap-1.5">
+          <span class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[11px] font-black uppercase tracking-wider">
+            🔥 Ekip Toplandıysa Başlayalım
+          </span>
+          <h2 class="text-xl sm:text-3xl font-black text-white tracking-tight">
+            Bu Akşam Ne <span class="text-amber-400">Oynuyoruz?</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300 max-w-xl leading-relaxed">
+            Telefonu ortaya koyun ya da odadan bağlanın, aşağıdan bir oyun seçip direkt girin. Rekabeti de makarası da bol olsun!
+          </p>
+        </div>
+        <button type="button" onclick="openAuctionLobby()" class="btn-gold px-5 py-3 rounded-2xl font-black text-xs sm:text-sm flex items-center gap-2 shrink-0 w-full sm:w-auto justify-center">
+          <span>🔨</span> Açık Artırmaya Gir
+        </button>
+      </section>
 
-      <!-- Yarışmacılar ve Masa Modu -->
-      <section class="panel-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="text-amber-400 text-lg">👥</span>
-            <h2 class="text-sm sm:text-base font-extrabold text-white">Yarışmacılar</h2>
+      <!-- 6 Oyun Kartı Izgarası -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+        <!-- 1. Açık Artırma Arenası -->
+        <button type="button" onclick="openAuctionLobby()" class="panel-card rounded-2xl p-4 sm:p-5 text-left flex flex-col justify-between gap-3 border-amber-500/45 hover:border-amber-400 hover:-translate-y-0.5 transition group">
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-2xl">🔨</span>
+              <span class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[10px] font-black">2-6 KİŞİ • ONLINE</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-black text-white group-hover:text-amber-300 transition">Açık Artırma Arenası</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">Bütçeni yönet, X-Ray, Yak ve Kitle düellolarıyla en güçlü kadroyu kur. Sonunda Yapay Zeka Jürisi puanlasın!</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="lobbySeriesPill" type="button" class="hidden px-3 py-1 rounded-full bg-purple-500/15 border border-purple-500/45 hover:bg-purple-500/25 text-purple-200 text-[11px] font-extrabold transition">
-              🏆 Seri: 0 - 0
+          <div class="text-xs font-extrabold text-amber-400 flex items-center justify-between pt-2 border-t border-slate-800">
+            <span>Ana Oyun • AI Jüri</span>
+            <span>Oyna →</span>
+          </div>
+        </button>
+
+        <!-- 2. Aramızdaki Casus -->
+        <button type="button" onclick="PartyHub.openGame('spy')" class="panel-card rounded-2xl p-4 sm:p-5 text-left flex flex-col justify-between gap-3 border-emerald-500/35 hover:border-emerald-400 hover:-translate-y-0.5 transition group">
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-2xl">🕵️</span>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[10px] font-black">3-10 KİŞİ • BLÖF</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-black text-white group-hover:text-emerald-300 transition">Aramızdaki Casus</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">Herkes aynı gizli kelimeyi görür, sadece Casus bilmez! Tek kelimelik ipuçlarıyla casusu yakala veya gizlen.</p>
+          </div>
+          <div class="text-xs font-extrabold text-emerald-300 flex items-center justify-between pt-2 border-t border-slate-800">
+            <span>120+ Kelime • AI Üretici</span>
+            <span>Oyna →</span>
+          </div>
+        </button>
+
+        <!-- 3. Kelime Bombası -->
+        <button type="button" onclick="PartyHub.openGame('bomb')" class="panel-card rounded-2xl p-4 sm:p-5 text-left flex flex-col justify-between gap-3 border-rose-500/35 hover:border-rose-400 hover:-translate-y-0.5 transition group">
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-2xl">💣</span>
+              <span class="px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-400/40 text-rose-300 text-[10px] font-black">2-8 KİŞİ • HIZLI</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-black text-white group-hover:text-rose-300 transition">Kelime Bombası</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">Gizli fitilli bomba geri sayıyor! Göreve uygun cevabı söyle ve elinde patlamadan telefonu hemen pasla.</p>
+          </div>
+          <div class="text-xs font-extrabold text-rose-300 flex items-center justify-between pt-2 border-t border-slate-800">
+            <span>Gizli Fitil • 3 Can</span>
+            <span>Oyna →</span>
+          </div>
+        </button>
+
+        <!-- 4. Dalga Boyu (Wavelength) -->
+        <button type="button" onclick="PartyHub.openGame('wavelength')" class="panel-card rounded-2xl p-4 sm:p-5 text-left flex flex-col justify-between gap-3 border-sky-500/35 hover:border-sky-400 hover:-translate-y-0.5 transition group">
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-2xl">🎯</span>
+              <span class="px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-300 text-[10px] font-black">2 TAKIM • TELEPATİ</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-black text-white group-hover:text-sky-300 transition">Dalga Boyu (İbre)</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">Medyum gizli hedefi görüp tek ipucu verir, takımı ibreyi doğru noktaya çevirir. Tam isabette +4 puan!</p>
+          </div>
+          <div class="text-xs font-extrabold text-sky-300 flex items-center justify-between pt-2 border-t border-slate-800">
+            <span>İnteraktif Kadran • 40+ Zıt Uç</span>
+            <span>Oyna →</span>
+          </div>
+        </button>
+
+        <!-- 5. AI Sınırsız Tabu -->
+        <button type="button" onclick="PartyHub.openGame('taboo')" class="panel-card rounded-2xl p-4 sm:p-5 text-left flex flex-col justify-between gap-3 border-purple-500/35 hover:border-purple-400 hover:-translate-y-0.5 transition group">
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="w-12 h-12 rounded-2xl bg-purple-500/20 border border-purple-400/40 flex items-center justify-center text-2xl">🚫</span>
+              <span class="px-2.5 py-1 rounded-full bg-purple-500/15 border border-purple-400/40 text-purple-300 text-[10px] font-black">2 TAKIM • AI KART</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-black text-white group-hover:text-purple-300 transition">AI Sınırsız Tabu</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">5 yasaklı kelimeyi kullanmadan anlat! İstersen kendi konunu yaz, Yapay Zeka anında 10 yeni Tabu kartı üretsin.</p>
+          </div>
+          <div class="text-xs font-extrabold text-purple-300 flex items-center justify-between pt-2 border-t border-slate-800">
+            <span>Hazır Deste + AI Üretici</span>
+            <span>Oyna →</span>
+          </div>
+        </button>
+
+        <!-- 6. Saçma Mahkeme -->
+        <button type="button" onclick="PartyHub.openGame('court')" class="panel-card rounded-2xl p-4 sm:p-5 text-left flex flex-col justify-between gap-3 border-orange-500/35 hover:border-orange-400 hover:-translate-y-0.5 transition group">
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="w-12 h-12 rounded-2xl bg-orange-500/20 border border-orange-400/40 flex items-center justify-center text-2xl">⚖️</span>
+              <span class="px-2.5 py-1 rounded-full bg-orange-500/15 border border-orange-400/40 text-orange-300 text-[10px] font-black">2-8 KİŞİ • AI HAKİM</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-black text-white group-hover:text-orange-300 transition">Saçma Mahkeme</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">Absürt suçlamaya tek cümlelik en komik savunmanı yaz! Yapay Zeka Hakim herkesi gömüp kazananı seçsin.</p>
+          </div>
+          <div class="text-xs font-extrabold text-orange-300 flex items-center justify-between pt-2 border-t border-slate-800">
+            <span>25+ Senaryo • AI Hakim</span>
+            <span>Oyna →</span>
+          </div>
+        </button>
+      </section>
+    </main>
+
+    <!-- =========================================================
+         EKRAN P: PARTİ OYUNLARI SAHNESİ (5 MİNİ OYUN)
+         ========================================================= -->
+    <main id="partyGameScreen" class="hidden flex-col gap-3 pb-10">
+      <section class="panel-card rounded-2xl px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <button type="button" onclick="PartyHub.exitToHub()" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 text-xs font-extrabold text-slate-200 shrink-0 transition">
+            ⬅️ Oyunlar
+          </button>
+          <h2 id="partyTopTitle" class="text-sm sm:text-base font-black text-white truncate">Parti Oyunu</h2>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="PartyHub.resetCurrentGame()" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 hover:bg-amber-500/25 text-[11px] sm:text-xs font-extrabold text-amber-300 transition">
+            🔄 Sıfırla
+          </button>
+        </div>
+      </section>
+
+      <div id="partyGameBody" class="flex flex-col gap-3"></div>
+    </main>
+
+    <!-- =========================================================
+         EKRAN 1: LOBİ / KURULUM (AÇIK ARTIRMA)
+         ========================================================= -->
+    <main id="lobbyScreen" class="hidden flex-col gap-4 pb-8">
+      <!-- Lobi Üst Bilgi & Seri Rozeti -->
+      <section class="panel-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openPartyHub()" class="px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-500/40 hover:border-sky-400 text-xs font-extrabold text-sky-200 transition">
+              ⬅️ Oyunlar
             </button>
-            <span id="lobbyBudgetBadge" class="px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/35 text-amber-300 text-[11px] font-bold">
-              Her Oyuncu: 20💰 • Maks 5 Madde
+            <div>
+              <h2 class="text-base sm:text-xl font-black text-white">🔨 Açık Artırma Arenası</h2>
+              <p class="text-[11px] sm:text-xs text-slate-400">2–6 Kişilik Stratejik Müzayede &amp; Yapay Zeka Jürisi</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="lobbySeriesPill" type="button" class="hidden px-3 py-1.5 rounded-full bg-purple-500/20 border border-purple-400/50 text-purple-200 text-xs font-extrabold hover:bg-purple-500/30 transition">
+              🏆 Seri
+            </button>
+            <span id="lobbyBudgetBadge" class="px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-extrabold">
+              2 Oyuncu • 20💰 • 5 Kart
             </span>
           </div>
         </div>
 
         <!-- Oyuncu Sayısı Seçici (2 - 6 Kişi) -->
-        <div class="flex flex-col gap-1.5">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Oyuncu Sayısı</span>
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">👥 Oyuncu Sayısı</span>
             <span id="playerCountHint" class="text-[11px] font-bold text-amber-300">2 Kişi • 5'er Kart (10 Tur)</span>
           </div>
           <div id="playerCountSelector" class="grid grid-cols-5 gap-1.5 sm:gap-2">
-            <button type="button" data-pcount="2" onclick="setPlayerCount(2)" class="select-tile py-2 rounded-xl text-xs sm:text-sm font-black text-white active">2 Kişi</button>
-            <button type="button" data-pcount="3" onclick="setPlayerCount(3)" class="select-tile py-2 rounded-xl text-xs sm:text-sm font-black text-white">3 Kişi</button>
-            <button type="button" data-pcount="4" onclick="setPlayerCount(4)" class="select-tile py-2 rounded-xl text-xs sm:text-sm font-black text-white">4 Kişi</button>
-            <button type="button" data-pcount="5" onclick="setPlayerCount(5)" class="select-tile py-2 rounded-xl text-xs sm:text-sm font-black text-white">5 Kişi</button>
-            <button type="button" data-pcount="6" onclick="setPlayerCount(6)" class="select-tile py-2 rounded-xl text-xs sm:text-sm font-black text-white">6 Kişi</button>
+            <button type="button" data-pcount="2" onclick="setPlayerCount(2)" class="select-tile active rounded-xl py-2.5 text-center font-black text-xs sm:text-sm text-white">2 Kişi</button>
+            <button type="button" data-pcount="3" onclick="setPlayerCount(3)" class="select-tile rounded-xl py-2.5 text-center font-black text-xs sm:text-sm text-white">3 Kişi</button>
+            <button type="button" data-pcount="4" onclick="setPlayerCount(4)" class="select-tile rounded-xl py-2.5 text-center font-black text-xs sm:text-sm text-white">4 Kişi</button>
+            <button type="button" data-pcount="5" onclick="setPlayerCount(5)" class="select-tile rounded-xl py-2.5 text-center font-black text-xs sm:text-sm text-white">5 Kişi</button>
+            <button type="button" data-pcount="6" onclick="setPlayerCount(6)" class="select-tile rounded-xl py-2.5 text-center font-black text-xs sm:text-sm text-white">6 Kişi</button>
           </div>
         </div>
 
-        <!-- Dinamik İsim Girişleri (2 - 6 Oyuncu) -->
-        <div id="playerNamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
-
-        <!-- Masa Tipi & Açık Artırma Modu Özeti -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <button id="tableLocalBtn" type="button" onclick="setTableType('local')" class="select-tile rounded-xl p-3 text-left flex items-center gap-3 active">
-            <span class="text-2xl">📱</span>
-            <div>
-              <div class="text-xs sm:text-sm font-extrabold text-white">Tek Telefon / Yan Yana</div>
-              <div class="text-[11px] text-slate-400">Aynı cihazdan sırayla oynayın</div>
+        <!-- Masa Tipi: Tek Telefon / Online Oda -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="tableLocalBtn" type="button" onclick="setTableType('local')" class="select-tile active rounded-xl p-3 text-left flex items-center gap-2.5">
+            <span class="text-2xl shrink-0">📱</span>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-black text-white">Tek Telefon / Yan Yana</div>
+              <div class="text-[10px] sm:text-[11px] text-slate-400 truncate">Aynı ekrandan sırayla oyna</div>
             </div>
           </button>
-          <button id="tableOnlineBtn" type="button" onclick="setTableType('online')" class="select-tile rounded-xl p-3 text-left flex items-center gap-3">
-            <span class="text-2xl">🌐</span>
-            <div>
-              <div class="text-xs sm:text-sm font-extrabold text-white">Online Oda (İki Cihaz)</div>
-              <div class="text-[11px] text-slate-400">Oda koduyla uzaktan kapışın</div>
+          <button id="tableOnlineBtn" type="button" onclick="setTableType('online')" class="select-tile rounded-xl p-3 text-left flex items-center gap-2.5">
+            <span class="text-2xl shrink-0">🌐</span>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-black text-white">Online Oda</div>
+              <div class="text-[10px] sm:text-[11px] text-slate-400 truncate">4 haneli kodla uzaktan bağlan</div>
             </div>
           </button>
         </div>
 
-        <!-- Online Odaya Katıl Satırı -->
-        <div id="onlineJoinBox" class="hidden rounded-xl p-3.5 bg-sky-950/30 border border-sky-500/35 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-          <div class="flex-1 min-w-0">
-            <div class="text-xs font-extrabold text-sky-300">Var Olan Odaya Katıl</div>
-            <div id="firebaseStatusHint" class="text-[11px] text-slate-400 mt-0.5">Arkadaşının 4 haneli oda kodunu gir.</div>
-          </div>
-          <div class="flex items-center gap-2">
-            <input id="joinCodeInput" type="text" maxlength="6" placeholder="1234"
-              class="w-28 px-3 py-2 rounded-xl bg-slate-950 border border-sky-500/45 text-center text-sm font-black tracking-widest text-white focus:outline-none focus:border-sky-400" />
-            <button id="joinRoomBtn" type="button" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-black transition shrink-0">
-              Katıl
+        <!-- Oyuncu İsimleri (Dinamik 2-6 Kişi) -->
+        <div id="playerNamesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+        <!-- Online Odaya Katılma Kutusu -->
+        <div id="onlineJoinBox" class="hidden rounded-xl p-3.5 bg-sky-950/35 border border-sky-500/40 flex flex-col gap-2">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <input id="joinCodeInput" type="text" maxlength="6" inputmode="numeric" placeholder="Arkadaşının 4 haneli oda kodu..."
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-sky-500/45 text-sm font-black text-white tracking-widest uppercase focus:outline-none focus:border-sky-400" />
+            <button id="joinRoomBtn" type="button" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black text-xs sm:text-sm shrink-0 transition">
+              🔗 Odaya Katıl
             </button>
           </div>
+          <p id="firebaseStatusHint" class="text-[11px] text-sky-200/80 font-semibold">Online sunucu hazırlanıyor...</p>
         </div>
       </section>
 
@@ -320,38 +467,30 @@
       <section class="panel-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
-              <span>🎯</span> Kulvar Seçimi
-            </h2>
-            <p class="text-xs text-slate-400 mt-0.5">Rastgele bir kulvar çekebilir, hazır kulvarlardan seçebilir veya Yapay Zeka ile 12 maddelik yeni kategori üretebilirsin.</p>
+            <h3 class="text-sm sm:text-base font-black text-white">🎯 Kulvar / Kategori Seç</h3>
+            <p class="text-[11px] text-slate-400">Rastgele sürpriz kategori seç veya favori kulvarında kapış.</p>
           </div>
-          <button type="button" onclick="openCustomModal(false)"
-            class="px-3.5 py-2 rounded-xl bg-purple-600/25 border border-purple-400/50 hover:bg-purple-600/40 text-purple-100 text-xs font-extrabold flex items-center gap-1.5 transition">
-            <span>➕</span> Özel / AI Kulvar Ekle
+          <button type="button" onclick="openCustomModal(false)" class="px-3.5 py-2 rounded-xl bg-purple-600/25 border border-purple-400/50 hover:bg-purple-600/40 text-purple-200 text-xs font-extrabold transition">
+            ➕ Özel Kategori / AI Üret
           </button>
         </div>
 
-        <!-- Rastgele Kulvar Seç Kartı -->
         <button id="modeRandomTrackBtn" type="button" onclick="selectLobbyMode('random_track', null)"
-          class="select-tile rounded-xl p-3.5 text-left flex items-center justify-between gap-3 active">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="text-2xl shrink-0">🎲</span>
-            <div class="min-w-0">
-              <div class="text-sm font-extrabold text-white">Rastgele Kulvar Seç (Sürpriz Kategori)</div>
-              <div class="text-[11px] text-slate-400 truncate">Tüm kategoriler arasından rastgele 1 kulvar seçer, 10 tur sadece o kategoride oynanır</div>
-            </div>
+          class="select-tile active rounded-xl p-3.5 text-left flex items-center gap-3">
+          <span class="text-2xl shrink-0">🎲</span>
+          <div>
+            <div class="text-sm font-black text-white">Rastgele Kulvar Seç (Sürpriz Kategori)</div>
+            <div class="text-[11px] text-slate-400">Tüm hazır ve özel kulvarlar arasından rastgele 1 kategori seçer; tüm maç o kulvarda oynanır.</div>
           </div>
-          <span class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px] font-black shrink-0">SÜRPRİZ</span>
         </button>
 
-        <!-- Hazır ve Özel Kulvar Izgarası -->
-        <div id="trackGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        <div id="trackGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
       </section>
 
-      <!-- Aktif Kurallar Özeti & Başlat Butonu -->
-      <section class="panel-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold" id="lobbyActiveRulesBadges"></div>
-        <button id="startAuctionBtn" type="button" class="btn-gold px-6 py-3.5 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-2 shrink-0">
+      <!-- Aktif Kurallar & Başlat Butonu -->
+      <section class="panel-card rounded-2xl p-4 flex flex-col gap-3">
+        <div id="lobbyActiveRulesBadges" class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold"></div>
+        <button id="startAuctionBtn" type="button" class="btn-gold w-full py-4 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-2 tracking-wide">
           <span id="startBtnIcon">▶</span>
           <span id="startBtnText">MÜZAYEDEYİ BAŞLAT</span>
         </button>
@@ -359,34 +498,32 @@
     </main>
 
     <!-- =========================================================
-         EKRAN 2: MÜZAYEDE ARENASI
+         EKRAN 2: MÜZAYEDE ARENASI (AÇIK ARTIRMA)
          ========================================================= -->
-    <main id="arenaScreen" class="hidden flex-col gap-2 sm:gap-3.5 pb-6 sm:pb-10">
-
+    <main id="arenaScreen" class="hidden flex-col gap-3 pb-10">
       <!-- Arena Bilgi Barı (Mobilde tek ekrana sığması için kompakt) -->
       <section class="panel-card rounded-2xl px-2.5 sm:px-3.5 py-2 sm:py-2.5 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
         <div class="flex items-center gap-1 sm:gap-2">
+          <button type="button" onclick="openPartyHub()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-500/40 hover:border-sky-400 text-[11px] sm:text-xs font-extrabold text-sky-200 transition" title="Tüm Oyunlar">
+            🎮 <span class="hidden sm:inline">Oyunlar</span>
+          </button>
           <button type="button" onclick="confirmReturnLobby()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 text-[11px] sm:text-xs font-bold text-slate-200 transition">
             ⬅️ <span class="hidden sm:inline">Lobi</span>
           </button>
-          <button id="undoBtn" type="button" onclick="undoLastAction()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-sky-400 text-[11px] sm:text-xs font-bold text-slate-200 disabled:opacity-35 transition" disabled>
+          <button id="undoBtn" type="button" onclick="undoLastAction()" disabled class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 text-[11px] sm:text-xs font-bold text-slate-200 disabled:opacity-35 disabled:cursor-not-allowed transition">
             ↩️ <span class="hidden sm:inline">Geri Al</span>
           </button>
           <button type="button" onclick="openNextMatchModal()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 hover:bg-amber-500/25 text-[11px] sm:text-xs font-extrabold text-amber-300 transition">
             🎯 <span class="hidden sm:inline">Kulvar</span>
           </button>
-          <button type="button" onclick="openSettingsModal()" class="lg:hidden px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 text-[11px] font-bold text-slate-200 transition" title="Ayarlar">
-            ⚙️
-          </button>
         </div>
 
-        <div class="flex flex-wrap items-center gap-1 sm:gap-2">
-          <button id="arenaSeriesBtn" type="button" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-purple-500/15 border border-purple-500/45 hover:bg-purple-500/25 text-purple-200 text-[11px] sm:text-xs font-extrabold flex items-center gap-1 transition">
-            <span>🏆</span>
-            <span id="arenaSeriesText">0 - 0</span>
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <button id="arenaSeriesBtn" type="button" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-purple-500/20 border border-purple-400/50 text-purple-200 text-[11px] sm:text-xs font-extrabold hover:bg-purple-500/30 transition">
+            🏆 <span id="arenaSeriesText">Seri</span>
           </button>
-          <span id="onlineRoomPill" class="hidden px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-sky-500/15 border border-sky-500/45 text-sky-300 text-[11px] sm:text-xs font-extrabold cursor-pointer" onclick="copyRoomLink()">
-            🌐 Oda: ----
+          <span id="onlineRoomPill" class="hidden px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-200 text-[11px] sm:text-xs font-extrabold">
+            🌐 Oda
           </span>
           <span id="roundBadge" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[11px] sm:text-xs font-extrabold">
             Tur 1 / 10
@@ -415,11 +552,11 @@
         <p class="text-xs sm:text-sm text-slate-300 max-w-md">
           Aşağıdaki 4 haneli oda kodunu veya linki arkadaşlarına gönder. Herkes katıldığında müzayede otomatik başlayacak.
         </p>
-        <div id="waitingRoomCodeBig" class="px-6 py-3 rounded-2xl bg-slate-950 border-2 border-sky-500/50 text-3xl font-black tracking-[0.28em] text-sky-300">
-          ----
+        <div id="waitingRoomCodeBig" class="px-6 py-3 rounded-2xl bg-slate-950 border-2 border-sky-400/60 text-3xl sm:text-4xl font-black tracking-[0.25em] text-amber-300">
+          0000
         </div>
-        <div id="waitingPlayersList" class="w-full max-w-md flex flex-wrap justify-center gap-2"></div>
-        <div class="flex flex-wrap justify-center gap-2">
+        <div id="waitingPlayersList" class="flex flex-wrap items-center justify-center gap-2 max-w-md"></div>
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
           <button id="hostStartNowBtn" type="button" onclick="startOnlineNow()" class="hidden px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm transition">
             ▶ Mevcut Kişilerle Başlat
           </button>
@@ -2236,86 +2373,110 @@
 
     function switchScreen(screenName) {
       state.screen = screenName;
+      const hub = document.getElementById('hubScreen');
+      const party = document.getElementById('partyGameScreen');
       const lobby = document.getElementById('lobbyScreen');
       const arena = document.getElementById('arenaScreen');
       const mainHeader = document.getElementById('mainHeader');
-      if (screenName === 'arena') {
-        lobby.classList.add('hidden');
-        arena.classList.remove('hidden');
-        arena.classList.add('flex');
-        if (mainHeader) mainHeader.classList.add('hidden', 'lg:flex');
-      } else {
-        arena.classList.add('hidden');
-        arena.classList.remove('flex');
-        lobby.classList.remove('hidden');
-        if (mainHeader) mainHeader.classList.remove('hidden', 'lg:flex');
+
+      [hub, party, lobby, arena].forEach(el => {
+        if (!el) return;
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      });
+
+      const target = screenName === 'hub' ? hub
+        : screenName === 'party' ? party
+        : screenName === 'arena' ? arena
+        : lobby;
+
+      if (target) {
+        target.classList.remove('hidden');
+        target.classList.add('flex');
+      }
+
+      if (mainHeader) {
+        if (screenName === 'arena' || screenName === 'party') {
+          mainHeader.classList.add('hidden', 'lg:flex');
+        } else {
+          mainHeader.classList.remove('hidden', 'lg:flex');
+        }
       }
     }
 
-    function applyFreshMatchToState(mode, trackKey, playerNamesMap, starterNum, cfg, onlineWaitMode = false) {
-      let resolvedKey = trackKey;
-      let labelPrefix = '';
-      if (mode === 'random_track') {
-        resolvedKey = pickRandomTrackKey(state.selectedTrackKey);
-        labelPrefix = '🎲 ';
+    function openPartyHub() {
+      if (state.screen === 'arena' && !state.finished && state.roomStatus !== 'waiting') {
+        openModal('confirmLobbyModal');
+        return;
       }
-      if (!TRACKS[resolvedKey]) resolvedKey = Object.keys(TRACKS)[0] || 'football_narrow';
+      if (typeof PartyHub !== 'undefined') PartyHub.stopAllTimers();
+      stopLiveTimer();
+      detachRoomListener();
+      switchScreen('hub');
+      FX.play('click');
+    }
 
+    function openAuctionLobby() {
+      if (typeof PartyHub !== 'undefined') PartyHub.stopAllTimers();
+      switchScreen('lobby');
+      renderLobby();
+      FX.play('click');
+    }
+
+    function applyFreshMatchToState(mode, trackKey, namesMap, starterNum, cfg, isWaitingOnline = false) {
+      resetJuryUI();
       const pCount = Math.max(2, Math.min(6, Number(cfg.playerCount) || 2));
-      const trackObj = TRACKS[resolvedKey];
-      let cardsEach = getRecommendedCardsPerPlayer(pCount, cfg.cardsPerPlayer);
-      const maxFit = Math.max(2, Math.floor((trackObj.items.length) / pCount));
-      if (cardsEach > maxFit) {
-        cardsEach = maxFit;
-        showToast(`Bu kulvarda ${trackObj.items.length} madde olduğu için kişi başı kart sayısı ${cardsEach} olarak ayarlandı.`, 'info');
-      }
+      const cardsEach = getRecommendedCardsPerPlayer(pCount, cfg.cardsPerPlayer);
       const totalRounds = pCount * cardsEach;
-
-      state.mode = mode;
-      state.selectedTrackKey = resolvedKey;
-      state.playerCount = pCount;
-      state.cardsPerPlayer = cardsEach;
-      state.trackLabel = `${labelPrefix}${trackObj.icon || '🎯'} ${trackObj.name}`;
-
+      const resolvedKey = mode === 'random_track'
+        ? pickRandomTrackKey(state.selectedTrackKey)
+        : (TRACKS[trackKey] ? trackKey : 'football_narrow');
+      const trackObj = TRACKS[resolvedKey] || TRACKS.football_narrow;
       const { mainDeck, reserve } = buildDecks(resolvedKey, totalRounds);
-      const budget = Number(cfg.budget) || 20;
-      const firstStarter = ((Number(starterNum) - 1) % pCount + pCount) % pCount + 1;
 
-      state.activeSettings = Object.assign({}, cfg, { playerCount: pCount, cardsPerPlayer: cardsEach });
-      state.round = 1;
-      state.maxRounds = totalRounds;
-      state.matchStarter = firstStarter;
-      state.roundStarter = firstStarter;
-      state.roundLockId = `r1_${Date.now()}`;
-      state.revealed = true;
-      state.finished = false;
-      state.auctionType = 'normal';
-      state.deck = mainDeck;
-      state.reserveDeck = reserve;
-
-      const playersObj = {};
+      const players = {};
       const blindBids = {};
       const blindLocked = {};
+      const budget = Number(cfg.budget) || 20;
+
       getPlayerIds(pCount).forEach(i => {
-        const nm = (playerNamesMap && playerNamesMap[i]) ? playerNamesMap[i] : (onlineWaitMode && i > 1 ? `${i}. Oyuncu Bekleniyor...` : `${i}. Oyuncu`);
-        playersObj[i] = {
+        const nm = (namesMap && namesMap[i] ? String(namesMap[i]).trim() : '') || `${i}. Oyuncu`;
+        players[i] = {
           name: nm,
           money: budget,
           items: [],
           xrayLeft: cfg.xray ? 1 : 0,
           vetoLeft: cfg.veto ? 1 : 0,
           lockLeft: cfg.reverse ? 1 : 0,
-          joined: onlineWaitMode ? (i === 1) : true
+          joined: isWaitingOnline ? (i === 1) : true
         };
-        blindBids[i] = 1;
+        blindBids[i] = budget > 0 ? 1 : 0;
         blindLocked[i] = false;
       });
-      state.players = playersObj;
 
+      const safeStarter = Math.max(1, Math.min(pCount, Number(starterNum) || 1));
+
+      state.mode = mode;
+      state.selectedTrackKey = resolvedKey;
+      state.playerCount = pCount;
+      state.cardsPerPlayer = cardsEach;
+      state.activeSettings = Object.assign({}, cfg, { playerCount: pCount });
+      state.trackLabel = `${trackObj.icon || '🎯'} ${trackObj.name}`;
+      state.round = 1;
+      state.maxRounds = totalRounds;
+      state.matchStarter = safeStarter;
+      state.roundStarter = safeStarter;
+      state.roundLockId = `r1_${Date.now()}`;
+      state.revealed = true;
+      state.finished = false;
+      state.auctionType = 'normal';
+      state.deck = mainDeck;
+      state.reserveDeck = reserve;
+      state.players = players;
       state.live = {
         highestBid: 0,
         highestBidder: 0,
-        currentTurn: firstStarter,
+        currentTurn: safeStarter,
         deadline: cfg.timerSec > 0 && cfg.auctionMode === 'live' ? Date.now() + cfg.timerSec * 1000 : 0,
         passedPlayers: [],
         lockActive: false,
@@ -2323,22 +2484,14 @@
         lockBidder: 0,
         lockTarget: 0
       };
-      state.blind = {
-        phase: 'idle',
-        bids: blindBids,
-        locked: blindLocked,
-        minBid: 1
-      };
+      state.blind = { phase: 'idle', bids: blindBids, locked: blindLocked, minBid: 1 };
       state.xrayShownForRound = null;
       state.xrayOwner = 0;
-      state.logs = [
-        `[Tur 1] ${pCount} kişilik müzayede başladı! (${cardsEach}'er kart) Kulvar: ${state.trackLabel}. Açılış: ${state.players[firstStarter].name}`
-      ];
-      state.series.p1Name = state.players[1].name;
-      state.series.p2Name = state.players[2] ? state.players[2].name : '2. Oyuncu';
-      resetJuryUI();
+      state.logs = [];
       lastDraftContextKey = '';
-      liveDraftBid = getMinRequiredBid(firstStarter);
+      liveDraftBid = 1;
+
+      addLog(`🔨 Müzayede başladı! Kulvar: ${state.trackLabel} — Açılış: ${state.players[safeStarter].name}`);
     }
 
     function startOrCreateGame() {
@@ -2346,55 +2499,46 @@
       const namesMap = {};
       getPlayerIds(pCount).forEach(i => {
         const inp = document.getElementById(`p${i}NameInput`);
-        const val = inp ? inp.value.trim() : (lobbyPlayerNames[i] || '').trim();
-        namesMap[i] = val || `${i}. Oyuncu`;
-        lobbyPlayerNames[i] = namesMap[i];
+        const val = (inp ? inp.value : lobbyPlayerNames[i]) || `${i}. Oyuncu`;
+        lobbyPlayerNames[i] = val.trim() || `${i}. Oyuncu`;
+        namesMap[i] = lobbyPlayerNames[i];
       });
 
-      const totalPlayed = Array.isArray(state.series.history) ? state.series.history.length : 0;
-      const starterNum = (totalPlayed % pCount) + 1;
+      const cfg = Object.assign({}, settings, { playerCount: pCount });
 
-      if (settings.tableType === 'online') {
+      if (cfg.tableType === 'online') {
         if (!fbDb) {
           showToast('Online oda için önce Ayarlar’dan Firebase Config/URL girmelisin.', 'warn');
           openSettingsModal();
           return;
         }
-        detachRoomListener();
         const code = String(Math.floor(1000 + Math.random() * 9000));
         state.roomCode = code;
         state.myPlayerNum = 1;
         state.roomStatus = 'waiting';
+        applyFreshMatchToState(state.mode, state.selectedTrackKey, namesMap, 1, cfg, true);
         SafeStorage.set(STORAGE_LAST_ROOM_KEY, code);
-
-        applyFreshMatchToState(state.mode, state.selectedTrackKey, namesMap, starterNum, settings, true);
-        historyStack = [];
-        updateUndoButton();
         switchScreen('arena');
         syncStateOut();
         listenToOnlineRoom(code);
         FX.play('fanfare');
-        showToast(`${pCount} kişilik Oda ${code} kuruldu! Kodu arkadaşlarına gönder.`, 'success');
-      } else {
-        detachRoomListener();
-        state.roomCode = null;
-        state.myPlayerNum = 1;
-        state.roomStatus = 'playing';
-
-        applyFreshMatchToState(state.mode, state.selectedTrackKey, namesMap, starterNum, settings, false);
-        historyStack = [];
-        updateUndoButton();
-        switchScreen('arena');
-        renderArena();
-        FX.play('fanfare');
+        showToast(`Oda ${code} kuruldu! Kodu arkadaşlarına gönder.`, 'success');
+        return;
       }
+
+      detachRoomListener();
+      state.roomCode = null;
+      state.roomStatus = 'playing';
+      state.myPlayerNum = 1;
+      applyFreshMatchToState(state.mode, state.selectedTrackKey, namesMap, 1, cfg, false);
+      historyStack = [];
+      updateUndoButton();
+      switchScreen('arena');
+      renderArena();
+      FX.play('fanfare');
     }
 
-    // ---------------------------------------------------------
-    // 10. LOBİYE DÖNÜŞ & LOBİYE DÖNMEDEN YENİ KULVAR SEÇİMİ
-    // ---------------------------------------------------------
     function confirmReturnLobby() {
-      if (state.screen === 'lobby') return;
       if (state.finished || state.roomStatus === 'waiting') {
         executeReturnLobby();
       } else {
@@ -2404,10 +2548,10 @@
 
     function executeReturnLobby() {
       closeModal('confirmLobbyModal');
+      closeMobileDrawer();
       stopLiveTimer();
       detachRoomListener();
       state.roomCode = null;
-      state.roomStatus = 'playing';
       resetJuryUI();
       switchScreen('lobby');
       renderLobby();
@@ -4378,32 +4522,1361 @@
         const params = new URLSearchParams(window.location.search);
         const room = params.get('room');
         if (room) {
+          switchScreen('lobby');
           setTableType('online');
           document.getElementById('joinCodeInput').value = room;
           if (fbDb) joinOnlineRoom(room);
+          return true;
         }
       } catch (e) {}
+      return false;
     }
 
+    // ---------------------------------------------------------
+    // 20. ARKADAŞ PARTİ MERKEZİ (5 MİNİ OYUN MODÜLÜ)
+    // ---------------------------------------------------------
+    const PartyHub = (() => {
+      let currentGame = null;
+      let timers = [];
+
+      function clearTimers() {
+        timers.forEach(id => clearInterval(id));
+        timers = [];
+      }
+
+      function addInterval(fn, ms) {
+        const id = setInterval(fn, ms);
+        timers.push(id);
+        return id;
+      }
+
+      function pickRand(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      // =======================================================
+      // OYUN 1: 🕵️ ARAMIZDAKİ CASUS (IMPOSTOR / SPYFALL)
+      // =======================================================
+      const SPY_CATS = {
+        'Mekanlar (Klasik)': ['Hastane', 'Havalimanı', 'Denizaltı', 'Okul Kantini', 'Halı Saha', 'Uzay İstasyonu', 'Hamam', 'Düğün Salonu', 'Süpermarket', 'Kütüphane', 'Lunapark', 'Polis Karakolu', 'İnternet Kafe', 'Berber', 'Stadyum'],
+        'Futbolcular': ['Lionel Messi', 'Cristiano Ronaldo', 'Alex de Souza', 'Arda Güler', 'Mauro Icardi', 'Fernando Muslera', 'Zlatan Ibrahimović', 'Kylian Mbappé', 'Ronaldinho', 'Neymar', 'Erling Haaland', 'Hakan Çalhanoğlu', 'Ricardo Quaresma', 'Gheorghe Hagi', 'Luka Modrić'],
+        'Yemek & İçecek': ['İskender Kebap', 'Lahmacun', 'Kokoreç', 'Mantı', 'Baklava', 'Çiğ Köfte', 'Simit & Çay', 'Adana Kebap', 'Künefe', 'Midye Dolma', 'Kuru Fasulye', 'Islak Hamburger', 'Su Böreği', 'Tantuni', 'Ayran'],
+        'Dizi & Film': ['Kurtlar Vadisi', 'Breaking Bad', 'Ezel', 'Gibi', 'Hababam Sınıfı', 'Yüzüklerin Efendisi', 'Recep İvedik', 'G.O.R.A.', 'Behzat Ç.', 'Leyla ile Mecnun', 'Prison Break', 'Squid Game', 'Harry Potter', 'Interstellar', 'Batman'],
+        'Şehir & Ülke': ['İstanbul', 'Ankara', 'İzmir', 'Antalya', 'Trabzon', 'Gaziantep', 'Tokyo', 'Paris', 'New York', 'Roma', 'Londra', 'Kahire', 'Rio de Janeiro', 'Barselona', 'Amsterdam'],
+        'Meslekler': ['Cerrah', 'Pilot', 'Hakem', 'İtfaiyeci', 'Astronot', 'Aşçı', 'Avukat', 'Yazılımcı', 'Taksici', 'Öğretmen', 'Dedektif', 'Sihirbaz', 'Kaptan', 'Diş Hekimi', 'Mimar'],
+        'Günlük Eşyalar': ['Diş Fırçası', 'Şemsiye', 'Powerbank', 'Tırnak Makası', 'Mikrodalga', 'Kulaklık', 'Çaydanlık', 'Ütü', 'Süpürge', 'Valiz', 'Gözlük', 'Saat', 'Klavye', 'Yastık', 'El Feneri']
+      };
+
+      let spy = {
+        phase: 'setup', // setup | pass | reveal | discuss | vote | result
+        players: ['Oyuncu 1', 'Oyuncu 2', 'Oyuncu 3', 'Oyuncu 4'],
+        spyCount: 1,
+        category: 'Rastgele',
+        showCatToSpy: true,
+        timerSec: 180,
+        secretWord: '',
+        resolvedCat: '',
+        spyIndices: [],
+        revealIndex: 0,
+        cardVisible: false,
+        timeLeft: 180,
+        eliminatedIdx: -1,
+        spyGuessResult: null
+      };
+
+      function spyAddPlayer() {
+        if (spy.players.length >= 10) return showToast('En fazla 10 oyuncu eklenebilir.', 'warn');
+        spy.players.push(`Oyuncu ${spy.players.length + 1}`);
+        FX.play('click');
+        renderSpy();
+      }
+
+      function spyRemovePlayer(idx) {
+        if (spy.players.length <= 3) return showToast('Casus oyunu en az 3 kişiyle oynanır.', 'warn');
+        spy.players.splice(idx, 1);
+        if (spy.spyCount >= Math.floor(spy.players.length / 2)) spy.spyCount = 1;
+        FX.play('click');
+        renderSpy();
+      }
+
+      async function spyGenerateAiWord() {
+        const topic = (document.getElementById('spyAiTopicInput')?.value || '').trim();
+        if (!topic) return showToast('Önce bir konu yaz (Örn: Oyun karakterleri).', 'warn');
+        const btn = document.getElementById('spyAiBtn');
+        if (btn) { btn.disabled = true; btn.textContent = '🤖 Üretiliyor...'; }
+        try {
+          const raw = await callGeminiWithRetry({
+            contents: [{ parts: [{ text: `"${topic}" kategorisinden Aramızdaki Casus (Impostor) oyunu için herkesin bildiği 1 adet net Türkçe kelime/isim seç. Sadece kelimeyi yaz, başka açıklama yazma.` }] }]
+          });
+          const word = raw.replace(/["'*\n]/g, '').trim().slice(0, 40);
+          if (!word) throw new Error('Kelime üretilemedi');
+          spyStartGame(word, `✨ ${topic}`);
+        } catch (err) {
+          showToast(`AI kelime üretemedi (${err.message}), hazır kategoriden başlatabilirsin.`, 'warn');
+          if (btn) { btn.disabled = false; btn.textContent = '🤖 AI Kelimeyle Başlat'; }
+        }
+      }
+
+      function spyStartGame(customWord = null, customCat = null) {
+        const cleanNames = spy.players.map((n, i) => (n || '').trim() || `Oyuncu ${i + 1}`);
+        spy.players = cleanNames;
+        const catNames = Object.keys(SPY_CATS);
+        if (customWord) {
+          spy.resolvedCat = customCat || 'Özel Konu';
+          spy.secretWord = customWord;
+        } else {
+          const chosenCat = spy.category === 'Rastgele' ? pickRand(catNames) : spy.category;
+          spy.resolvedCat = chosenCat;
+          spy.secretWord = pickRand(SPY_CATS[chosenCat] || SPY_CATS[catNames[0]]);
+        }
+        const indices = shuffle(spy.players.map((_, i) => i));
+        const count = Math.min(spy.spyCount, Math.max(1, Math.floor((spy.players.length - 1) / 2)));
+        spy.spyIndices = indices.slice(0, count);
+        spy.revealIndex = 0;
+        spy.cardVisible = false;
+        spy.phase = 'pass';
+        spy.timeLeft = spy.timerSec;
+        spy.eliminatedIdx = -1;
+        spy.spyGuessResult = null;
+        clearTimers();
+        FX.play('fanfare');
+        renderSpy();
+      }
+
+      function spyToggleCard() {
+        spy.cardVisible = !spy.cardVisible;
+        FX.play(spy.cardVisible ? 'xray' : 'click');
+        renderSpy();
+      }
+
+      function spyNextPass() {
+        spy.cardVisible = false;
+        spy.revealIndex += 1;
+        FX.play('click');
+        if (spy.revealIndex >= spy.players.length) {
+          spy.phase = 'discuss';
+          spy.starterName = pickRand(spy.players);
+          if (spy.timerSec > 0) {
+            spy.timeLeft = spy.timerSec;
+            clearTimers();
+            addInterval(() => {
+              if (spy.phase !== 'discuss') return;
+              spy.timeLeft = Math.max(0, spy.timeLeft - 1);
+              const el = document.getElementById('spyTimerText');
+              if (el) {
+                const m = Math.floor(spy.timeLeft / 60);
+                const s = String(spy.timeLeft % 60).padStart(2, '0');
+                el.textContent = `${m}:${s}`;
+              }
+              if (spy.timeLeft === 0) {
+                clearTimers();
+                FX.play('burn');
+                showToast('⏰ Süre doldu! Oylamaya geçebilirsiniz.', 'warn');
+              }
+            }, 1000);
+          }
+        }
+        renderSpy();
+      }
+
+      function spyVotePlayer(idx) {
+        clearTimers();
+        spy.eliminatedIdx = idx;
+        spy.phase = 'result';
+        FX.play(spy.spyIndices.includes(idx) ? 'fanfare' : 'burn');
+        renderSpy();
+      }
+
+      function spyCheckLastGuess() {
+        const guess = (document.getElementById('spyLastGuessInput')?.value || '').trim().toLowerCase();
+        if (!guess) return showToast('Tahminini yaz!', 'warn');
+        const target = spy.secretWord.toLowerCase();
+        const hit = target === guess || (guess.length >= 3 && (target.includes(guess) || guess.includes(target)));
+        spy.spyGuessResult = hit ? 'win' : 'lose';
+        FX.play(hit ? 'fanfare' : 'burn');
+        renderSpy();
+      }
+
+      function renderSpy() {
+        const body = document.getElementById('partyGameBody');
+        if (!body) return;
+
+        if (spy.phase === 'setup') {
+          const catOptions = ['Rastgele', ...Object.keys(SPY_CATS)];
+          body.innerHTML = `
+            <section class="panel-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4 border-emerald-500/35">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base sm:text-lg font-black text-emerald-300">🕵️ Aramızdaki Casus (3–10 Kişi)</h3>
+                  <p class="text-xs text-slate-400">Herkes gizli kelimeyi görür, sadece Casus bilmez. Telefon el değiştirirken gizlilik perdesi korur.</p>
+                </div>
+                <button type="button" onclick="PartyHub.spyAddPlayer()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs font-black">+ Oyuncu Ekle</button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${spy.players.map((nm, i) => `
+                  <div class="flex items-center gap-1.5">
+                    <input type="text" maxlength="18" value="${escapeHtml(nm)}"
+                      oninput="PartyHub.spySetName(${i}, this.value)"
+                      class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none text-xs sm:text-sm font-bold text-white" />
+                    <button type="button" onclick="PartyHub.spyRemovePlayer(${i})" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700 hover:border-rose-400 text-rose-300 text-xs font-black">✕</button>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="flex flex-col gap-1">
+                  <label class="text-[11px] font-bold text-slate-400">Kategori</label>
+                  <select onchange="PartyHub.spySetOpt('category', this.value)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white">
+                    ${catOptions.map(c => `<option value="${escapeHtml(c)}" ${spy.category === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label class="text-[11px] font-bold text-slate-400">Casus Sayısı</label>
+                  <select onchange="PartyHub.spySetOpt('spyCount', Number(this.value))" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white">
+                    <option value="1" ${spy.spyCount === 1 ? 'selected' : ''}>1 Casus</option>
+                    ${spy.players.length >= 5 ? `<option value="2" ${spy.spyCount === 2 ? 'selected' : ''}>2 Casus</option>` : ''}
+                  </select>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label class="text-[11px] font-bold text-slate-400">Tartışma Süresi</label>
+                  <select onchange="PartyHub.spySetOpt('timerSec', Number(this.value))" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white">
+                    <option value="120" ${spy.timerSec === 120 ? 'selected' : ''}>2 Dakika</option>
+                    <option value="180" ${spy.timerSec === 180 ? 'selected' : ''}>3 Dakika</option>
+                    <option value="300" ${spy.timerSec === 300 ? 'selected' : ''}>5 Dakika</option>
+                    <option value="0" ${spy.timerSec === 0 ? 'selected' : ''}>Süresiz</option>
+                  </select>
+                </div>
+              </div>
+
+              <label class="flex items-center gap-2 text-xs font-bold text-slate-300 cursor-pointer">
+                <input type="checkbox" class="accent-emerald-400 w-4 h-4" ${spy.showCatToSpy ? 'checked' : ''} onchange="PartyHub.spySetOpt('showCatToSpy', this.checked)" />
+                <span>Casus en azından kategori adını görsün (Önerilen — hemen yakalanmaz)</span>
+              </label>
+
+              <div class="rounded-xl p-3 bg-purple-950/30 border border-purple-500/35 flex flex-col sm:flex-row gap-2">
+                <input id="spyAiTopicInput" type="text" placeholder="İsteğe bağlı: AI özel konu yaz (Örn: Marvel karakterleri)"
+                  class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-purple-400 focus:outline-none" />
+                <button id="spyAiBtn" type="button" onclick="PartyHub.spyGenerateAiWord()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-black shrink-0 transition">
+                  🤖 AI Kelimeyle Başlat
+                </button>
+              </div>
+
+              <button type="button" onclick="PartyHub.spyStartGame()" class="btn-gold py-3.5 rounded-2xl font-black text-sm sm:text-base">
+                🕵️ Rolleri Dağıt &amp; Başla
+              </button>
+            </section>
+          `;
+          return;
+        }
+
+        if (spy.phase === 'pass') {
+          const pName = spy.players[spy.revealIndex];
+          const isSpy = spy.spyIndices.includes(spy.revealIndex);
+          body.innerHTML = `
+            <section class="hero-stage rounded-2xl p-5 sm:p-8 text-center flex flex-col items-center gap-4 max-w-lg mx-auto w-full anim-pop">
+              <span class="px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-extrabold text-amber-300">
+                Kart Dağıtımı: ${spy.revealIndex + 1} / ${spy.players.length}
+              </span>
+              <div class="text-xs font-bold uppercase tracking-widest text-slate-400">TELEFONU ŞU KİŞİYE VER:</div>
+              <h3 class="text-2xl sm:text-3xl font-black text-white">${escapeHtml(pName)}</h3>
+
+              ${!spy.cardVisible ? `
+                <div class="w-full rounded-2xl p-6 bg-slate-950/85 border border-dashed border-slate-700 flex flex-col items-center gap-2">
+                  <div class="text-4xl">🔒</div>
+                  <p class="text-xs text-slate-400">Kimsenin ekrana bakmadığından emin olduktan sonra butona bas.</p>
+                </div>
+                <button type="button" onclick="PartyHub.spyToggleCard()" class="btn-gold w-full py-3.5 rounded-2xl font-black text-sm sm:text-base">
+                  👁️ Gizli Rolümü Gör
+                </button>
+              ` : `
+                <div class="w-full rounded-2xl p-6 ${isSpy ? 'bg-rose-950/55 border-2 border-rose-500/70' : 'bg-emerald-950/50 border-2 border-emerald-400/70'} flex flex-col items-center gap-2 anim-pop">
+                  <div class="text-4xl">${isSpy ? '🕵️' : '🔑'}</div>
+                  <div class="text-xs font-extrabold uppercase tracking-widest ${isSpy ? 'text-rose-300' : 'text-emerald-300'}">
+                    ${isSpy ? 'SEN CASUSSUN!' : 'GİZLİ KELİME'}
+                  </div>
+                  <div class="text-2xl sm:text-3xl font-black text-white">
+                    ${isSpy ? 'ÇAKTIRMA & TAHMİN ET!' : escapeHtml(spy.secretWord)}
+                  </div>
+                  <div class="text-xs font-bold text-slate-300 mt-1">
+                    ${isSpy
+                      ? (spy.showCatToSpy ? `Kategori İpucu: <strong class="text-amber-300">${escapeHtml(spy.resolvedCat)}</strong>` : 'Kategori gizli! Konuşmaları dinleyip kelimeyi çöz.')
+                      : `Kategori: <strong class="text-amber-300">${escapeHtml(spy.resolvedCat)}</strong>`}
+                  </div>
+                </div>
+                <button type="button" onclick="PartyHub.spyNextPass()" class="w-full py-3.5 rounded-2xl bg-slate-800 border border-slate-600 hover:border-amber-400 text-white font-black text-sm sm:text-base transition">
+                  🙈 Gizle &amp; ${spy.revealIndex + 1 < spy.players.length ? 'Sıradaki Oyuncuya Geç' : 'Tartışmayı Başlat'}
+                </button>
+              `}
+            </section>
+          `;
+          return;
+        }
+
+        if (spy.phase === 'discuss') {
+          const m = Math.floor(spy.timeLeft / 60);
+          const s = String(spy.timeLeft % 60).padStart(2, '0');
+          body.innerHTML = `
+            <section class="hero-stage rounded-2xl p-5 sm:p-6 text-center flex flex-col items-center gap-4 max-w-lg mx-auto w-full">
+              <div class="text-4xl">🗣️</div>
+              <h3 class="text-xl sm:text-2xl font-black text-white">İpucu &amp; Sorgu Zamanı!</h3>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                İlk ipucunu <strong class="text-amber-300">${escapeHtml(spy.starterName)}</strong> versin! Herkes sırayla kelimeyle ilgili <strong>tek kelimelik</strong> ipucu söylesin.
+              </p>
+              ${spy.timerSec > 0 ? `
+                <div id="spyTimerText" class="px-6 py-3 rounded-2xl bg-slate-950 border border-amber-500/45 text-3xl font-black text-amber-300 tabular-nums">${m}:${s}</div>
+              ` : ''}
+              <div class="text-xs font-bold text-slate-400">Kategori: <span class="text-white">${escapeHtml(spy.resolvedCat)}</span> • Casus Sayısı: <span class="text-rose-300">${spy.spyIndices.length}</span></div>
+              <button type="button" onclick="PartyHub.spyGoVote()" class="btn-gold w-full py-3.5 rounded-2xl font-black text-sm sm:text-base">
+                🗳️ Oylamaya Geç (Şüpheliyi Seç)
+              </button>
+            </section>
+          `;
+          return;
+        }
+
+        if (spy.phase === 'vote') {
+          body.innerHTML = `
+            <section class="panel-card rounded-2xl p-5 flex flex-col gap-3.5 max-w-lg mx-auto w-full border-rose-500/40">
+              <div class="text-center">
+                <h3 class="text-lg sm:text-xl font-black text-rose-300">🗳️ Kimi Casus İlan Ediyorsunuz?</h3>
+                <p class="text-xs text-slate-400 mt-0.5">En çok oyu alan oyuncuya dokun ve gerçek kimliğini gör!</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${spy.players.map((nm, idx) => `
+                  <button type="button" onclick="PartyHub.spyVotePlayer(${idx})"
+                    class="p-3.5 rounded-xl bg-slate-950/85 border border-slate-700 hover:border-rose-400 text-sm font-black text-white transition">
+                    👤 ${escapeHtml(nm)}
+                  </button>
+                `).join('')}
+              </div>
+            </section>
+          `;
+          return;
+        }
+
+        // Result phase
+        const caught = spy.spyIndices.includes(spy.eliminatedIdx);
+        const spyNames = spy.spyIndices.map(i => spy.players[i]).join(', ');
+        body.innerHTML = `
+          <section class="hero-stage rounded-2xl p-5 sm:p-6 text-center flex flex-col items-center gap-4 max-w-lg mx-auto w-full anim-pop">
+            <div class="text-5xl">${caught ? '🎉' : '😈'}</div>
+            <h3 class="text-xl sm:text-2xl font-black ${caught ? 'text-emerald-300' : 'text-rose-300'}">
+              ${caught ? 'CASUS YAKALANDI!' : 'MASUM ELENDİ — CASUS KAZANDI!'}
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-300">
+              Seçilen: <strong>${escapeHtml(spy.players[spy.eliminatedIdx])}</strong> • Gerçek Casus: <strong class="text-rose-300">${escapeHtml(spyNames)}</strong>
+            </p>
+            <div class="w-full rounded-2xl p-4 bg-slate-950/80 border border-amber-500/40">
+              <div class="text-[10px] font-bold uppercase text-slate-400">GİZLİ KELİME (${escapeHtml(spy.resolvedCat)})</div>
+              <div class="text-2xl font-black text-amber-300 mt-0.5">${escapeHtml(spy.secretWord)}</div>
+            </div>
+
+            ${caught && !spy.spyGuessResult ? `
+              <div class="w-full rounded-xl p-3.5 bg-rose-950/35 border border-rose-500/40 flex flex-col gap-2">
+                <div class="text-xs font-extrabold text-rose-200">🎯 Casusun Son Şansı! Kelimeyi bilirse oyunu çalar:</div>
+                <div class="flex gap-2">
+                  <input id="spyLastGuessInput" type="text" placeholder="Casusun son tahmini..."
+                    class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
+                  <button type="button" onclick="PartyHub.spyCheckLastGuess()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-black">Kontrol Et</button>
+                </div>
+              </div>
+            ` : (spy.spyGuessResult ? `
+              <div class="w-full rounded-xl p-3 font-black text-sm ${spy.spyGuessResult === 'win' ? 'bg-rose-500/20 text-rose-200 border border-rose-400' : 'bg-emerald-500/20 text-emerald-200 border border-emerald-400'}">
+                ${spy.spyGuessResult === 'win' ? '😈 İNANILMAZ! Casus kelimeyi bildi ve oyunu çaldı!' : '✅ Casus bilemedi! Vatandaşlar net kazandı!'}
+              </div>
+            ` : '')}
+
+            <div class="flex flex-wrap justify-center gap-2 w-full">
+              <button type="button" onclick="PartyHub.spyStartGame()" class="btn-gold flex-1 py-3 rounded-xl font-black text-xs sm:text-sm">🔄 Yeni Kelimeyle Tekrar</button>
+              <button type="button" onclick="PartyHub.spyBackSetup()" class="px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 font-bold text-xs sm:text-sm">⚙️ Ayarlar</button>
+            </div>
+          </section>
+        `;
+      }
+
+      // =======================================================
+      // OYUN 2: 💣 KELİME BOMBASI (PASS THE BOMB)
+      // =======================================================
+      const BOMB_PROMPTS = [
+        'A harfiyle başlayan bir şehir', 'Süper Lig’de oynamış bir futbolcu', 'Kırmızı renkli bir şey',
+        'Türk mutfağından bir yemek', 'B harfiyle başlayan bir hayvan', 'Bir araba markası',
+        'M harfiyle başlayan bir ülke', 'İçinde S harfi geçen bir meyve', 'Bir Türk dizisi',
+        'K harfiyle başlayan bir meslek', 'Mutfakta bulunan bir eşya', 'Bir spor dalı',
+        'Ünlü bir şarkıcı veya grup', 'S harfiyle başlayan bir isim', 'Bir çizgi film veya anime',
+        'Soğuk içilen bir içecek', 'T harfiyle başlayan bir marka', 'Bir video oyunu',
+        'Okulda bulunan bir eşya', 'Bir süper kahraman', 'P harfiyle başlayan bir yiyecek',
+        'Avrupa’dan bir futbol takımı', 'Düğünlerde yapılan bir şey', 'İnternet/Telefon uygulaması',
+        'Ç harfiyle başlayan bir kelime', 'Kışın giyilen bir şey', 'Bir tatlı çeşidi',
+        'Yurt dışında gezilecek bir şehir', 'Bir film karakteri', 'Banyoda bulunan bir şey',
+        'R harfiyle başlayan bir kelime', 'Geceleri yapılan bir aktivite', 'Bir enstrüman',
+        'Denizde yaşayan bir canlı', 'E harfiyle başlayan bir eşya', 'Bir korku unsuru',
+        'Kahvaltıda yenilen bir şey', 'Uçabilen bir şey', 'Bir teknoloji ürünü', 'G harfiyle başlayan bir şehir'
+      ];
+
+      let bomb = {
+        phase: 'setup', // setup | live | exploded | gameover
+        players: [
+          { name: 'Oyuncu 1', lives: 3 },
+          { name: 'Oyuncu 2', lives: 3 },
+          { name: 'Oyuncu 3', lives: 3 }
+        ],
+        changePromptEachPass: true,
+        currentIdx: 0,
+        prompt: '',
+        passCount: 0,
+        fuseEnd: 0,
+        fuseTotal: 15000,
+        lastTickAt: 0
+      };
+
+      function bombAddPlayer() {
+        if (bomb.players.length >= 8) return showToast('En fazla 8 oyuncu!', 'warn');
+        bomb.players.push({ name: `Oyuncu ${bomb.players.length + 1}`, lives: 3 });
+        FX.play('click');
+        renderBomb();
+      }
+
+      function bombRemovePlayer(idx) {
+        if (bomb.players.length <= 2) return showToast('En az 2 oyuncu gerekli!', 'warn');
+        bomb.players.splice(idx, 1);
+        FX.play('click');
+        renderBomb();
+      }
+
+      function bombStartMatch() {
+        bomb.players.forEach((p, i) => {
+          p.name = (p.name || '').trim() || `Oyuncu ${i + 1}`;
+          p.lives = 3;
+        });
+        bomb.currentIdx = 0;
+        bombStartRound();
+      }
+
+      function bombStartRound() {
+        clearTimers();
+        const alive = bomb.players.map((p, i) => ({ p, i })).filter(x => x.p.lives > 0);
+        if (alive.length <= 1) {
+          bomb.phase = 'gameover';
+          FX.play('fanfare');
+          renderBomb();
+          return;
+        }
+        if (bomb.players[bomb.currentIdx].lives <= 0) {
+          bomb.currentIdx = alive[0].i;
+        }
+        bomb.prompt = pickRand(BOMB_PROMPTS);
+        bomb.passCount = 0;
+        bomb.fuseTotal = (10 + Math.floor(Math.random() * 14)) * 1000; // 10 - 23 sn gizli fitil
+        bomb.fuseEnd = Date.now() + bomb.fuseTotal;
+        bomb.lastTickAt = 0;
+        bomb.phase = 'live';
+        FX.play('bid');
+        renderBomb();
+
+        addInterval(() => {
+          if (bomb.phase !== 'live') return;
+          const now = Date.now();
+          const rem = bomb.fuseEnd - now;
+          if (rem <= 0) {
+            clearTimers();
+            bomb.players[bomb.currentIdx].lives = Math.max(0, bomb.players[bomb.currentIdx].lives - 1);
+            bomb.phase = 'exploded';
+            FX.play('burn');
+            if (navigator.vibrate) navigator.vibrate([200, 80, 250]);
+            renderBomb();
+            return;
+          }
+          const ratio = rem / bomb.fuseTotal;
+          const tickGap = ratio < 0.25 ? 240 : (ratio < 0.55 ? 480 : 800);
+          if (now - bomb.lastTickAt >= tickGap) {
+            bomb.lastTickAt = now;
+            FX.tone(ratio < 0.25 ? 880 : 520, 0.04, 'square', 0.05);
+            const icon = document.getElementById('bombPulseIcon');
+            if (icon) {
+              icon.style.transform = icon.style.transform === 'scale(1.16)' ? 'scale(1)' : 'scale(1.16)';
+            }
+          }
+        }, 100);
+      }
+
+      function bombPass() {
+        if (bomb.phase !== 'live') return;
+        bomb.passCount += 1;
+        if (bomb.changePromptEachPass) {
+          bomb.prompt = pickRand(BOMB_PROMPTS);
+        }
+        const n = bomb.players.length;
+        for (let step = 1; step <= n; step++) {
+          const cand = (bomb.currentIdx + step) % n;
+          if (bomb.players[cand].lives > 0) {
+            bomb.currentIdx = cand;
+            break;
+          }
+        }
+        FX.play('bid');
+        renderBomb();
+      }
+
+      function renderBomb() {
+        const body = document.getElementById('partyGameBody');
+        if (!body) return;
+
+        if (bomb.phase === 'setup') {
+          body.innerHTML = `
+            <section class="panel-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4 border-rose-500/40 max-w-lg mx-auto w-full">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base sm:text-lg font-black text-rose-300">💣 Kelime Bombası (2–8 Kişi)</h3>
+                  <p class="text-xs text-slate-400">Fitil süresi gizli (10–23 sn)! Cevabı söyle ve patlamadan pasla.</p>
+                </div>
+                <button type="button" onclick="PartyHub.bombAddPlayer()" class="px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/50 text-rose-200 text-xs font-black">+ Ekle</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${bomb.players.map((p, i) => `
+                  <div class="flex items-center gap-1.5">
+                    <input type="text" maxlength="16" value="${escapeHtml(p.name)}" oninput="PartyHub.bombSetName(${i}, this.value)"
+                      class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm font-bold text-white" />
+                    <button type="button" onclick="PartyHub.bombRemovePlayer(${i})" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700 text-rose-300 text-xs font-black">✕</button>
+                  </div>
+                `).join('')}
+              </div>
+              <label class="flex items-center gap-2 text-xs font-bold text-slate-300 cursor-pointer">
+                <input type="checkbox" class="accent-rose-400 w-4 h-4" ${bomb.changePromptEachPass ? 'checked' : ''} onchange="PartyHub.bombToggleMode(this.checked)" />
+                <span>Her pasta yeni görev gelsin (Kapatırsan aynı konudan devam edilir)</span>
+              </label>
+              <button type="button" onclick="PartyHub.bombStartMatch()" class="btn-gold py-3.5 rounded-2xl font-black text-sm sm:text-base">
+                🔥 Fitili Ateşle &amp; Başla!
+              </button>
+            </section>
+          `;
+          return;
+        }
+
+        const livesStrip = `
+          <div class="flex flex-wrap justify-center gap-1.5">
+            ${bomb.players.map((p, i) => `
+              <span class="px-2.5 py-1 rounded-xl text-xs font-extrabold border ${i === bomb.currentIdx && bomb.phase === 'live' ? 'bg-rose-500/25 border-rose-400 text-white' : (p.lives <= 0 ? 'bg-slate-900/50 border-slate-800 text-slate-600 line-through' : 'bg-slate-900 border-slate-700 text-slate-300')}">
+                ${escapeHtml(p.name)} ${p.lives > 0 ? '❤️'.repeat(p.lives) : '💀'}
+              </span>
+            `).join('')}
+          </div>
+        `;
+
+        if (bomb.phase === 'live') {
+          const cur = bomb.players[bomb.currentIdx];
+          body.innerHTML = `
+            <section class="hero-stage rounded-2xl p-5 sm:p-7 text-center flex flex-col items-center gap-4 max-w-lg mx-auto w-full border-rose-500/60">
+              ${livesStrip}
+              <div id="bombPulseIcon" class="text-6xl transition-transform duration-150 my-1">💣</div>
+              <div class="text-xs font-extrabold uppercase tracking-widest text-rose-300">BOMBA ŞU AN KİMDE:</div>
+              <h3 class="text-2xl sm:text-3xl font-black text-white">${escapeHtml(cur.name)}</h3>
+              <div class="w-full rounded-2xl p-4 bg-slate-950/85 border border-amber-500/45">
+                <div class="text-[10px] font-bold uppercase text-amber-400">GÖREV (PAS: ${bomb.passCount})</div>
+                <div class="text-lg sm:text-2xl font-black text-white mt-1">${escapeHtml(bomb.prompt)}</div>
+              </div>
+              <button type="button" onclick="PartyHub.bombPass()" class="btn-gold w-full py-5 rounded-2xl font-black text-base sm:text-lg active:scale-95 transition">
+                ✋ SÖYLEDİM — PASLA!
+              </button>
+            </section>
+          `;
+          return;
+        }
+
+        if (bomb.phase === 'exploded') {
+          const victim = bomb.players[bomb.currentIdx];
+          const aliveCount = bomb.players.filter(p => p.lives > 0).length;
+          body.innerHTML = `
+            <section class="hero-stage rounded-2xl p-6 text-center flex flex-col items-center gap-4 max-w-lg mx-auto w-full border-rose-500 anim-shake">
+              <div class="text-6xl">💥</div>
+              <h3 class="text-2xl sm:text-3xl font-black text-rose-400">BOOOM! BOMBA PATLADI!</h3>
+              <p class="text-sm font-bold text-white">
+                Bomba <strong class="text-amber-300">${escapeHtml(victim.name)}</strong> elinde patladı! (-1 Can)
+              </p>
+              ${livesStrip}
+              <button type="button" onclick="PartyHub.bombStartRound()" class="btn-gold w-full py-3.5 rounded-2xl font-black text-sm sm:text-base">
+                ${aliveCount <= 1 ? '🏆 Kazananı Gör' : '🔥 Sonraki Turu Başlat'}
+              </button>
+            </section>
+          `;
+          return;
+        }
+
+        const champ = bomb.players.find(p => p.lives > 0) || bomb.players[0];
+        body.innerHTML = `
+          <section class="hero-stage rounded-2xl p-6 text-center flex flex-col items-center gap-4 max-w-lg mx-auto w-full anim-pop">
+            <div class="text-6xl">🏆</div>
+            <h3 class="text-2xl sm:text-3xl font-black text-amber-300">${escapeHtml(champ.name)} HAYATTA KALDI!</h3>
+            <p class="text-xs sm:text-sm text-slate-300">Tüm rakipler elendi, Kelime Bombası şampiyonu belli oldu!</p>
+            <div class="flex gap-2 w-full">
+              <button type="button" onclick="PartyHub.bombStartMatch()" class="btn-gold flex-1 py-3 rounded-xl font-black text-sm">🔄 Tekrar Oyna</button>
+              <button type="button" onclick="PartyHub.bombBackSetup()" class="px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 font-bold text-sm">⚙️ Ayarlar</button>
+            </div>
+          </section>
+        `;
+      }
+
+      // =======================================================
+      // OYUN 3: 🎯 DALGA BOYU (WAVELENGTH)
+      // =======================================================
+      const WAVE_SPECTRUMS = [
+        ['Çok Ucuz', 'Çok Pahalı'], ['Çok Soğuk', 'Çok Sıcak'], ['Masum', 'Suçlu'],
+        ['Kötü Süper Güç', 'Efsane Süper Güç'], ['Sıkıcı', 'Çok Heyecanlı'], ['Zayıf', 'Yenilmez'],
+        ['Çok Küçük', 'Devasa'], ['Abartılmış (Overrated)', 'Hakkı Yenmiş (Underrated)'],
+        ['Kötü Hediye', 'Harika Hediye'], ['Sağlıksız', 'Çok Sağlıklı'], ['Yavaş', 'Işık Hızı'],
+        ['Eski Moda', 'Fütüristik'], ['Korkutucu', 'Sevimli'], ['Gereksiz İcat', 'Hayat Kurtaran İcat'],
+        ['Kötü Film', 'Başyapıt'], ['Sessiz', 'Kulak Sağır Eden'], ['Kolay', 'İmkânsız'],
+        ['Fakir İşi', 'Zengin İşi'], ['Kötü Alışkanlık', 'İyi Alışkanlık'], ['Kısa Ömürlü', 'Ölümsüz'],
+        ['Kötü Tatil Yeri', 'Rüya Tatil Yeri'], ['Çirkin', 'Büyüleyici'], ['Yalan', 'Saf Gerçek'],
+        ['Çocukça', 'Çok Ciddi'], ['Sıradan', 'Efsanevi'], ['Ucuz Restoran', 'Michelin Yıldızlı'],
+        ['Kötü Bahane', 'Dahi Bahane'], ['Kırılgan', 'Kırılmaz'], ['Kötü Meslek', 'Rüya Meslek'],
+        ['Kötü Şarkı', 'Ölümsüz Hit']
+      ];
+
+      let wave = {
+        phase: 'medyum', // medyum | guess | reveal
+        teamNames: ['Takım A', 'Takım B'],
+        scores: [0, 0],
+        activeTeam: 0,
+        spectrum: ['Çok Ucuz', 'Çok Pahalı'],
+        targetDeg: 90, // 18 .. 162 arası
+        guessDeg: 90,
+        clueText: '',
+        peeking: false,
+        lastPoints: 0
+      };
+
+      function waveNewRound(switchTeam = false) {
+        if (switchTeam) wave.activeTeam = wave.activeTeam === 0 ? 1 : 0;
+        wave.spectrum = pickRand(WAVE_SPECTRUMS);
+        wave.targetDeg = 18 + Math.floor(Math.random() * 145);
+        wave.guessDeg = 90;
+        wave.clueText = '';
+        wave.peeking = false;
+        wave.phase = 'medyum';
+        wave.lastPoints = 0;
+        FX.play('click');
+        renderWave();
+      }
+
+      function waveArcPath(cx, cy, r, degStart, degEnd) {
+        const s = Math.max(0, Math.min(180, degStart));
+        const e = Math.max(0, Math.min(180, degEnd));
+        const radS = (180 - s) * Math.PI / 180;
+        const radE = (180 - e) * Math.PI / 180;
+        const x1 = cx + r * Math.cos(radS);
+        const y1 = cy - r * Math.sin(radS);
+        const x2 = cx + r * Math.cos(radE);
+        const y2 = cy - r * Math.sin(radE);
+        return `M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z`;
+      }
+
+      function waveBuildSvg(showTarget, showNeedle) {
+        const cx = 160, cy = 165, r = 135;
+        const t = wave.targetDeg;
+        const needleRad = (180 - wave.guessDeg) * Math.PI / 180;
+        const nx = cx + (r - 8) * Math.cos(needleRad);
+        const ny = cy - (r - 8) * Math.sin(needleRad);
+
+        return `
+          <svg viewBox="0 0 320 185" class="w-full max-w-sm mx-auto select-none">
+            <!-- Arka Yarım Daire -->
+            <path d="${waveArcPath(cx, cy, r, 0, 180)}" fill="#0f172a" stroke="#475569" stroke-width="2.5" />
+            ${showTarget ? `
+              <!-- 2 Puan Bölgesi -->
+              <path d="${waveArcPath(cx, cy, r, t - 20, t + 20)}" fill="rgba(56, 189, 248, 0.55)" />
+              <!-- 3 Puan Bölgesi -->
+              <path d="${waveArcPath(cx, cy, r, t - 11, t + 11)}" fill="rgba(249, 115, 22, 0.78)" />
+              <!-- 4 Puan Tam İsabet -->
+              <path d="${waveArcPath(cx, cy, r, t - 4.5, t + 4.5)}" fill="#fbbf24" />
+            ` : `
+              <path d="${waveArcPath(cx, cy, r, 0, 180)}" fill="rgba(30, 41, 59, 0.85)" />
+              <text x="160" y="102" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="800">🔒 HEDEF GİZLİ</text>
+            `}
+            ${showNeedle ? `
+              <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#f43f5e" stroke-width="4.5" stroke-linecap="round" />
+              <circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="5" fill="#fda4af" />
+            ` : ''}
+            <circle cx="${cx}" cy="${cy}" r="11" fill="#f8fafc" stroke="#f43f5e" stroke-width="3" />
+          </svg>
+        `;
+      }
+
+      function waveLockGuess() {
+        const diff = Math.abs(wave.guessDeg - wave.targetDeg);
+        let pts = 0;
+        if (diff <= 4.5) pts = 4;
+        else if (diff <= 11) pts = 3;
+        else if (diff <= 20) pts = 2;
+        wave.lastPoints = pts;
+        wave.scores[wave.activeTeam] += pts;
+        wave.phase = 'reveal';
+        FX.play(pts >= 3 ? 'fanfare' : (pts === 2 ? 'sold' : 'burn'));
+        renderWave();
+      }
+
+      function renderWave() {
+        const body = document.getElementById('partyGameBody');
+        if (!body) return;
+        const tName = wave.teamNames[wave.activeTeam];
+        const showTarget = (wave.phase === 'medyum' && wave.peeking) || wave.phase === 'reveal';
+        const showNeedle = wave.phase === 'guess' || wave.phase === 'reveal';
+
+        body.innerHTML = `
+          <section class="hero-stage rounded-2xl p-4 sm:p-6 flex flex-col gap-3.5 max-w-lg mx-auto w-full border-sky-500/45">
+            <!-- Takım Skorları -->
+            <div class="grid grid-cols-2 gap-2 text-center">
+              <div class="rounded-xl p-2.5 border ${wave.activeTeam === 0 ? 'bg-emerald-950/45 border-emerald-400' : 'bg-slate-950/70 border-slate-800'}">
+                <div class="text-[11px] font-extrabold text-emerald-300">${escapeHtml(wave.teamNames[0])}</div>
+                <div class="text-2xl font-black text-white">${wave.scores[0]}</div>
+              </div>
+              <div class="rounded-xl p-2.5 border ${wave.activeTeam === 1 ? 'bg-purple-950/45 border-purple-400' : 'bg-slate-950/70 border-slate-800'}">
+                <div class="text-[11px] font-extrabold text-purple-300">${escapeHtml(wave.teamNames[1])}</div>
+                <div class="text-2xl font-black text-white">${wave.scores[1]}</div>
+              </div>
+            </div>
+
+            <!-- İki Zıt Uç -->
+            <div class="grid grid-cols-2 gap-2 text-center">
+              <div class="rounded-xl p-2.5 bg-sky-950/45 border border-sky-500/40 text-xs sm:text-sm font-black text-sky-200">⬅️ ${escapeHtml(wave.spectrum[0])}</div>
+              <div class="rounded-xl p-2.5 bg-orange-950/45 border border-orange-500/40 text-xs sm:text-sm font-black text-orange-200">${escapeHtml(wave.spectrum[1])} ➡️</div>
+            </div>
+
+            <!-- SVG Yarım Daire Kadran -->
+            <div id="waveSvgWrap" class="rounded-2xl bg-slate-950/60 border border-slate-800 pt-2 pb-1 px-2">
+              ${waveBuildSvg(showTarget, showNeedle)}
+            </div>
+
+            ${wave.phase === 'medyum' ? `
+              <div class="flex flex-col gap-2.5 text-center">
+                <div class="text-xs font-bold text-slate-300">
+                  Sıra <strong class="text-amber-300">${escapeHtml(tName)}</strong> Medyumunda! Diğerleri bakmazken hedefe bak ve tek bir ipucu ver.
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" onclick="PartyHub.waveTogglePeek()" class="py-3 rounded-xl ${wave.peeking ? 'bg-rose-600 text-white' : 'bg-sky-600 text-white'} font-black text-xs sm:text-sm">
+                    ${wave.peeking ? '🙈 Hedefi Gizle' : '👁️ Gizli Hedefi Gör'}
+                  </button>
+                  <button type="button" onclick="PartyHub.waveNewRound(false)" class="py-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 font-bold text-xs sm:text-sm">
+                    🔀 Kart Değiştir
+                  </button>
+                </div>
+                <input id="waveClueInput" type="text" maxlength="40" value="${escapeHtml(wave.clueText)}" placeholder="İpucunu buraya yaz (İsteğe bağlı, sesli de söyleyebilirsin)"
+                  oninput="PartyHub.waveSetClue(this.value)"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm font-bold text-white text-center" />
+                <button type="button" onclick="PartyHub.waveStartGuess()" class="btn-gold py-3.5 rounded-2xl font-black text-sm">
+                  🙈 Perdeyi Kapat &amp; Takım Tahmin Etsin
+                </button>
+              </div>
+            ` : (wave.phase === 'guess' ? `
+              <div class="flex flex-col gap-3 text-center">
+                ${wave.clueText ? `<div class="px-4 py-2 rounded-xl bg-amber-500/15 border border-amber-400/45 text-sm font-black text-amber-200">💡 İpucu: "${escapeHtml(wave.clueText)}"</div>` : ''}
+                <div class="flex flex-col gap-1">
+                  <div class="flex justify-between text-[11px] font-bold text-slate-400 px-1">
+                    <span>⬅️ ${escapeHtml(wave.spectrum[0])}</span>
+                    <span class="text-rose-300">İbreyi Kaydır</span>
+                    <span>${escapeHtml(wave.spectrum[1])} ➡️</span>
+                  </div>
+                  <input type="range" min="4" max="176" value="${wave.guessDeg}" oninput="PartyHub.waveMoveNeedle(Number(this.value))"
+                    class="w-full accent-rose-500 h-3 cursor-pointer" />
+                </div>
+                <button type="button" onclick="PartyHub.waveLockGuess()" class="btn-gold py-3.5 rounded-2xl font-black text-sm sm:text-base">
+                  🎯 Tahmini Kilitle &amp; Perdeyi Aç!
+                </button>
+              </div>
+            ` : `
+              <div class="flex flex-col gap-3 text-center anim-pop">
+                <div class="rounded-xl p-3.5 font-black text-base sm:text-lg ${wave.lastPoints === 4 ? 'bg-amber-500/20 border border-amber-400 text-amber-200' : (wave.lastPoints >= 2 ? 'bg-emerald-500/20 border border-emerald-400 text-emerald-200' : 'bg-rose-500/20 border border-rose-400 text-rose-200')}">
+                  ${wave.lastPoints === 4 ? '🎯 TAM İSABET! (+4 Puan)' : (wave.lastPoints === 3 ? '🔥 ÇOK YAKIN! (+3 Puan)' : (wave.lastPoints === 2 ? '✅ İYİ TAHMİN! (+2 Puan)' : '💀 ISKALADINIZ! (0 Puan)'))}
+                </div>
+                <button type="button" onclick="PartyHub.waveNewRound(true)" class="btn-gold py-3.5 rounded-2xl font-black text-sm sm:text-base">
+                  ➡️ Sıradaki Takıma Geç
+                </button>
+              </div>
+            `)}
+          </section>
+        `;
+      }
+
+      // =======================================================
+      // OYUN 4: 🚫 AI SINIRSIZ TABU
+      // =======================================================
+      const BASE_TABOO_CARDS = [
+        { word: 'FUTBOL', bad: ['Top', 'Gol', 'Kale', 'Maç', 'Stadyum'] },
+        { word: 'İSKENDER', bad: ['Döner', 'Yoğurt', 'Bursa', 'Tereyağı', 'Kebap'] },
+        { word: 'İSTANBUL', bad: ['Boğaz', 'Köprü', 'Türkiye', 'Şehir', 'Marmara'] },
+        { word: 'WHATSAPP', bad: ['Mesaj', 'Telefon', 'Yeşil', 'Uygulama', 'Grup'] },
+        { word: 'HAMBURGER', bad: ['Ekmek', 'Köfte', 'Patates', 'Fast Food', 'Ketçap'] },
+        { word: 'ŞEMSİYE', bad: ['Yağmur', 'Islanmak', 'Açmak', 'Su', 'Güneş'] },
+        { word: 'DİŞ FIRÇASI', bad: ['Macun', 'Ağız', 'Sabah', 'Temiz', 'Banyo'] },
+        { word: 'YAPAY ZEKA', bad: ['Robot', 'Bilgisayar', 'ChatGPT', 'Gemini', 'Akıllı'] },
+        { word: 'DÜĞÜN', bad: ['Gelin', 'Damat', 'Altın', 'Halay', 'Evlenmek'] },
+        { word: 'ASANSÖR', bad: ['Kat', 'Bina', 'İnmek', 'Çıkmak', 'Düğme'] },
+        { word: 'SİNEMA', bad: ['Film', 'Mısır', 'Bilet', 'Salon', 'Perde'] },
+        { word: 'KAHVE', bad: ['Fincan', 'Türk', 'Fal', 'Kafein', 'Sıcak'] },
+        { word: 'DENİZALTI', bad: ['Su', 'Gemi', 'Derin', 'Okyanus', 'Asker'] },
+        { word: 'ASTRONOT', bad: ['Uzay', 'Ay', 'Roket', 'Kıyafet', 'NASA'] },
+        { word: 'ÇAYDANLIK', bad: ['Demlik', 'Su', 'Sıcak', 'Ocak', 'İçmek'] },
+        { word: 'GÖZLÜK', bad: ['Göz', 'Cam', 'Güneş', 'Görmek', 'Çerçeve'] },
+        { word: 'POWERBANK', bad: ['Şarj', 'Telefon', 'Pil', 'Kablo', 'Batarya'] },
+        { word: 'BASKETBOL', bad: ['Pota', 'Top', 'NBA', 'Smaç', 'Boy'] },
+        { word: 'OTOBÜS', bad: ['Yolcu', 'Şoför', 'Durak', 'Bilet', 'Tekerlek'] },
+        { word: 'KÜTÜPHANE', bad: ['Kitap', 'Sessiz', 'Okumak', 'Ders', 'Raf'] },
+        { word: 'BERBER', bad: ['Saç', 'Sakal', 'Makas', 'Tıraş', 'Kuaför'] },
+        { word: 'PİZZA', bad: ['İtalya', 'Hamur', 'Peynir', 'Dilim', 'Sucuk'] },
+        { word: 'TATİL', bad: ['Deniz', 'Otel', 'Yaz', 'Güneş', 'Plaj'] },
+        { word: 'HALI SAHA', bad: ['Futbol', 'Maç', 'Akşam', 'Kaleci', 'Çim'] },
+        { word: 'SÜPERMAN', bad: ['Uçmak', 'Pelerin', 'Kahraman', 'Kriptonit', 'Güçlü'] },
+        { word: 'BAKTERİ', bad: ['Mikrop', 'Hastalık', 'Küçük', 'El', 'Temizlik'] },
+        { word: 'KÖPRÜ', bad: ['Su', 'Geçmek', 'Araba', 'Boğaz', 'Yol'] },
+        { word: 'MİSAFİR', bad: ['Ev', 'Gelmek', 'Çay', 'Kolonya', 'Oda'] },
+        { word: 'ALARM', bad: ['Sabah', 'Uyanmak', 'Saat', 'Ses', 'Ertelemek'] },
+        { word: 'KAMP', bad: ['Çadır', 'Ateş', 'Orman', 'Doğa', 'Uyku Tulumu'] }
+      ];
+
+      let taboo = {
+        phase: 'setup', // setup | live | turnEnd
+        teamNames: ['Takım A', 'Takım B'],
+        scores: [0, 0],
+        activeTeam: 0,
+        duration: 60,
+        maxPass: 3,
+        deck: shuffle(BASE_TABOO_CARDS),
+        deckIdx: 0,
+        timeLeft: 60,
+        passLeft: 3,
+        turnCorrect: 0,
+        turnTaboo: 0,
+        customTopicLabel: 'Karışık Türkçe Deste'
+      };
+
+      async function tabooGenerateAiDeck() {
+        const topic = (document.getElementById('tabooAiTopic')?.value || '').trim();
+        if (!topic) return showToast('Önce bir konu yaz (Örn: Süper Lig, Oyunlar).', 'warn');
+        const btn = document.getElementById('tabooAiBtn');
+        if (btn) { btn.disabled = true; btn.textContent = '🤖 10 Kart Üretiliyor...'; }
+        try {
+          const prompt = `"${topic}" konusu için Tabu oyununda oynanacak 10 adet eğlenceli Türkçe kart üret. Her kartta 1 ana kelime ve 5 yasaklı kelime olsun. Sadece JSON dizi döndür: [{"word":"ANA KELİME","bad":["Yasak1","Yasak2","Yasak3","Yasak4","Yasak5"]}]`;
+          const raw = await callGeminiWithRetry({ contents: [{ parts: [{ text: prompt }] }] });
+          const parsed = parseJsonLoose(raw, true);
+          if (!Array.isArray(parsed) || parsed.length < 4) throw new Error('Kartlar ayrıştırılamadı');
+          const clean = parsed.map(c => ({
+            word: String(c.word || '').toUpperCase().trim(),
+            bad: Array.isArray(c.bad) ? c.bad.slice(0, 5).map(String) : []
+          })).filter(c => c.word && c.bad.length >= 3);
+          if (clean.length < 4) throw new Error('Yeterli kart çıkmadı');
+          taboo.deck = shuffle(clean);
+          taboo.deckIdx = 0;
+          taboo.customTopicLabel = `✨ AI: ${topic} (${clean.length} Kart)`;
+          FX.play('fanfare');
+          showToast(`"${topic}" için ${clean.length} Tabu kartı hazır!`, 'success');
+          renderTaboo();
+        } catch (err) {
+          showToast(`AI kart üretemedi (${err.message}).`, 'warn');
+          if (btn) { btn.disabled = false; btn.textContent = '🤖 AI ile 10 Kart Üret'; }
+        }
+      }
+
+      function tabooStartTurn() {
+        clearTimers();
+        if (taboo.deckIdx >= taboo.deck.length) {
+          taboo.deck = shuffle(taboo.deck.length ? taboo.deck : BASE_TABOO_CARDS);
+          taboo.deckIdx = 0;
+        }
+        taboo.phase = 'live';
+        taboo.timeLeft = taboo.duration;
+        taboo.passLeft = taboo.maxPass;
+        taboo.turnCorrect = 0;
+        taboo.turnTaboo = 0;
+        FX.play('bid');
+        renderTaboo();
+
+        addInterval(() => {
+          if (taboo.phase !== 'live') return;
+          taboo.timeLeft = Math.max(0, taboo.timeLeft - 1);
+          const el = document.getElementById('tabooTimerNum');
+          if (el) el.textContent = `${taboo.timeLeft}s`;
+          if (taboo.timeLeft <= 5 && taboo.timeLeft > 0) FX.tone(720, 0.05, 'triangle', 0.05);
+          if (taboo.timeLeft === 0) {
+            clearTimers();
+            taboo.phase = 'turnEnd';
+            FX.play('burn');
+            renderTaboo();
+          }
+        }, 1000);
+      }
+
+      function tabooAction(kind) {
+        if (taboo.phase !== 'live') return;
+        if (kind === 'correct') {
+          taboo.scores[taboo.activeTeam] += 1;
+          taboo.turnCorrect += 1;
+          FX.play('sold');
+        } else if (kind === 'taboo') {
+          taboo.scores[taboo.activeTeam] = Math.max(0, taboo.scores[taboo.activeTeam] - 1);
+          taboo.turnTaboo += 1;
+          FX.play('burn');
+        } else if (kind === 'pass') {
+          if (taboo.passLeft <= 0) return showToast('Pas hakkın bitti!', 'warn');
+          taboo.passLeft -= 1;
+          FX.play('click');
+        }
+        taboo.deckIdx += 1;
+        if (taboo.deckIdx >= taboo.deck.length) {
+          taboo.deck = shuffle(taboo.deck);
+          taboo.deckIdx = 0;
+        }
+        renderTaboo();
+      }
+
+      function renderTaboo() {
+        const body = document.getElementById('partyGameBody');
+        if (!body) return;
+
+        if (taboo.phase === 'setup') {
+          body.innerHTML = `
+            <section class="panel-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4 max-w-lg mx-auto w-full border-purple-500/40">
+              <div>
+                <h3 class="text-base sm:text-lg font-black text-purple-300">🚫 AI Sınırsız Tabu</h3>
+                <p class="text-xs text-slate-400">Aktif deste: <strong class="text-amber-300">${escapeHtml(taboo.customTopicLabel)}</strong></p>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <input type="text" maxlength="16" value="${escapeHtml(taboo.teamNames[0])}" oninput="PartyHub.tabooSetTeam(0, this.value)" class="px-3 py-2 rounded-xl bg-slate-950 border border-emerald-500/40 text-xs sm:text-sm font-bold text-white" />
+                <input type="text" maxlength="16" value="${escapeHtml(taboo.teamNames[1])}" oninput="PartyHub.tabooSetTeam(1, this.value)" class="px-3 py-2 rounded-xl bg-slate-950 border border-purple-500/40 text-xs sm:text-sm font-bold text-white" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <select onchange="PartyHub.tabooSetOpt('duration', Number(this.value))" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white">
+                  <option value="45" ${taboo.duration === 45 ? 'selected' : ''}>⏱️ 45 Saniye</option>
+                  <option value="60" ${taboo.duration === 60 ? 'selected' : ''}>⏱️ 60 Saniye</option>
+                  <option value="90" ${taboo.duration === 90 ? 'selected' : ''}>⏱️ 90 Saniye</option>
+                </select>
+                <select onchange="PartyHub.tabooSetOpt('maxPass', Number(this.value))" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white">
+                  <option value="2" ${taboo.maxPass === 2 ? 'selected' : ''}>⏭️ 2 Pas</option>
+                  <option value="3" ${taboo.maxPass === 3 ? 'selected' : ''}>⏭️ 3 Pas</option>
+                  <option value="5" ${taboo.maxPass === 5 ? 'selected' : ''}>⏭️ 5 Pas</option>
+                </select>
+              </div>
+              <div class="rounded-xl p-3 bg-purple-950/35 border border-purple-500/40 flex flex-col sm:flex-row gap-2">
+                <input id="tabooAiTopic" type="text" placeholder="Konu yaz (Örn: Süper Lig, Bizim Okul, Oyunlar)"
+                  class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
+                <button id="tabooAiBtn" type="button" onclick="PartyHub.tabooGenerateAiDeck()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-black shrink-0">
+                  🤖 AI ile 10 Kart Üret
+                </button>
+              </div>
+              <button type="button" onclick="PartyHub.tabooStartTurn()" class="btn-gold py-3.5 rounded-2xl font-black text-sm sm:text-base">
+                ▶ ${escapeHtml(taboo.teamNames[taboo.activeTeam])} Turunu Başlat
+              </button>
+            </section>
+          `;
+          return;
+        }
+
+        if (taboo.phase === 'live') {
+          const card = taboo.deck[taboo.deckIdx] || BASE_TABOO_CARDS[0];
+          body.innerHTML = `
+            <section class="hero-stage rounded-2xl p-4 sm:p-6 flex flex-col gap-3.5 max-w-lg mx-auto w-full border-purple-500/50">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/50 text-xs font-black text-purple-200">${escapeHtml(taboo.teamNames[taboo.activeTeam])} • Skor: ${taboo.scores[taboo.activeTeam]}</span>
+                <span id="tabooTimerNum" class="px-3.5 py-1 rounded-full bg-rose-500/20 border border-rose-400 text-base font-black text-rose-200 tabular-nums">${taboo.timeLeft}s</span>
+              </div>
+
+              <div class="rounded-2xl overflow-hidden border-2 border-amber-400/60 bg-slate-950/90 text-center">
+                <div class="bg-gradient-to-r from-amber-500 to-orange-500 py-3.5 px-4 text-slate-950 text-xl sm:text-2xl font-black tracking-wide">
+                  ${escapeHtml(card.word)}
+                </div>
+                <div class="p-4 flex flex-col gap-2">
+                  <div class="text-[10px] font-extrabold uppercase tracking-widest text-rose-400">YASAKLI KELİMELER</div>
+                  ${card.bad.map(b => `<div class="py-1.5 rounded-lg bg-slate-900/90 border border-slate-800 text-sm sm:text-base font-extrabold text-slate-100">${escapeHtml(b)}</div>`).join('')}
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="PartyHub.tabooAction('taboo')" class="py-3.5 rounded-xl bg-rose-600/25 border border-rose-500 text-rose-200 font-black text-xs sm:text-sm active:scale-95 transition">
+                  🚨 TABU (-1)
+                </button>
+                <button type="button" onclick="PartyHub.tabooAction('pass')" ${taboo.passLeft <= 0 ? 'disabled' : ''} class="py-3.5 rounded-xl bg-slate-800 border border-slate-600 text-amber-200 font-black text-xs sm:text-sm disabled:opacity-35 active:scale-95 transition">
+                  ⏭️ PAS (${taboo.passLeft})
+                </button>
+                <button type="button" onclick="PartyHub.tabooAction('correct')" class="py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm active:scale-95 transition">
+                  ✅ DOĞRU (+1)
+                </button>
+              </div>
+            </section>
+          `;
+          return;
+        }
+
+        const nextTeam = taboo.activeTeam === 0 ? 1 : 0;
+        body.innerHTML = `
+          <section class="hero-stage rounded-2xl p-6 text-center flex flex-col items-center gap-4 max-w-lg mx-auto w-full anim-pop">
+            <div class="text-5xl">⏰</div>
+            <h3 class="text-xl sm:text-2xl font-black text-white">Süre Doldu!</h3>
+            <div class="flex gap-3 text-xs sm:text-sm font-black">
+              <span class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300">✅ Doğru: ${taboo.turnCorrect}</span>
+              <span class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300">🚨 Tabu: ${taboo.turnTaboo}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 w-full">
+              <div class="rounded-xl p-3 bg-emerald-950/35 border border-emerald-500/40">
+                <div class="text-xs font-bold text-emerald-300">${escapeHtml(taboo.teamNames[0])}</div>
+                <div class="text-3xl font-black text-white">${taboo.scores[0]}</div>
+              </div>
+              <div class="rounded-xl p-3 bg-purple-950/35 border border-purple-500/40">
+                <div class="text-xs font-bold text-purple-300">${escapeHtml(taboo.teamNames[1])}</div>
+                <div class="text-3xl font-black text-white">${taboo.scores[1]}</div>
+              </div>
+            </div>
+            <button type="button" onclick="PartyHub.tabooNextTeam(${nextTeam})" class="btn-gold w-full py-3.5 rounded-2xl font-black text-sm sm:text-base">
+              ▶ Sıra ${escapeHtml(taboo.teamNames[nextTeam])} Takımında!
+            </button>
+          </section>
+        `;
+      }
+
+      // =======================================================
+      // OYUN 5: ⚖️ SAÇMA MAHKEME (AI HAKİMLİ SAVUNMA)
+      // =======================================================
+      const COURT_CASES = [
+        'Kankanın yeni arabasını park ederken boydan boya çizdin. Hakim karşısında en ikna edici bahanen ne?',
+        'Uzaylılar dünyayı istila etti. İnsanlığı yok etmemeleri için onlara göstereceğin tek şey ne?',
+        'Patron seni mesai saatinde masada horlarken yakaladı. Tek cümleyle kendini nasıl aklarsın?',
+        'Zombi istilası başladı ama yanına sadece mutfaktan 1 eşya alabilirsin. Ne alırsın ve neden?',
+        'Yanlışlıkla aile WhatsApp grubuna kankana atacağın çok gizli bir mesajı attın. Krizi nasıl yönetirsin?',
+        'Milyon dolarlık bir müzede elindeki çayı paha biçilmez tablonun üstüne döktün. Savunman ne?',
+        'Sınavda kopya çekerken gözetmene yakalandın ama hâlâ suçsuz olduğunu iddia ediyorsun. Bahanen ne?',
+        'Görünmezlik pelerini buldun ama sadece 10 dakika çalışıyor. İlk ne yaparsın?',
+        'Tarihteki herhangi bir olayı 1 dakikalığına değiştirebilirsin. En kaotik tercihin ne olurdu?',
+        'Lüks bir restoranda 15.000 TL hesap geldi ve cüzdanını evde unutmuşsun. Kurtuluş planın ne?',
+        'Arkadaşının düğününde mikrofonu alıp konuşma yaparken damadın adını unuttun. Nasıl toparlarsın?',
+        'Dünyanın tüm interneti 1 haftalığına kesildi. Hayatta kalmak için açacağın iş ne olurdu?',
+        'Bir anda kediye dönüştün ve 24 saatin var. Kime, ne yapıp intikam alırsın?',
+        'Polis seni gece 03:00’te elinde bir trafik konisiyle yürürken durdurdu. Açıklaman ne?',
+        'Ülkenin yeni kanununu sen koyacaksın ama sadece komik/saçma bir kanun olabilir. Ne koyarsın?'
+      ];
+
+      let court = {
+        phase: 'setup', // setup | write | judge | result
+        players: [
+          { name: 'Oyuncu 1', score: 0 },
+          { name: 'Oyuncu 2', score: 0 },
+          { name: 'Oyuncu 3', score: 0 }
+        ],
+        caseText: '',
+        answers: [],
+        writeIdx: 0,
+        shieldOpen: false,
+        verdict: null,
+        loading: false
+      };
+
+      function courtAddPlayer() {
+        if (court.players.length >= 8) return showToast('En fazla 8 oyuncu!', 'warn');
+        court.players.push({ name: `Oyuncu ${court.players.length + 1}`, score: 0 });
+        FX.play('click');
+        renderCourt();
+      }
+
+      function courtRemovePlayer(idx) {
+        if (court.players.length <= 2) return showToast('En az 2 oyuncu gerekli!', 'warn');
+        court.players.splice(idx, 1);
+        FX.play('click');
+        renderCourt();
+      }
+
+      function courtStartRound() {
+        court.players.forEach((p, i) => { p.name = (p.name || '').trim() || `Oyuncu ${i + 1}`; });
+        court.caseText = pickRand(COURT_CASES);
+        court.answers = court.players.map(() => '');
+        court.writeIdx = 0;
+        court.shieldOpen = false;
+        court.verdict = null;
+        court.loading = false;
+        court.phase = 'write';
+        FX.play('bid');
+        renderCourt();
+      }
+
+      function courtSubmitAnswer() {
+        const val = (document.getElementById('courtAnswerInput')?.value || '').trim();
+        if (!val) return showToast('Boş savunma olmaz, bir cümle yaz!', 'warn');
+        court.answers[court.writeIdx] = val;
+        court.writeIdx += 1;
+        court.shieldOpen = false;
+        FX.play('bid');
+        if (court.writeIdx >= court.players.length) {
+          court.phase = 'judge';
+        }
+        renderCourt();
+      }
+
+      async function courtAskAiJudge() {
+        court.loading = true;
+        renderCourt();
+        const lines = court.players.map((p, i) => `${i + 1}. ${p.name}: "${court.answers[i]}"`).join('\n');
+        const prompt = `Sen "Saçma Mahkeme" oyununda aşırı komik, keskin dilli bir Türk Hakimsin.\nDava: ${court.caseText}\nSavunmalar:\n${lines}\nHer savunmayı 1 komik cümleyle değerlendir, 100 üzerinden puan ver ve en yaratıcı/komik kazananı seç.\nSadece JSON döndür: {"winner":"Kazanan Adı","summary":"Hakimin komik nihai kararı","rankings":[{"name":"Ad","score":92,"roast":"Tek cümle komik yorum"}]}`;
+
+        try {
+          const raw = await callGeminiWithRetry({ contents: [{ parts: [{ text: prompt }] }] });
+          const parsed = parseJsonLoose(raw, false);
+          if (!parsed || !Array.isArray(parsed.rankings)) throw new Error('Hakim kararı ayrıştırılamadı');
+          court.verdict = parsed;
+        } catch (err) {
+          const ranked = court.players.map((p, i) => ({
+            name: p.name,
+            score: Math.min(99, 60 + ((court.answers[i].length * 7 + i * 13) % 38)),
+            roast: `"${court.answers[i].slice(0, 35)}..." savunması jüride kahkaha tufanı estirdi!`
+          })).sort((a, b) => b.score - a.score);
+          court.verdict = {
+            winner: ranked[0].name,
+            summary: `Mahkeme ${ranked[0].name} adlı sanığın üstün kıvırma yeteneğine hayran kaldı!`,
+            rankings: ranked
+          };
+          showToast(`Yerel Hakim karar verdi (${err.message}).`, 'warn');
+        }
+
+        // Puanları skora ekle (1.ye +3, 2.ye +2, 3.ye +1)
+        const sorted = (court.verdict.rankings || []).slice().sort((a, b) => (b.score || 0) - (a.score || 0));
+        sorted.forEach((r, idx) => {
+          const pl = court.players.find(p => p.name.toLowerCase() === String(r.name || '').toLowerCase());
+          if (pl) pl.score += Math.max(0, 3 - idx);
+        });
+
+        court.loading = false;
+        court.phase = 'result';
+        FX.play('fanfare');
+        renderCourt();
+      }
+
+      function renderCourt() {
+        const body = document.getElementById('partyGameBody');
+        if (!body) return;
+
+        if (court.phase === 'setup') {
+          body.innerHTML = `
+            <section class="panel-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4 max-w-lg mx-auto w-full border-orange-500/40">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base sm:text-lg font-black text-orange-300">⚖️ Saçma Mahkeme (AI Hakim)</h3>
+                  <p class="text-xs text-slate-400">Herkes gizlice savunmasını yazar, Yapay Zeka Hakim gömerek puanlar!</p>
+                </div>
+                <button type="button" onclick="PartyHub.courtAddPlayer()" class="px-3 py-1.5 rounded-xl bg-orange-500/20 border border-orange-400/50 text-orange-200 text-xs font-black">+ Ekle</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${court.players.map((p, i) => `
+                  <div class="flex items-center gap-1.5">
+                    <input type="text" maxlength="16" value="${escapeHtml(p.name)}" oninput="PartyHub.courtSetName(${i}, this.value)"
+                      class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm font-bold text-white" />
+                    <button type="button" onclick="PartyHub.courtRemovePlayer(${i})" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700 text-rose-300 text-xs font-black">✕</button>
+                  </div>
+                `).join('')}
+              </div>
+              <button type="button" onclick="PartyHub.courtStartRound()" class="btn-gold py-3.5 rounded-2xl font-black text-sm sm:text-base">
+                ⚖️ Duruşmayı Başlat
+              </button>
+            </section>
+          `;
+          return;
+        }
+
+        if (court.phase === 'write') {
+          const cur = court.players[court.writeIdx];
+          body.innerHTML = `
+            <section class="hero-stage rounded-2xl p-5 flex flex-col gap-4 max-w-lg mx-auto w-full border-orange-500/45">
+              <div class="rounded-xl p-3.5 bg-slate-950/85 border border-amber-500/40 text-center">
+                <div class="text-[10px] font-extrabold uppercase text-amber-400">⚖️ DAVA DOSYASI</div>
+                <div class="text-sm sm:text-base font-black text-white mt-1 leading-snug">${escapeHtml(court.caseText)}</div>
+              </div>
+
+              ${!court.shieldOpen ? `
+                <div class="text-center py-4 flex flex-col items-center gap-3">
+                  <div class="text-xs font-bold text-slate-400">TELEFONU VER (${court.writeIdx + 1}/${court.players.length}):</div>
+                  <h3 class="text-2xl font-black text-orange-300">${escapeHtml(cur.name)}</h3>
+                  <button type="button" onclick="PartyHub.courtOpenShield()" class="btn-gold w-full py-3.5 rounded-2xl font-black text-sm">
+                    ✍️ Savunmamı Yazmaya Hazırım
+                  </button>
+                </div>
+              ` : `
+                <div class="flex flex-col gap-2.5 anim-pop">
+                  <div class="text-xs font-extrabold text-orange-300">${escapeHtml(cur.name)}, tek cümlelik savunmanı yaz:</div>
+                  <textarea id="courtAnswerInput" rows="3" maxlength="160" placeholder="Hakim Bey yemin ederim ki..."
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-orange-400/60 text-sm text-white focus:outline-none"></textarea>
+                  <button type="button" onclick="PartyHub.courtSubmitAnswer()" class="btn-gold py-3.5 rounded-2xl font-black text-sm">
+                    🔒 Savunmayı Mühürle &amp; Geç
+                  </button>
+                </div>
+              `}
+            </section>
+          `;
+          return;
+        }
+
+        if (court.phase === 'judge') {
+          body.innerHTML = `
+            <section class="hero-stage rounded-2xl p-5 flex flex-col gap-3.5 max-w-lg mx-auto w-full border-orange-500/45">
+              <div class="text-center">
+                <div class="text-xs font-extrabold uppercase text-amber-400">TÜM SAVUNMALAR HAZIR!</div>
+                <p class="text-xs sm:text-sm font-bold text-slate-200 mt-1">${escapeHtml(court.caseText)}</p>
+              </div>
+              <div class="flex flex-col gap-2">
+                ${court.players.map((p, i) => `
+                  <div class="rounded-xl p-3 bg-slate-950/85 border border-slate-700">
+                    <div class="text-xs font-black text-orange-300">${escapeHtml(p.name)}</div>
+                    <div class="text-xs sm:text-sm text-white mt-0.5">"${escapeHtml(court.answers[i])}"</div>
+                  </div>
+                `).join('')}
+              </div>
+              <button type="button" onclick="PartyHub.courtAskAiJudge()" ${court.loading ? 'disabled' : ''} class="btn-gold py-3.5 rounded-2xl font-black text-sm sm:text-base">
+                ${court.loading ? '🤖 Hakim Tokmağı Kaldırıyor...' : '🤖 Yapay Zeka Hakim Karar Versin!'}
+              </button>
+            </section>
+          `;
+          return;
+        }
+
+        const v = court.verdict;
+        const ranked = (v.rankings || []).slice().sort((a, b) => (b.score || 0) - (a.score || 0));
+        const board = court.players.slice().sort((a, b) => b.score - a.score);
+        body.innerHTML = `
+          <section class="hero-stage rounded-2xl p-5 flex flex-col gap-4 max-w-lg mx-auto w-full anim-pop">
+            <div class="text-center">
+              <div class="text-4xl">⚖️</div>
+              <h3 class="text-xl font-black text-amber-300 mt-1">🏆 Kazanan: ${escapeHtml(v.winner)}</h3>
+              <p class="text-xs sm:text-sm text-slate-200 mt-1 italic">"${escapeHtml(v.summary)}"</p>
+            </div>
+            <div class="flex flex-col gap-2">
+              ${ranked.map((r, idx) => `
+                <div class="rounded-xl p-3 bg-slate-950/85 border ${idx === 0 ? 'border-amber-400' : 'border-slate-800'}">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs sm:text-sm font-black text-white">${idx === 0 ? '🥇' : idx === 1 ? '🥈' : '🥉'} ${escapeHtml(r.name)}</span>
+                    <span class="text-sm font-black text-amber-300">${r.score} Puan</span>
+                  </div>
+                  <p class="text-xs text-slate-300 mt-1">${escapeHtml(r.roast || '')}</p>
+                </div>
+              `).join('')}
+            </div>
+            <div class="rounded-xl p-3 bg-slate-950/70 border border-slate-800 flex flex-wrap justify-center gap-2">
+              ${board.map(p => `<span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-extrabold text-slate-200">${escapeHtml(p.name)}: <strong class="text-amber-300">${p.score}</strong></span>`).join('')}
+            </div>
+            <button type="button" onclick="PartyHub.courtStartRound()" class="btn-gold py-3.5 rounded-2xl font-black text-sm sm:text-base">
+              ⚖️ Yeni Dava Aç
+            </button>
+          </section>
+        `;
+      }
+
+      // =======================================================
+      // DIŞA AÇIK KONTROL API'Sİ
+      // =======================================================
+      const TITLES = {
+        spy: '🕵️ Aramızdaki Casus',
+        bomb: '💣 Kelime Bombası',
+        wavelength: '🎯 Dalga Boyu',
+        taboo: '🚫 AI Sınırsız Tabu',
+        court: '⚖️ Saçma Mahkeme'
+      };
+
+      function openGame(id) {
+        clearTimers();
+        currentGame = id;
+        const titleEl = document.getElementById('partyTopTitle');
+        if (titleEl) titleEl.textContent = TITLES[id] || 'Parti Oyunu';
+        switchScreen('party');
+        FX.play('click');
+        if (id === 'spy') renderSpy();
+        else if (id === 'bomb') renderBomb();
+        else if (id === 'wavelength') { waveNewRound(false); }
+        else if (id === 'taboo') renderTaboo();
+        else if (id === 'court') renderCourt();
+      }
+
+      function resetCurrentGame() {
+        clearTimers();
+        FX.play('click');
+        if (currentGame === 'spy') { spy.phase = 'setup'; renderSpy(); }
+        else if (currentGame === 'bomb') { bomb.phase = 'setup'; renderBomb(); }
+        else if (currentGame === 'wavelength') { wave.scores = [0, 0]; wave.activeTeam = 0; waveNewRound(false); }
+        else if (currentGame === 'taboo') { taboo.phase = 'setup'; taboo.scores = [0, 0]; taboo.activeTeam = 0; renderTaboo(); }
+        else if (currentGame === 'court') { court.phase = 'setup'; court.players.forEach(p => p.score = 0); renderCourt(); }
+      }
+
+      function exitToHub() {
+        clearTimers();
+        currentGame = null;
+        switchScreen('hub');
+        FX.play('click');
+      }
+
+      return {
+        openGame,
+        resetCurrentGame,
+        exitToHub,
+        stopAllTimers: clearTimers,
+        // Spy
+        spyAddPlayer, spyRemovePlayer, spyGenerateAiWord, spyStartGame, spyToggleCard, spyNextPass, spyVotePlayer, spyCheckLastGuess,
+        spySetName: (i, v) => { spy.players[i] = v; },
+        spySetOpt: (k, v) => { spy[k] = v; if (k === 'spyCount') renderSpy(); },
+        spyGoVote: () => { clearTimers(); spy.phase = 'vote'; FX.play('click'); renderSpy(); },
+        spyBackSetup: () => { clearTimers(); spy.phase = 'setup'; renderSpy(); },
+        // Bomb
+        bombAddPlayer, bombRemovePlayer, bombStartMatch, bombStartRound, bombPass,
+        bombSetName: (i, v) => { bomb.players[i].name = v; },
+        bombToggleMode: (v) => { bomb.changePromptEachPass = v; },
+        bombBackSetup: () => { clearTimers(); bomb.phase = 'setup'; renderBomb(); },
+        // Wavelength
+        waveNewRound, waveLockGuess,
+        waveTogglePeek: () => { wave.peeking = !wave.peeking; FX.play('click'); renderWave(); },
+        waveSetClue: (v) => { wave.clueText = v; },
+        waveStartGuess: () => { wave.peeking = false; wave.phase = 'guess'; FX.play('bid'); renderWave(); },
+        waveMoveNeedle: (deg) => {
+          wave.guessDeg = deg;
+          const wrap = document.getElementById('waveSvgWrap');
+          if (wrap) wrap.innerHTML = waveBuildSvg(false, true);
+        },
+        // Taboo
+        tabooGenerateAiDeck, tabooStartTurn, tabooAction,
+        tabooSetTeam: (i, v) => { taboo.teamNames[i] = v; },
+        tabooSetOpt: (k, v) => { taboo[k] = v; },
+        tabooNextTeam: (nextIdx) => { taboo.activeTeam = nextIdx; tabooStartTurn(); },
+        // Court
+        courtAddPlayer, courtRemovePlayer, courtStartRound, courtSubmitAnswer, courtAskAiJudge,
+        courtSetName: (i, v) => { court.players[i].name = v; },
+        courtOpenShield: () => { court.shieldOpen = true; FX.play('click'); renderCourt(); }
+      };
+    })();
+
     function bindEvents() {
-      document.getElementById('installAppBtn').addEventListener('click', handleInstallClick);
-      document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
-      document.getElementById('rulesBtn').addEventListener('click', () => { FX.play('click'); openModal('rulesModal'); });
-      document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      const bindClick = (id, fn) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', fn);
+      };
+
+      bindClick('installAppBtn', handleInstallClick);
+      bindClick('openSettingsBtn', openSettingsModal);
+      bindClick('rulesBtn', () => { FX.play('click'); openModal('rulesModal'); });
+      bindClick('soundToggleBtn', () => {
         FX.enabled = !FX.enabled;
-        document.getElementById('soundIcon').textContent = FX.enabled ? '🔊' : '🔇';
-        document.getElementById('soundLabel').textContent = FX.enabled ? 'Ses' : 'Sessiz';
+        const icon = document.getElementById('soundIcon');
+        const label = document.getElementById('soundLabel');
+        if (icon) icon.textContent = FX.enabled ? '🔊' : '🔇';
+        if (label) label.textContent = FX.enabled ? 'Ses' : 'Sessiz';
         if (FX.enabled) FX.play('click');
       });
 
-      document.getElementById('startAuctionBtn').addEventListener('click', startOrCreateGame);
-      document.getElementById('rematchBtn').addEventListener('click', () => startNextMatchInPlace(true));
-      document.getElementById('chooseNextMatchBtn').addEventListener('click', openNextMatchModal);
-      document.getElementById('openHistoryHeaderBtn').addEventListener('click', openHistoryModal);
-      document.getElementById('arenaSeriesBtn').addEventListener('click', openHistoryModal);
-      document.getElementById('lobbySeriesPill').addEventListener('click', openHistoryModal);
-      document.getElementById('openHistoryEndBtn').addEventListener('click', openHistoryModal);
-      document.getElementById('joinRoomBtn').addEventListener('click', () => joinOnlineRoom());
+      bindClick('startAuctionBtn', startOrCreateGame);
+      bindClick('rematchBtn', () => startNextMatchInPlace(true));
+      bindClick('chooseNextMatchBtn', openNextMatchModal);
+      bindClick('openHistoryHeaderBtn', openHistoryModal);
+      bindClick('arenaSeriesBtn', openHistoryModal);
+      bindClick('lobbySeriesPill', openHistoryModal);
+      bindClick('openHistoryEndBtn', openHistoryModal);
+      bindClick('joinRoomBtn', () => joinOnlineRoom());
     }
 
     window.onload = function () {
@@ -4411,8 +5884,11 @@
       loadSettings();
       loadCustomTracks();
       loadSeriesFromStorage();
-      checkUrlParams();
       renderLobby();
+      const joinedViaLink = checkUrlParams();
+      if (!joinedViaLink) {
+        switchScreen('hub');
+      }
       registerServiceWorker();
     };
   </script>
