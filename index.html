@@ -11,6 +11,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Müzayede Arenası" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-512.png" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -228,6 +231,10 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="installAppBtn" type="button" class="px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/45 hover:bg-emerald-500/25 text-xs font-extrabold text-emerald-300 flex items-center gap-1.5 transition">
+          <span>📲</span>
+          <span class="hidden sm:inline">Uygulamayı Kur</span>
+        </button>
         <button id="soundToggleBtn" type="button" class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 hover:border-amber-500/60 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition">
           <span id="soundIcon">🔊</span>
           <span id="soundLabel" class="hidden sm:inline">Ses</span>
@@ -979,6 +986,29 @@
         <button type="button" onclick="closeModal('customModal')" class="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-sm font-bold">Vazgeç</button>
         <button id="saveManualTrackBtn" type="button" class="btn-gold px-5 py-2.5 rounded-xl font-extrabold text-sm">Listeye Kaydet</button>
       </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 5: UYGULAMAYI TELEFONA KUR (PWA REHBERİ)
+       ========================================================= -->
+  <div id="installModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
+    <div class="panel-card rounded-2xl max-w-md w-full p-5 sm:p-6 flex flex-col gap-4 border-emerald-500/40">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-emerald-400">📲 Uygulamayı Telefona Kur</h3>
+        <button type="button" onclick="closeModal('installModal')" class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <div class="rounded-xl p-3 bg-slate-950/75 border border-slate-800">
+          <div class="font-extrabold text-white mb-1">🤖 Android (Chrome)</div>
+          <p>Sağ üstteki <strong>⋮ (Üç Nokta)</strong> menüsüne bas ve <strong>"Uygulamayı yükle"</strong> veya <strong>"Ana ekrana ekle"</strong> seçeneğine dokun.</p>
+        </div>
+        <div class="rounded-xl p-3 bg-slate-950/75 border border-slate-800">
+          <div class="font-extrabold text-white mb-1">🍎 iPhone / iPad (Safari)</div>
+          <p>Alt menüdeki <strong>Paylaş (⬆️)</strong> simgesine dokun, aşağı kaydırıp <strong>"Ana Ekrana Ekle"</strong> butonuna bas.</p>
+        </div>
+      </div>
+      <button type="button" onclick="closeModal('installModal')" class="btn-gold py-2.5 rounded-xl font-extrabold text-sm">Tamam</button>
     </div>
   </div>
 
@@ -3107,11 +3137,59 @@ SADECE şu JSON formatında yanıt ver:
       copyTextToClipboard(`${buildTrackPrompt(topic)}\nSadece madde isimlerini virgülle ayırarak yaz.`, 'Kategori promptu kopyalandı!');
     });
 
+    // ---------------------------------------------------------
+    // 21. PWA KURULUM & SERVICE WORKER KAYDI
+    // ---------------------------------------------------------
+    let deferredInstallPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('installAppBtn');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('installAppBtn');
+      if (btn) btn.classList.add('hidden');
+      showToast('🎉 Müzayede Arenası cihazına kuruldu!', 'success');
+    });
+
+    document.getElementById('installAppBtn').addEventListener('click', async () => {
+      FX.play('click');
+      if (deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+        } catch (err) {
+          openModal('installModal');
+        }
+      } else {
+        openModal('installModal');
+      }
+    });
+
+    function registerServiceWorker() {
+      try {
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        if (isStandalone) {
+          const btn = document.getElementById('installAppBtn');
+          if (btn) btn.classList.add('hidden');
+        }
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      } catch (e) {}
+    }
+
     window.onload = function () {
       loadSettings();
       loadCustomTracks();
       checkUrlParams();
       renderLobby();
+      registerServiceWorker();
     };
   </script>
 </body>
