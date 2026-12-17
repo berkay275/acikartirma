@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MÜZAYEDE ARENASI — 5v5 Kör Açık Artırma & Yapay Zeka Jürisi</title>
+  <title>MÜZAYEDE ARENASI — 5v5 Kör Açık Artırma</title>
 
-  <!-- Güvenli PWA Meta Etiketleri -->
-  <meta name="theme-color" content="#070b14" />
+  <!-- PWA & Mobil Meta Etiketleri -->
+  <meta name="theme-color" content="#0b0f17" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -20,37 +20,41 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
+  <!-- Firebase v10 Compat SDK (App + Realtime Database) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
   <style>
     :root {
-      --bg-obsidian: #070b14;
-      --card-dark: #111827;
-      --card-mid: #162033;
-      --border-slate: #24324a;
+      --bg-obsidian: #0b0f17;
+      --card-dark: #131a26;
+      --card-mid: #192232;
+      --border-slate: #26334a;
       --gold: #f59e0b;
       --gold-light: #fbbf24;
-      --p1: #10b981;
-      --p2: #8b5cf6;
+      --sky: #38bdf8;
+      --purple: #a855f7;
     }
 
-    * { -webkit-tap-highlight-color: transparent; }
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
 
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at 50% 0%, #13203b 0%, #070b14 60%);
+      background: radial-gradient(circle at 50% 0%, #15223d 0%, #0b0f17 62%);
       color: #f1f5f9;
       min-height: 100vh;
       overflow-x: hidden;
     }
 
     .panel-card {
-      background: rgba(17, 24, 39, 0.9);
-      border: 1px solid #24324a;
+      background: rgba(19, 26, 38, 0.92);
+      border: 1px solid #26334a;
       backdrop-filter: blur(12px);
     }
 
     .btn-gold {
       background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 55%, #d97706 100%);
-      color: #070b14;
+      color: #0b0f17;
       box-shadow: 0 4px 20px rgba(245, 158, 11, 0.32);
       transition: all 0.16s ease;
     }
@@ -71,6 +75,17 @@
       transform: translateY(-1px);
     }
 
+    .btn-sky {
+      background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+      color: #06131f;
+      box-shadow: 0 4px 18px rgba(56, 189, 248, 0.3);
+      transition: all 0.16s ease;
+    }
+    .btn-sky:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
     .btn-danger-grad {
       background: linear-gradient(135deg, #ef4444 0%, #ea580c 100%);
       color: #ffffff;
@@ -82,20 +97,22 @@
       transform: translateY(-1px);
     }
 
+    button { min-height: 44px; }
+    button.compact-btn { min-height: 32px; }
     button:disabled {
-      opacity: 0.4;
+      opacity: 0.42;
       cursor: not-allowed;
       transform: none !important;
     }
 
     .select-tile {
-      background: #0b1120;
-      border: 1px solid #24324a;
+      background: #0e1420;
+      border: 1px solid #26334a;
       transition: all 0.15s ease;
     }
     .select-tile:hover {
       border-color: rgba(245, 158, 11, 0.6);
-      background: #121c30;
+      background: #141e30;
     }
     .select-tile.active {
       border-color: #f59e0b;
@@ -104,16 +121,14 @@
     }
 
     .persona-tile {
-      background: #0b1120;
-      border: 1px solid #24324a;
+      background: #0e1420;
+      border: 1px solid #26334a;
       transition: all 0.15s ease;
     }
-    .persona-tile:hover {
-      border-color: rgba(139, 92, 246, 0.65);
-    }
+    .persona-tile:hover { border-color: rgba(168, 85, 247, 0.65); }
     .persona-tile.active {
       border-color: #a855f7;
-      background: rgba(139, 92, 246, 0.18);
+      background: rgba(168, 85, 247, 0.18);
       box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.45);
     }
 
@@ -125,7 +140,7 @@
     .flip-card-inner {
       position: relative;
       width: 100%;
-      min-height: 220px;
+      min-height: 225px;
       transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
       transform-style: preserve-3d;
     }
@@ -146,18 +161,19 @@
       text-align: center;
     }
     .flip-front {
-      background: linear-gradient(145deg, #162033 0%, #0b1120 100%);
+      background: linear-gradient(145deg, #192232 0%, #0e1420 100%);
       border: 1px solid rgba(245, 158, 11, 0.35);
     }
     .flip-back {
       transform: rotateY(180deg);
-      background: linear-gradient(145deg, #1a2744 0%, #0f172a 100%);
-      border: 1px solid rgba(139, 92, 246, 0.5);
+      background: linear-gradient(145deg, #1c2944 0%, #101829 100%);
+      border: 1px solid rgba(168, 85, 247, 0.5);
       box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35);
     }
     .flip-back.reverse-mode {
-      background: linear-gradient(145deg, #2d141b 0%, #120b14 100%);
-      border-color: rgba(239, 68, 68, 0.65);
+      background: linear-gradient(145deg, #32151d 0%, #140b14 100%);
+      border-color: rgba(239, 68, 68, 0.72);
+      box-shadow: 0 0 28px rgba(239, 68, 68, 0.25);
     }
 
     @keyframes burnFlash {
@@ -171,17 +187,17 @@
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.03); }
     }
-    .pulse-beat { animation: pulseBeat 0.55s ease-in-out infinite; }
+    .pulse-beat { animation: pulseBeat 0.6s ease-in-out infinite; }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #070b14; }
-    ::-webkit-scrollbar-thumb { background: #24324a; border-radius: 999px; }
+    ::-webkit-scrollbar-track { background: #0b0f17; }
+    ::-webkit-scrollbar-thumb { background: #26334a; border-radius: 999px; }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
 
   <!-- Toast Bildirim Alanı -->
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-[70] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[80] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
   <!-- Ana Kapsayıcı -->
   <div class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-4 sm:gap-5">
@@ -201,19 +217,23 @@
             <span class="text-white">MÜZAYEDE</span> <span class="text-amber-400">ARENASI</span>
           </h1>
           <p class="text-[11px] sm:text-xs text-slate-400 mt-1 font-medium">
-            Moderatörlü &amp; Gizli Zarf 5-5 Kör Draft • Yapay Zeka Jürisi
+            Moderatörlü, Gizli Zarf &amp; Online 5v5 Kör Draft
           </p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="headerLobbyBtn" type="button" class="hidden px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 hover:border-amber-500/60 text-xs font-bold text-slate-200 items-center gap-1.5 transition">
+          <span>⬅️</span>
+          <span>Lobiye Dön</span>
+        </button>
         <button id="soundToggleBtn" type="button" class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 hover:border-amber-500/60 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition">
           <span id="soundIcon">🔊</span>
           <span id="soundLabel" class="hidden sm:inline">Ses Açık</span>
         </button>
         <button id="rulesBtn" type="button" class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 hover:border-amber-500/60 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition">
           <span>ℹ️</span>
-          <span>Kurallar</span>
+          <span class="hidden sm:inline">Kurallar</span>
         </button>
         <button id="apiSettingsBtn" type="button" class="px-2.5 sm:px-3 py-2 rounded-xl bg-purple-950/50 border border-purple-500/40 hover:border-purple-400 text-xs font-bold text-purple-200 flex items-center gap-1.5 transition">
           <span>⚙️</span>
@@ -227,15 +247,54 @@
          ========================================================= -->
     <main id="lobbyScreen" class="flex flex-col gap-4 sm:gap-5">
 
-      <!-- 1. Yarışmacılar & Başlangıç Bütçesi -->
-      <section class="panel-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+      <!-- 1. Oynama Biçimi Seçici (3 Mod) -->
+      <section class="panel-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-amber-400 text-lg">🎮</span>
+            <h2 class="text-sm sm:text-base font-extrabold text-white">Oynama Biçimi Seçin</h2>
+          </div>
+          <span id="firebaseStatusPill" class="px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-400">
+            🌐 Online Hazırlanıyor...
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <button id="styleModBtn" type="button" class="select-tile active rounded-xl p-3.5 text-left flex items-start gap-3">
+            <span class="text-2xl shrink-0">🎙️</span>
+            <div>
+              <div class="font-extrabold text-sm text-white">Moderatörlü Mod</div>
+              <div class="text-xs text-slate-400 mt-0.5">1 cihaz, sözlü teklif + 3 sn Çekiç geri sayımı.</div>
+            </div>
+          </button>
+
+          <button id="styleBlindBtn" type="button" class="select-tile rounded-xl p-3.5 text-left flex items-start gap-3">
+            <span class="text-2xl shrink-0">✉️</span>
+            <div>
+              <div class="font-extrabold text-sm text-white">Gizli Zarf (Tek Telefon)</div>
+              <div class="text-xs text-slate-400 mt-0.5">1 cihazda 2 kişi elden ele gizli teklif &amp; 3-2-1 açılış.</div>
+            </div>
+          </button>
+
+          <button id="styleOnlineBtn" type="button" class="select-tile rounded-xl p-3.5 text-left flex items-start gap-3">
+            <span class="text-2xl shrink-0">🌐</span>
+            <div>
+              <div class="font-extrabold text-sm text-sky-300">Online Oda (2 Telefon)</div>
+              <div class="text-xs text-slate-400 mt-0.5">İki farklı telefondan 4 haneli kodla gerçek zamanlı maç.</div>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2A. YEREL MOD OYUNCULAR PANELİ -->
+      <section id="localPlayersSection" class="panel-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="text-amber-400 text-lg">👥</span>
             <h2 class="text-sm sm:text-base font-extrabold text-white">Yarışmacılar &amp; Başlangıç Bütçesi</h2>
           </div>
           <span class="px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/35 text-amber-300 text-[11px] font-bold">
-            Her Oyuncu: 20 Para • Maksimum 5 Madde
+            Her Oyuncu: 20 Para • Maksimum 5 Madde • Kalan Para Puan Etkilemez
           </span>
         </div>
 
@@ -244,7 +303,7 @@
             <label for="p1NameInput" class="text-[11px] font-bold tracking-wider uppercase text-emerald-400">1. OYUNCU ADI</label>
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-black text-sm flex items-center justify-center shrink-0">1</span>
-              <input id="p1NameInput" type="text" value="1. Oyuncu" maxlength="22"
+              <input id="p1NameInput" type="text" value="1. Oyuncu" maxlength="20"
                 class="w-full bg-slate-950/85 border border-slate-800 focus:border-emerald-400 focus:outline-none rounded-lg px-3 py-2.5 text-sm font-semibold text-white placeholder-slate-500 transition"
                 placeholder="1. Oyuncu adını yaz..." />
             </div>
@@ -254,7 +313,7 @@
             <label for="p2NameInput" class="text-[11px] font-bold tracking-wider uppercase text-purple-400">2. OYUNCU ADI</label>
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-500/40 text-purple-300 font-black text-sm flex items-center justify-center shrink-0">2</span>
-              <input id="p2NameInput" type="text" value="2. Oyuncu" maxlength="22"
+              <input id="p2NameInput" type="text" value="2. Oyuncu" maxlength="20"
                 class="w-full bg-slate-950/85 border border-slate-800 focus:border-purple-400 focus:outline-none rounded-lg px-3 py-2.5 text-sm font-semibold text-white placeholder-slate-500 transition"
                 placeholder="2. Oyuncu adını yaz..." />
             </div>
@@ -262,70 +321,127 @@
         </div>
       </section>
 
-      <!-- 2. Oynama Biçimi -->
-      <section class="panel-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
-        <div class="flex items-center gap-2">
-          <span class="text-amber-400 text-lg">🎮</span>
-          <h2 class="text-sm sm:text-base font-extrabold text-white">Oynama Biçimi</h2>
+      <!-- 2B. ONLINE ODA KUR / KATIL & BEKLEME ODASI PANELİ -->
+      <section id="onlineLobbySection" class="hidden panel-card rounded-2xl p-4 sm:p-5 border-sky-500/40 flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-sky-400 text-lg">🌐</span>
+            <h2 class="text-sm sm:text-base font-extrabold text-white">Online Oda (2 Farklı Telefon)</h2>
+          </div>
+          <button id="rejoinRecentRoomBtn" type="button" class="hidden compact-btn px-3 py-1.5 rounded-lg bg-sky-500/15 border border-sky-400/50 hover:bg-sky-500/25 text-sky-300 text-xs font-extrabold transition">
+            🔄 Son Odaya Geri Dön (#0000)
+          </button>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button id="styleModBtn" type="button" class="select-tile active rounded-xl p-3.5 text-left flex items-start gap-3">
-            <span class="text-2xl shrink-0">🎙️</span>
+
+        <!-- Oda Kur / Katıl Formları -->
+        <div id="onlineEntryGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Sol: Oda Kur (Ev Sahibi) -->
+          <div class="rounded-xl p-4 bg-emerald-950/20 border border-emerald-500/35 flex flex-col gap-3">
             <div>
-              <div class="font-extrabold text-sm text-white">Moderatörlü Mod</div>
-              <div class="text-xs text-slate-400 mt-0.5">Sözlü teklif, 3 sn iptal edilebilir çekiç geri sayımı ve All-In.</div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">1. OYUNCU / EV SAHİBİ</div>
+              <h3 class="text-base font-black text-white mt-0.5">Yeni Online Oda Kur</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Aşağıda seçtiğin kulvar ve kurallarla 4 haneli oda oluşturur.</p>
             </div>
-          </button>
-          <button id="styleBlindBtn" type="button" class="select-tile rounded-xl p-3.5 text-left flex items-start gap-3">
-            <span class="text-2xl shrink-0">✉️</span>
+            <input id="hostNameInput" type="text" value="Oyuncu 1" maxlength="18"
+              class="w-full bg-slate-950/90 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white"
+              placeholder="Adını yaz..." />
+            <button id="createOnlineRoomBtn" type="button" class="w-full btn-gold py-3 rounded-xl font-black text-sm flex items-center justify-center gap-2">
+              <span>🚀</span> Online Oda Kur
+            </button>
+          </div>
+
+          <!-- Sağ: Odaya Katıl (Misafir) -->
+          <div id="joinCardBox" class="rounded-xl p-4 bg-purple-950/20 border border-purple-500/35 flex flex-col gap-3 transition">
             <div>
-              <div class="font-extrabold text-sm text-white">Gizli Zarf Modu (2 Kişilik)</div>
-              <div class="text-xs text-slate-400 mt-0.5">Tek telefonda elden ele gizli teklif, 3-2-1 aynı anda açılış, eşitlikte kapışma.</div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-purple-400">2. OYUNCU / MİSAFİR</div>
+              <h3 class="text-base font-black text-white mt-0.5">Mevcut Odaya Katıl</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Arkadaşının paylaştığı 4 haneli oda kodunu gir.</p>
             </div>
-          </button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input id="guestNameInput" type="text" value="Oyuncu 2" maxlength="18"
+                class="w-full bg-slate-950/90 border border-slate-700 focus:border-purple-400 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white"
+                placeholder="Adını yaz..." />
+              <input id="joinRoomCodeInput" type="text" inputmode="numeric" maxlength="4"
+                class="w-full bg-slate-950/90 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-black tracking-[0.25em] text-center text-amber-300 uppercase"
+                placeholder="4821" />
+            </div>
+            <button id="joinOnlineRoomBtn" type="button" class="w-full btn-sky py-3 rounded-xl font-black text-sm flex items-center justify-center gap-2">
+              <span>🔗</span> Odaya Katıl
+            </button>
+          </div>
+        </div>
+
+        <!-- Bekleme Odası (Oda kurulduktan veya katıldıktan sonra açılır) -->
+        <div id="onlineWaitingRoom" class="hidden rounded-xl p-4 sm:p-5 bg-slate-950/85 border border-amber-500/45 flex-col items-center text-center gap-4">
+          <div class="flex flex-col items-center gap-1">
+            <span class="text-xs font-bold uppercase tracking-widest text-amber-400">ONLINE ODA KODU</span>
+            <div id="waitingRoomCodeDisplay" class="text-4xl sm:text-5xl font-black tracking-[0.25em] text-white bg-slate-900 border border-slate-700 px-6 py-2.5 rounded-2xl">
+              0000
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2 w-full">
+            <button id="copyInviteLinkBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 text-xs sm:text-sm font-bold text-slate-200 flex items-center gap-1.5">
+              <span>📋</span> Davet Linkini Kopyala
+            </button>
+            <a id="whatsappShareLink" href="#" target="_blank" rel="noopener noreferrer"
+              class="min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs sm:text-sm font-extrabold text-white flex items-center gap-1.5 transition">
+              <span>💬</span> WhatsApp'ta Paylaş
+            </a>
+          </div>
+
+          <div id="waitingRoomStatusBox" class="w-full max-w-md rounded-xl p-3 bg-slate-900/90 border border-slate-800 text-xs sm:text-sm font-bold text-amber-300">
+            ⏳ 2. Oyuncu bekleniyor...
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2.5 w-full">
+            <button id="hostStartOnlineBtn" type="button" disabled class="hidden btn-gold px-7 py-3 rounded-xl font-black text-sm sm:text-base flex items-center gap-2">
+              <span>▶</span> MÜZAYEDEYİ BAŞLAT
+            </button>
+            <button id="leaveWaitingRoomBtn" type="button" class="px-4 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 hover:bg-rose-500/25 text-rose-300 text-xs sm:text-sm font-bold">
+              Odadan Çık
+            </button>
+          </div>
         </div>
       </section>
 
       <!-- 3. Ekstra Kurallar (İsteğe Bağlı Aç/Kapat) -->
-      <section class="panel-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+      <section id="rulesConfigSection" class="panel-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
         <div>
           <div class="flex items-center gap-2">
             <span class="text-amber-400 text-lg">⚡</span>
             <h2 class="text-sm sm:text-base font-extrabold text-white">Ekstra Kurallar (İsteğe Bağlı Aç / Kapat)</h2>
           </div>
-          <p class="text-xs text-slate-400 mt-0.5">Oyun başlamadan önce hangi strateji mekaniklerinin aktif olacağını seçin.</p>
+          <p class="text-xs text-slate-400 mt-0.5">Oyun başlamadan önce hangi strateji mekaniklerinin aktif olacağını seçin (Online odada da senkronlanır).</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <!-- Röntgen -->
           <label class="select-tile cursor-pointer rounded-xl p-3.5 flex items-start gap-3">
             <input id="ruleXrayChk" type="checkbox" checked class="mt-1 w-4 h-4 accent-amber-500 rounded cursor-pointer shrink-0" />
             <div>
-              <div class="font-extrabold text-xs sm:text-sm text-sky-300">🔍 Röntgen (Maç başı 1 hak)</div>
+              <div class="font-extrabold text-xs sm:text-sm text-sky-300">🔍 Röntgen (1 Hak)</div>
               <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">
-                Gizli ekranda sadece o oyuncuya <strong>BİR SONRAKİ</strong> turun kartının İyi / Orta / Kötü seviyesini gösterir.
+                Bir sonraki turdaki kartın <strong>İyi / Orta / Kötü</strong> seviyesini gizlice gör.
               </div>
             </div>
           </label>
 
-          <!-- Yak / Veto -->
           <label class="select-tile cursor-pointer rounded-xl p-3.5 flex items-start gap-3">
             <input id="ruleVetoChk" type="checkbox" checked class="mt-1 w-4 h-4 accent-amber-500 rounded cursor-pointer shrink-0" />
             <div>
-              <div class="font-extrabold text-xs sm:text-sm text-rose-300">🔥 Yak / Veto (Maç başı 1 hak)</div>
+              <div class="font-extrabold text-xs sm:text-sm text-rose-300">🔥 Yak / Veto (1 Hak)</div>
               <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">
-                Açık kartı oyundan siler, yedek havuzdan yeni kart çeker ve mevcut teklifleri sıfırlar.
+                Açılan kartı yakıp yedekten yeni kart çek, mevcut teklifleri sıfırla.
               </div>
             </div>
           </label>
 
-          <!-- Karşıya Kitle -->
           <label class="select-tile cursor-pointer rounded-xl p-3.5 flex items-start gap-3">
             <input id="ruleReverseChk" type="checkbox" checked class="mt-1 w-4 h-4 accent-amber-500 rounded cursor-pointer shrink-0" />
             <div>
-              <div class="font-extrabold text-xs sm:text-sm text-orange-300">💣 Karşıya Kitle (Ters Artırma)</div>
+              <div class="font-extrabold text-xs sm:text-sm text-orange-300">💣 Karşıya Kitle</div>
               <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">
-                Kötü kart geldiğinde para ödeyerek kartı rakibe zorla kitlemek için ters açık artırma açılır.
+                Kötü kartı para ödeyerek rakibe kitle (fazla paran varsa <strong>rakip+1</strong> kısayolu).
               </div>
             </div>
           </label>
@@ -333,7 +449,7 @@
       </section>
 
       <!-- 4. Oyun Modu ve Kulvar Seçin -->
-      <section class="panel-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+      <section id="trackConfigSection" class="panel-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
         <div class="flex flex-wrap items-start sm:items-center justify-between gap-3">
           <div>
             <div class="flex items-center gap-2">
@@ -371,8 +487,8 @@
         </div>
       </section>
 
-      <!-- 5. Alt Başlatma Çubuğu -->
-      <section class="rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-amber-950/45 via-[#131b2e] to-[#111827] border border-amber-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <!-- 5. Alt Başlatma Çubuğu (Yerel Modlar İçin) -->
+      <section id="localLaunchBar" class="rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-amber-950/45 via-[#131b2e] to-[#131a26] border border-amber-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div class="min-w-0">
           <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">SEÇİLİ OYUN AYARLARI</div>
           <div id="selectedModeDisplay" class="text-sm sm:text-base font-extrabold text-white mt-0.5 truncate">
@@ -395,28 +511,29 @@
          ========================================================= -->
     <main id="arenaScreen" class="hidden flex-col gap-4">
 
-      <!-- Üst Arena Çubuğu -->
+      <!-- Üst Arena Durum Çubuğu -->
       <div class="panel-card rounded-2xl px-3.5 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <button id="backToLobbyBtn" type="button"
-            class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-500/60 text-xs font-bold text-slate-200 flex items-center gap-1 transition">
-            <span>⬅️</span>
-            <span>Lobiye Dön</span>
-          </button>
-          <button id="undoBtn" type="button" disabled
-            class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 text-xs font-bold text-amber-300 flex items-center gap-1 transition">
-            <span>↩️</span>
-            <span>Geri Al</span>
-          </button>
-        </div>
-
         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <span id="roundBadge" class="px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-extrabold">
             Tur 1 / 10
           </span>
-          <span id="activeTrackBadge" class="px-3 py-1.5 rounded-full bg-slate-900 border border-slate-700 text-slate-200 text-xs font-bold max-w-[200px] sm:max-w-xs truncate">
+          <span id="activeTrackBadge" class="px-3 py-1.5 rounded-full bg-slate-900 border border-slate-700 text-slate-200 text-xs font-bold max-w-[190px] sm:max-w-xs truncate">
             Karışık Kategoriler
           </span>
+          <span id="onlineRoomBadge" class="hidden px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/45 text-emerald-300 text-xs font-extrabold items-center gap-1.5">
+            🟢 Online Oda #0000
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="arenaCopyLinkBtn" type="button" class="hidden compact-btn px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-sky-400 text-xs font-bold text-sky-300 items-center gap-1">
+            <span>🔗</span> Link
+          </button>
+          <button id="undoBtn" type="button" disabled
+            class="compact-btn px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 text-xs font-bold text-amber-300 flex items-center gap-1 transition">
+            <span>↩️</span>
+            <span>Geri Al</span>
+          </button>
         </div>
       </div>
 
@@ -428,6 +545,7 @@
             <div class="flex items-center gap-2 min-w-0">
               <span class="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-black text-xs flex items-center justify-center shrink-0">1</span>
               <h3 id="arenaP1Name" class="font-extrabold text-sm sm:text-base text-white truncate">1. Oyuncu</h3>
+              <span id="p1YouBadge" class="hidden px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-[10px] font-black">SEN</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <span id="arenaP1Money" class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-extrabold">💰 20</span>
@@ -437,11 +555,11 @@
 
           <div id="p1AbilitiesRow" class="flex flex-wrap items-center gap-1.5">
             <button id="p1XrayBtn" type="button" onclick="openXrayPrivacy(1)"
-              class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/40 hover:bg-sky-500/25 text-sky-300 text-[11px] font-bold flex items-center gap-1 transition">
+              class="compact-btn px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/40 hover:bg-sky-500/25 text-sky-300 text-[11px] font-bold flex items-center gap-1 transition">
               <span>🔍</span> Röntgen (1)
             </button>
             <button id="p1VetoBtn" type="button" onclick="useVeto(1)"
-              class="px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/40 hover:bg-rose-500/25 text-rose-300 text-[11px] font-bold flex items-center gap-1 transition">
+              class="compact-btn px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/40 hover:bg-rose-500/25 text-rose-300 text-[11px] font-bold flex items-center gap-1 transition">
               <span>🔥</span> Yak (1)
             </button>
           </div>
@@ -457,6 +575,7 @@
             <div class="flex items-center gap-2 min-w-0">
               <span class="w-7 h-7 rounded-lg bg-purple-500/20 border border-purple-500/40 text-purple-300 font-black text-xs flex items-center justify-center shrink-0">2</span>
               <h3 id="arenaP2Name" class="font-extrabold text-sm sm:text-base text-white truncate">2. Oyuncu</h3>
+              <span id="p2YouBadge" class="hidden px-2 py-0.5 rounded-md bg-purple-500/25 border border-purple-400/50 text-purple-200 text-[10px] font-black">SEN</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <span id="arenaP2Money" class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-extrabold">💰 20</span>
@@ -466,11 +585,11 @@
 
           <div id="p2AbilitiesRow" class="flex flex-wrap items-center gap-1.5">
             <button id="p2XrayBtn" type="button" onclick="openXrayPrivacy(2)"
-              class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/40 hover:bg-sky-500/25 text-sky-300 text-[11px] font-bold flex items-center gap-1 transition">
+              class="compact-btn px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/40 hover:bg-sky-500/25 text-sky-300 text-[11px] font-bold flex items-center gap-1 transition">
               <span>🔍</span> Röntgen (1)
             </button>
             <button id="p2VetoBtn" type="button" onclick="useVeto(2)"
-              class="px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/40 hover:bg-rose-500/25 text-rose-300 text-[11px] font-bold flex items-center gap-1 transition">
+              class="compact-btn px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/40 hover:bg-rose-500/25 text-rose-300 text-[11px] font-bold flex items-center gap-1 transition">
               <span>🔥</span> Yak (1)
             </button>
           </div>
@@ -499,7 +618,7 @@
               <div class="mt-1 flex flex-wrap items-center justify-center gap-2">
                 <button id="revealCardBtn" type="button" class="btn-gold px-6 py-3 rounded-xl font-black text-sm sm:text-base flex items-center gap-2">
                   <span>👁️</span>
-                  <span>Sıradaki Maddeyi Aç</span>
+                  <span>Sıradaki Kartı Aç</span>
                 </button>
               </div>
             </div>
@@ -516,17 +635,17 @@
                 Teklifler açık!
               </p>
 
-              <!-- Çekiç Geri Sayım Bandı -->
-              <div id="gavelOverlay" class="hidden mt-2 w-full max-w-md rounded-xl p-3 bg-amber-500/20 border border-amber-400 pulse-beat flex flex-col items-center gap-2">
+              <!-- Çekiç Geri Sayım Bandı (Moderatörlü Mod) -->
+              <div id="gavelOverlay" class="hidden mt-2 w-full max-w-md rounded-xl p-3 bg-amber-500/20 border border-amber-400 pulse-beat flex-col items-center gap-2">
                 <div id="gavelText" class="text-sm sm:text-base font-black text-amber-300">🔨 Satıyorum... 3</div>
                 <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden">
                   <div id="gavelProgress" class="h-full bg-amber-400 transition-all duration-1000" style="width:100%"></div>
                 </div>
                 <div class="flex items-center gap-2">
-                  <button type="button" onclick="cancelGavel('Teklif arttı / İptal edildi!')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold">
+                  <button type="button" onclick="cancelGavel('Teklif arttı / İptal edildi!')" class="compact-btn px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold">
                     ✋ İPTAL / TEKLİF ARTTI
                   </button>
-                  <button type="button" onclick="confirmGavelImmediately()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">
+                  <button type="button" onclick="confirmGavelImmediately()" class="compact-btn px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">
                     ⚡ Hemen Onayla
                   </button>
                 </div>
@@ -535,7 +654,7 @@
           </div>
         </div>
 
-        <!-- NORMAL vs KARŞIYA KİTLE SEÇİCİ (Sadece kural açıksa & kart açıksa görünür) -->
+        <!-- NORMAL vs KARŞIYA KİTLE SEÇİCİ -->
         <div id="auctionTypeSwitchBox" class="hidden flex-col gap-2">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-1.5 rounded-xl bg-slate-950/85 border border-slate-800">
             <button id="typeNormalBtn" type="button" onclick="setAuctionType('normal')" class="py-2.5 px-3 rounded-lg font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition btn-gold">
@@ -546,24 +665,22 @@
             </button>
           </div>
           <div id="reverseBanner" class="hidden rounded-xl px-3.5 py-2.5 bg-gradient-to-r from-rose-950/80 to-orange-950/80 border border-rose-500/50 text-rose-200 text-xs font-bold text-center">
-            💣 TERS AÇIK ARTIRMA AKTİF: Kazanan teklif sahibi parayı öder, kart <strong>RAKİBİN</strong> kadrosuna 0 paraya zorla eklenir!
+            💣 KARŞIYA KİTLE AKTİF: En yüksek teklifi veren parasını öder ve bu kartı <strong>RAKİBE KİTLER!</strong>
           </div>
         </div>
 
         <!-- TEKLİF PANELİ A: MODERATÖRLÜ MOD -->
         <div id="modControlsPanel" class="grid grid-cols-1 lg:grid-cols-3 gap-3 items-stretch">
-          <!-- 1. Oyuncu -->
           <div class="rounded-xl p-3.5 bg-emerald-950/20 border border-emerald-500/35 flex flex-col items-center justify-between gap-2.5">
             <span id="bidP1Label" class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">1. Oyuncu Teklifi</span>
             <div id="bidP1Value" class="text-4xl font-black text-amber-400 tabular-nums">0</div>
             <div class="flex flex-wrap justify-center gap-1.5">
-              <button type="button" onclick="adjustBid(1, -1)" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-400 text-xs font-bold">-1</button>
-              <button type="button" onclick="adjustBid(1, 1)" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-400 text-xs font-bold">+1</button>
-              <button type="button" onclick="adjustBid(1, 2)" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-400 text-xs font-bold">+2</button>
-              <button type="button" onclick="adjustBid(1, 5)" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-400 text-xs font-bold">+5</button>
-              <button type="button" onclick="allInBid(1)" class="px-2.5 py-2 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-extrabold">All-In</button>
+              <button type="button" onclick="adjustBid(1, -1)" class="compact-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-400 text-xs font-bold">-1</button>
+              <button type="button" onclick="adjustBid(1, 1)" class="compact-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-400 text-xs font-bold">+1</button>
+              <button type="button" onclick="adjustBid(1, 2)" class="compact-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-400 text-xs font-bold">+2</button>
+              <button type="button" onclick="adjustBid(1, 5)" class="compact-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-400 text-xs font-bold">+5</button>
+              <button type="button" onclick="allInBid(1)" class="compact-btn px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-extrabold">All-In</button>
             </div>
-            <!-- Tek Tıkla Rakibi Kitle Kısayolu (P1) -->
             <button id="p1LockShortcutBtn" type="button" onclick="useLockShortcut(1)" class="hidden w-full py-2 px-3 rounded-lg bg-orange-500/20 border border-orange-400/60 hover:bg-orange-500/30 text-orange-200 text-xs font-extrabold transition">
               🔒 Rakibi Kitle (0💰)
             </button>
@@ -572,7 +689,6 @@
             </button>
           </div>
 
-          <!-- Orta Moderatör -->
           <div class="rounded-xl p-3.5 bg-slate-950/60 border border-slate-800 flex flex-col items-center justify-center gap-2.5">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Moderatör İşlemi</span>
             <button id="awardZeroBtn" type="button" onclick="awardZero()" class="w-full py-2.5 px-4 rounded-xl bg-amber-500/15 border border-amber-500/40 hover:bg-amber-500/25 text-amber-300 font-bold text-xs sm:text-sm transition">
@@ -583,18 +699,16 @@
             </button>
           </div>
 
-          <!-- 2. Oyuncu -->
           <div class="rounded-xl p-3.5 bg-purple-950/20 border border-purple-500/35 flex flex-col items-center justify-between gap-2.5">
             <span id="bidP2Label" class="text-xs font-extrabold uppercase tracking-wider text-purple-400">2. Oyuncu Teklifi</span>
             <div id="bidP2Value" class="text-4xl font-black text-amber-400 tabular-nums">0</div>
             <div class="flex flex-wrap justify-center gap-1.5">
-              <button type="button" onclick="adjustBid(2, -1)" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-purple-400 text-xs font-bold">-1</button>
-              <button type="button" onclick="adjustBid(2, 1)" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-purple-400 text-xs font-bold">+1</button>
-              <button type="button" onclick="adjustBid(2, 2)" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-purple-400 text-xs font-bold">+2</button>
-              <button type="button" onclick="adjustBid(2, 5)" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-purple-400 text-xs font-bold">+5</button>
-              <button type="button" onclick="allInBid(2)" class="px-2.5 py-2 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-extrabold">All-In</button>
+              <button type="button" onclick="adjustBid(2, -1)" class="compact-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-purple-400 text-xs font-bold">-1</button>
+              <button type="button" onclick="adjustBid(2, 1)" class="compact-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-purple-400 text-xs font-bold">+1</button>
+              <button type="button" onclick="adjustBid(2, 2)" class="compact-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-purple-400 text-xs font-bold">+2</button>
+              <button type="button" onclick="adjustBid(2, 5)" class="compact-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-purple-400 text-xs font-bold">+5</button>
+              <button type="button" onclick="allInBid(2)" class="compact-btn px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-extrabold">All-In</button>
             </div>
-            <!-- Tek Tıkla Rakibi Kitle Kısayolu (P2) -->
             <button id="p2LockShortcutBtn" type="button" onclick="useLockShortcut(2)" class="hidden w-full py-2 px-3 rounded-lg bg-orange-500/20 border border-orange-400/60 hover:bg-orange-500/30 text-orange-200 text-xs font-extrabold transition">
               🔒 Rakibi Kitle (0💰)
             </button>
@@ -604,16 +718,25 @@
           </div>
         </div>
 
-        <!-- TEKLİF PANELİ B: GİZLİ ZARF MODU -->
+        <!-- TEKLİF PANELİ B: GİZLİ ZARF (TEK TELEFON) -->
         <div id="blindControlsPanel" class="hidden rounded-xl p-4 sm:p-5 bg-slate-950/75 border border-amber-500/35 flex-col items-center text-center gap-4">
           <div id="blindStepContent" class="w-full max-w-lg flex flex-col items-center gap-3"></div>
+        </div>
+
+        <!-- TEKLİF PANELİ C: ONLINE ODA (2 TELEFON — FIREBASE SYNC) -->
+        <div id="onlineControlsPanel" class="hidden rounded-xl p-4 sm:p-5 bg-slate-950/80 border border-sky-500/40 flex-col items-center text-center gap-4">
+          <div id="onlineBidContent" class="w-full max-w-lg flex flex-col items-center gap-3"></div>
         </div>
       </section>
 
       <!-- =========================================================
            OYUN SONU: MİKRO ÖDÜLLER, YAPAY ZEKA JÜRİSİ & PNG KARTI
            ========================================================= -->
-      <section id="aiJuryPanel" class="hidden rounded-2xl p-4 sm:p-6 bg-gradient-to-br from-purple-950/40 via-[#111827] to-fuchsia-950/30 border border-purple-500/45 flex-col gap-5">
+      <section id="aiJuryPanel" class="hidden rounded-2xl p-4 sm:p-6 bg-gradient-to-br from-purple-950/40 via-[#131a26] to-fuchsia-950/30 border border-purple-500/45 flex-col gap-5">
+
+        <div class="rounded-xl px-4 py-2.5 bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs sm:text-sm font-bold text-center">
+          ⚖️ Kalan paranın puana HİÇBİR etkisi yoktur — sadece 5'li kadrolar yarışır.
+        </div>
 
         <!-- Mikro Ödüller -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -641,7 +764,7 @@
                 <span>🤖</span> Yapay Zeka Jüri Değerlendirmesi
               </h2>
               <p class="text-xs text-purple-200/90 mt-0.5">
-                Kalan paranın puanlamaya hiçbir etkisi yoktur. Yalnızca 5'li kadroların gücü ve uyumu değerlendirilir.
+                Jüri personasını seçip iki 5'li kadroyu puanlatabilirsin.
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -690,7 +813,7 @@
               <span>💾</span> Sonuç Kartı İndir (PNG)
             </button>
             <button id="rematchBtn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm transition">
-              🔄 Aynı Ayarlarla Yeni Maç
+              🔄 Aynı Ayarlarla Tekrar Oyna
             </button>
             <button id="endBackLobbyBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 text-slate-200 font-bold text-xs sm:text-sm transition">
               ⬅️ Lobiye Dön
@@ -718,15 +841,15 @@
     <div class="panel-card rounded-2xl max-w-lg w-full p-5 sm:p-6 flex flex-col gap-4 border-amber-500/35 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-black text-amber-400">ℹ️ Müzayede Arenası Kuralları</h3>
-        <button type="button" onclick="closeModal('rulesModal')" class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 font-bold">✕</button>
+        <button type="button" onclick="closeModal('rulesModal')" class="compact-btn w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 font-bold">✕</button>
       </div>
       <ul class="text-xs sm:text-sm text-slate-300 space-y-2 list-disc pl-5 leading-relaxed">
         <li><strong class="text-white">20 Para &amp; 5-5 Kadro:</strong> Her oyuncu 20 para ile başlar ve 10 tur sonunda tam 5 madde toplar.</li>
         <li><strong class="text-amber-300">Kalan Para Önemsizdir:</strong> Oyun sonunda artan paranın puanlamaya <strong>hiçbir etkisi yoktur</strong>. Sadece 5'li kadroların gücü ve uyumu değerlendirilir.</li>
+        <li><strong class="text-sky-300">🌐 Online Oda (2 Telefon):</strong> Ev sahibi 4 haneli oda kurar, 2. oyuncu kod veya WhatsApp linkiyle katılır. Herkes kendi ekranından gizli teklifini kilitler.</li>
         <li><strong class="text-sky-300">🔍 Röntgen:</strong> Sadece kullanan oyuncuya gizli ekranda <strong>bir sonraki turun</strong> kartının İyi / Orta / Kötü seviyesini gösterir.</li>
         <li><strong class="text-rose-300">🔥 Yak / Veto:</strong> Açık kartı yakıp yedek havuzdan yeni kart çeker.</li>
         <li><strong class="text-orange-300">💣 Karşıya Kitle:</strong> Kötü bir kartı para ödeyerek rakibe zorla kitlemek için ters açık artırma açar. Rakibinden fazla paran varsa tek tıkla <strong>Rakip Parası + 1</strong> ile kitleyebilirsin.</li>
-        <li><strong class="text-purple-300">Otomatik 5-5 Kuralı:</strong> Bir oyuncu 5 maddeye ulaştığında kalan kartlar diğer oyuncuya otomatik olarak 0 paraya geçer.</li>
       </ul>
       <button type="button" onclick="closeModal('rulesModal')" class="btn-gold py-2.5 rounded-xl font-extrabold text-sm">Anlaşıldı</button>
     </div>
@@ -752,7 +875,7 @@
           <h3 class="text-lg font-black text-white"><span class="text-amber-400">➕</span> Özel Kategori / Madde Ekle</h3>
           <p class="text-xs text-slate-400 mt-0.5">Konu başlığını yazıp Yapay Zeka ile 12 gerçekçi madde üret veya elinle gir.</p>
         </div>
-        <button type="button" onclick="closeModal('customModal')" class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 font-bold">✕</button>
+        <button type="button" onclick="closeModal('customModal')" class="compact-btn w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 font-bold">✕</button>
       </div>
 
       <div class="flex flex-col gap-1.5">
@@ -763,18 +886,18 @@
 
       <div class="rounded-xl p-3.5 bg-purple-950/25 border border-purple-500/35 flex flex-col gap-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-bold text-purple-200">AI Üretici (5 Güçlü + 4 Orta + 3 Gerçekçi Zayıf)</span>
+          <span class="text-xs font-bold text-purple-200">AI Üretici (10 Ana + 2 Yedek Gerçekçi Madde)</span>
           <button id="aiGenerateTrackBtn" type="button" class="btn-ai px-4 py-2 rounded-lg font-extrabold text-xs flex items-center gap-1.5">
             <span>🤖</span>
-            <span id="aiGenBtnText">Yapay Zeka ile 12 Madde Üret</span>
+            <span id="aiGenBtnText">Yapay Zeka ile 10 Madde Üret</span>
           </button>
         </div>
         <div id="aiTrackFallbackBox" class="hidden flex-col gap-2 pt-2 border-t border-purple-500/20">
           <p class="text-xs text-amber-300">
-            Canlı API yanıt vermedi; akıllı şablon uygulandı. Dilersen promptu kopyalayıp Gemini'ye yapıştırabilirsin.
+            Canlı API yanıt vermedi; akıllı şablon dolduruldu. Dilersen promptu kopyalayıp Gemini'ye yapıştırabilirsin.
           </p>
-          <button id="copyTrackPromptBtn" type="button" class="self-start px-3 py-1.5 rounded-lg bg-slate-900 border border-amber-500/40 text-amber-300 text-xs font-bold">
-            📋 Kategori Promptunu Kopyala
+          <button id="copyTrackPromptBtn" type="button" class="self-start compact-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-amber-500/40 text-amber-300 text-xs font-bold">
+            📋 AI Promptunu Kopyala
           </button>
         </div>
       </div>
@@ -790,7 +913,7 @@
 
       <div class="flex items-center justify-end gap-2">
         <button type="button" onclick="closeModal('customModal')" class="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-sm font-bold">Vazgeç</button>
-        <button id="saveManualTrackBtn" type="button" class="btn-gold px-5 py-2.5 rounded-xl font-extrabold text-sm">Listeye Kaydet</button>
+        <button id="saveManualTrackBtn" type="button" class="btn-gold px-5 py-2.5 rounded-xl font-extrabold text-sm">Listeye Ekle</button>
       </div>
     </div>
   </div>
@@ -802,10 +925,10 @@
     <div class="panel-card rounded-2xl max-w-lg w-full p-5 sm:p-6 flex flex-col gap-4 border-purple-500/40">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-black text-purple-300">⚙️ AI / API Ayarları</h3>
-        <button type="button" onclick="closeModal('apiModal')" class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 font-bold">✕</button>
+        <button type="button" onclick="closeModal('apiModal')" class="compact-btn w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 font-bold">✕</button>
       </div>
       <p class="text-xs text-slate-400 leading-relaxed">
-        Gemini Canvas önizlemesinde anahtar girmeden çalışır. GitHub Pages gibi harici ortamlarda kendi <strong>Gemini API Anahtarını</strong> yalnızca bu tarayıcıya kaydedebilirsin.
+        Gemini Canvas önizlemesinde anahtar girmeden çalışır. GitHub Pages'ta canlı Gemini Jürisi ve Kategori Üretici için kendi <strong>Gemini API Anahtarını</strong> yalnızca bu tarayıcıya kaydedebilirsin.
       </p>
       <div class="flex flex-col gap-1.5">
         <label for="apiKeyInput" class="text-xs font-bold text-slate-300">Gemini API Anahtarı (İsteğe Bağlı)</label>
@@ -823,22 +946,59 @@
   </div>
 
   <!-- =========================================================
-       JAVASCRIPT OYUN MOTORU (TAMAMEN SANDBOX-GÜVENLİ)
+       JAVASCRIPT OYUN MOTORU + FIREBASE REALTIME MULTIPLAYER
        ========================================================= -->
   <script>
     // ---------------------------------------------------------
-    // 1. GÜVENLİ DEPOLAMA & SES / TİTREŞİM YARDIMCILARI
+    // 1. FIREBASE REALTIME DATABASE BAŞLATMA (KULLANICI CONFIG)
+    // ---------------------------------------------------------
+    let fbDb = null;
+    let fbReady = false;
+    let activeRoomRef = null;
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDbtxTlhnCWQDSTyAQGGR4vy4jjrH_09QE",
+      authDomain: "acikartirma-e9d51.firebaseapp.com",
+      databaseURL: "https://acikartirma-e9d51-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "acikartirma-e9d51",
+      storageBucket: "acikartirma-e9d51.firebasestorage.app",
+      messagingSenderId: "681587107568",
+      appId: "1:681587107568:web:ed6a0b4a711487b67d4435",
+      measurementId: "G-M79EVJ46C9"
+    };
+
+    function initFirebase() {
+      const pill = document.getElementById('firebaseStatusPill');
+      try {
+        if (typeof firebase !== 'undefined' && firebase.initializeApp) {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+          }
+          fbDb = firebase.database();
+          fbReady = true;
+          if (pill) {
+            pill.textContent = '🟢 Online Sunucu Hazır';
+            pill.className = 'px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-bold text-emerald-300';
+          }
+        } else {
+          throw new Error('Firebase SDK yüklenemedi');
+        }
+      } catch (e) {
+        fbReady = false;
+        if (pill) {
+          pill.textContent = '⚠️ Online Çevrimdışı';
+          pill.className = 'px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-[11px] font-bold text-amber-300';
+        }
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 2. GÜVENLİ DEPOLAMA & SES / TİTREŞİM YARDIMCILARI
     // ---------------------------------------------------------
     const SafeStorage = {
-      get(key) {
-        try { return window.localStorage.getItem(key); } catch (e) { return null; }
-      },
-      set(key, val) {
-        try { window.localStorage.setItem(key, val); } catch (e) {}
-      },
-      remove(key) {
-        try { window.localStorage.removeItem(key); } catch (e) {}
-      }
+      get(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } },
+      set(key, val) { try { window.localStorage.setItem(key, val); } catch (e) {} },
+      remove(key) { try { window.localStorage.removeItem(key); } catch (e) {} }
     };
 
     const FX = {
@@ -856,9 +1016,7 @@
       vibrate(pattern) {
         if (!this.enabled) return;
         try {
-          if (navigator && typeof navigator.vibrate === 'function') {
-            navigator.vibrate(pattern);
-          }
+          if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate(pattern);
         } catch (e) {}
       },
       play(type) {
@@ -938,7 +1096,7 @@
     };
 
     // ---------------------------------------------------------
-    // 2. JÜRİ PERSONALARI & 7 GERÇEKÇİ HAZIR KULVAR (HER BİRİ 12 MADDE)
+    // 3. JÜRİ PERSONALARI & 7 GERÇEKÇİ HAZIR KULVAR (12'ŞER MADDE)
     // ---------------------------------------------------------
     const PERSONAS = [
       { id: 'hakem', icon: '⚖️', name: 'Objektif Hakem', desc: 'Net ve analitik', style: 'Tamamen objektif, analitik ve tarafsız bir spor/strateji hakemi gibi konuş.' },
@@ -976,8 +1134,8 @@
             items: [
               { name: 'Karim Benzema (Fransa / Cezayir)', power: 94 },
               { name: 'Mesut Özil (Almanya / Türkiye)', power: 88 },
-              { name: 'Formsuz Stoper', power: 42 },
-              { name: 'Alt Lig Yedek Kalecisi', power: 32 }
+              { name: 'İlkay Gündoğan (Almanya / Türkiye)', power: 84 },
+              { name: 'Yedek Kaleci (Alt Lig)', power: 38 }
             ]
           }
         ]
@@ -989,18 +1147,18 @@
         stages: [{
           sub: 'Dövüş Arenası',
           items: [
-            { name: 'Kutup Ayısı', power: 96 },
             { name: 'Afrika Savan Fili', power: 98 },
+            { name: 'Kutup Ayısı', power: 96 },
             { name: 'Sibirya Kaplanı', power: 95 },
             { name: 'Su Aygırı', power: 94 },
             { name: 'Gümüş Sırtlı Goril', power: 89 },
             { name: 'Bal Porsuğu', power: 87 },
             { name: 'Komodo Ejderi', power: 83 },
-            { name: 'Kral Kobra', power: 80 },
-            { name: 'Boz Kurt', power: 74 },
+            { name: 'Boz Kurt', power: 76 },
             { name: 'Kanguru', power: 68 },
-            { name: 'Evcil Tavşan', power: 30 },
-            { name: 'Kara Kaplumbağası', power: 26 }
+            { name: 'Kızıl Tilki', power: 48 },
+            { name: 'Rakun', power: 38 },
+            { name: 'Evcil Keçi', power: 30 }
           ]
         }]
       },
@@ -1013,16 +1171,16 @@
           items: [
             { name: 'Medine Hurması', power: 97 },
             { name: 'Olgun Mango', power: 93 },
-            { name: 'Sultaniye Üzüm', power: 90 },
-            { name: 'Taze İncir', power: 88 },
+            { name: 'Taze İncir', power: 90 },
+            { name: 'Sultaniye Üzüm', power: 88 },
             { name: 'Olgun Muz', power: 84 },
             { name: 'Kiraz', power: 80 },
             { name: 'Karpuz', power: 75 },
             { name: 'Çilek', power: 70 },
-            { name: 'Yeşil Elma', power: 60 },
-            { name: 'Ham Ayva', power: 44 },
-            { name: 'Ekşi Greyfurt', power: 36 },
-            { name: 'Ekşi Limon', power: 25 }
+            { name: 'Yeşil Elma', power: 58 },
+            { name: 'Greyfurt', power: 42 },
+            { name: 'Limon', power: 32 },
+            { name: 'Avokado', power: 26 }
           ]
         }]
       },
@@ -1035,16 +1193,16 @@
           items: [
             { name: 'Ayvalık Tostu', power: 96 },
             { name: 'Kavurmalı Kaşarlı Tost', power: 95 },
-            { name: 'Bol Sucuklu Bazlama Tost', power: 93 },
+            { name: 'Sucuklu Bazlama Tost', power: 93 },
             { name: 'Sanayi Tostu', power: 91 },
             { name: 'Pastırmalı Kaşarlı Tost', power: 89 },
             { name: 'Karışık Klasik Tost', power: 85 },
             { name: 'Çift Kaşarlı Tost', power: 78 },
-            { name: 'Beyaz Peynirli Domatesli Tost', power: 72 },
-            { name: 'Kepekli Lor Peynirli Tost', power: 58 },
+            { name: 'Domatesli Kaşarlı Tost', power: 72 },
             { name: 'Sade Kaşarlı Tost', power: 65 },
-            { name: 'Tuzsuz Diyet Tost', power: 38 },
-            { name: 'Soğumuş Sade Beyaz Peynirli Tost', power: 30 }
+            { name: 'Sade Beyaz Peynirli Tost', power: 48 },
+            { name: 'Diyet Lor Tost', power: 38 },
+            { name: 'Sade Kepekli Kaşarlı Tost', power: 34 }
           ]
         }]
       },
@@ -1057,16 +1215,16 @@
           items: [
             { name: 'Zırh Adana Dürüm', power: 97 },
             { name: 'Yaprak Et Döner Dürüm', power: 95 },
-            { name: 'Hatay Usulü Tavuk Döner', power: 92 },
+            { name: 'Hatay Tavuk Dürüm', power: 92 },
             { name: 'Urfa Dürüm', power: 90 },
             { name: 'Ciğer Şiş Dürüm', power: 89 },
             { name: 'Mersin Tantuni Dürüm', power: 88 },
             { name: 'Kuşbaşı Kaşarlı Dürüm', power: 84 },
-            { name: 'Bol Nar Ekşili Çiğ Köfte Dürüm', power: 82 },
-            { name: 'Falafel Dürüm', power: 70 },
-            { name: 'Sade Tavuk Şiş Dürüm', power: 74 },
-            { name: 'Az Malzemeli Sebze Dürüm', power: 42 },
-            { name: 'Sossuz Kuru Tavuk Dürüm', power: 34 }
+            { name: 'Çiğ Köfte Dürüm', power: 80 },
+            { name: 'Falafel Dürüm', power: 68 },
+            { name: 'Sade Patates Dürüm', power: 46 },
+            { name: 'Sossuz Tavuk Dürüm', power: 38 },
+            { name: 'Marullu Sade Dürüm', power: 30 }
           ]
         }]
       },
@@ -1085,10 +1243,10 @@
             { name: 'Üretim Planlama', power: 84 },
             { name: 'Mühendislik Ekonomisi', power: 78 },
             { name: 'İstatistik ve Olasılık', power: 76 },
-            { name: 'Lineer Cebir', power: 68 },
-            { name: 'Diferansiyel Denklemler', power: 60 },
-            { name: 'Zorunlu Teknik Çizim', power: 42 },
-            { name: 'Sabah 08:30 Yoklamalı Seçmeli', power: 30 }
+            { name: 'Lineer Cebir', power: 66 },
+            { name: 'Seçmeli Sanat Tarihi', power: 46 },
+            { name: 'Teknik Resim', power: 40 },
+            { name: 'İnkılap Tarihi', power: 36 }
           ]
         }]
       },
@@ -1103,14 +1261,14 @@
             { name: 'ChatGPT', power: 95 },
             { name: 'Claude', power: 94 },
             { name: 'DeepSeek', power: 89 },
-            { name: 'Midjourney', power: 88 },
+            { name: 'Perplexity', power: 88 },
             { name: 'GitHub Copilot', power: 87 },
-            { name: 'Perplexity', power: 85 },
+            { name: 'Midjourney', power: 86 },
             { name: 'Grok', power: 82 },
-            { name: 'Llama', power: 79 },
-            { name: 'Mistral', power: 77 },
-            { name: 'Eski Kural Tabanlı Chatbot', power: 38 },
-            { name: 'Basit Otomatik Yanıtlayıcı', power: 28 }
+            { name: 'Llama', power: 78 },
+            { name: 'Siri', power: 45 },
+            { name: 'Alexa', power: 40 },
+            { name: 'Cortana', power: 30 }
           ]
         }]
       }
@@ -1126,29 +1284,25 @@
       { name: 'Gemini', sub: 'Yapay Zeka', power: 96 },
       { name: 'Oyun Teorisi', sub: 'Ders', power: 90 },
       { name: 'Sibirya Kaplanı', sub: 'Hayvan', power: 95 },
-      { name: 'Falafel Dürüm', sub: 'Dürüm', power: 70 },
-      { name: 'Yeşil Elma', sub: 'Meyve', power: 60 },
-      { name: 'Ekşi Limon', sub: 'Meyve', power: 25 },
-      { name: 'Tuzsuz Diyet Tost', sub: 'Tost', power: 38 },
-      { name: 'Basit Otomatik Yanıtlayıcı', sub: 'Yapay Zeka', power: 28 }
+      { name: 'Falafel Dürüm', sub: 'Dürüm', power: 68 },
+      { name: 'Yeşil Elma', sub: 'Meyve', power: 58 },
+      { name: 'Limon', sub: 'Meyve', power: 32 },
+      { name: 'Diyet Lor Tost', sub: 'Tost', power: 38 },
+      { name: 'Cortana', sub: 'Yapay Zeka', power: 30 }
     ];
 
     let TRACKS = Object.assign({}, DEFAULT_TRACKS);
 
     // ---------------------------------------------------------
-    // 3. UYGULAMA DURUMU (STATE) & UNDO YIĞINI
+    // 4. UYGULAMA DURUMU (STATE)
     // ---------------------------------------------------------
     let state = {
       screen: 'lobby',
       mode: 'mixed',           // 'mixed' | 'track'
-      playStyle: 'moderator',  // 'moderator' | 'blind'
+      playStyle: 'moderator',  // 'moderator' | 'blind' | 'online'
       personaId: 'hakem',
       selectedTrackKey: 'football_narrow',
-      rules: {
-        xray: true,
-        veto: true,
-        reverse: true
-      },
+      rules: { xray: true, veto: true, reverse: true },
       round: 1,
       maxRounds: 10,
       revealed: false,
@@ -1161,10 +1315,22 @@
         1: { name: '1. Oyuncu', money: 20, items: [], xrayLeft: 1, vetoLeft: 1 },
         2: { name: '2. Oyuncu', money: 20, items: [], xrayLeft: 1, vetoLeft: 1 }
       },
-      // Gizli Zarf Durumu
-      blindPhase: 'idle',      // 'idle' | 'p1_input' | 'p2_wait' | 'p2_input' | 'countdown' | 'tie'
+      // Gizli Zarf (Tek Telefon)
+      blindPhase: 'idle',
       blindBids: { 1: 0, 2: 0 },
       blindMinBid: 0,
+      // Online Oda (2 Telefon)
+      online: {
+        roomCode: null,
+        myNum: null,           // 1 (Host) | 2 (Guest)
+        status: 'idle',        // 'idle' | 'waiting' | 'playing' | 'finished'
+        phase: 'bidding',      // 'bidding' | 'reveal' | 'tie'
+        locked: { 1: false, 2: false },
+        myDraftBid: 0,
+        minBid: 0,
+        lastRevealInfo: null,
+        trackLabel: ''
+      },
       logs: [],
       lastJuryResult: null
     };
@@ -1174,49 +1340,76 @@
     let gavelTargetPlayer = null;
     let gavelSecondsLeft = 0;
 
-    function pushHistory() {
-      const snapshot = JSON.parse(JSON.stringify({
-        round: state.round,
-        revealed: state.revealed,
-        finished: state.finished,
-        auctionType: state.auctionType,
-        deck: state.deck,
-        reserveDeck: state.reserveDeck,
-        bids: state.bids,
-        players: state.players,
-        blindPhase: state.blindPhase,
-        blindBids: state.blindBids,
-        blindMinBid: state.blindMinBid,
-        logs: state.logs
-      }));
-      historyStack.push(snapshot);
-      if (historyStack.length > 30) historyStack.shift();
-      updateUndoButton();
-    }
-
-    function undoLastAction() {
-      if (historyStack.length === 0) return;
-      cancelGavel();
-      FX.play('click');
-      const prev = historyStack.pop();
-      Object.assign(state, prev);
-      state.lastJuryResult = null;
-      document.getElementById('aiJuryResults').classList.add('hidden');
-      showToast('Son hamle geri alındı.', 'info');
-      updateUndoButton();
-      renderArena();
-    }
-
-    function updateUndoButton() {
-      document.getElementById('undoBtn').disabled = historyStack.length === 0;
-    }
-
-    // ---------------------------------------------------------
-    // 4. ÖZEL KULVAR KAYIT & LINK PAYLAŞIMI (?deck=...)
-    // ---------------------------------------------------------
-    const STORAGE_CUSTOM_KEY = 'muzayede_custom_tracks_v3';
+    const STORAGE_CUSTOM_KEY = 'muzayede_custom_tracks_v4';
     const STORAGE_API_KEY = 'muzayede_gemini_api_key';
+    const STORAGE_RECENT_ROOM = 'muzayede_recent_online_room';
 
+    // ---------------------------------------------------------
+    // 5. YARDIMCI FONKSİYONLAR (TOAST, PANO, MODAL, SHUFFLE)
+    // ---------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900/95 border-slate-700 text-slate-100',
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        warn: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs sm:text-sm font-semibold shadow-xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function copyTextToClipboard(text, successMsg = 'Panoya kopyalandı!') {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) { showToast(successMsg, 'success'); return; }
+      } catch (e) {}
+      try {
+        if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg, 'success')).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function openModal(id) {
+      FX.play('click');
+      const m = document.getElementById(id);
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+
+    function closeModal(id) {
+      FX.play('click');
+      const m = document.getElementById(id);
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    // ---------------------------------------------------------
+    // 6. ÖZEL KULVAR KAYIT & ?deck= / ?oda= URL PARAMETRELERİ
+    // ---------------------------------------------------------
     function loadCustomTracks() {
       const raw = SafeStorage.get(STORAGE_CUSTOM_KEY);
       if (!raw) return;
@@ -1257,11 +1450,7 @@
       const t = TRACKS[key];
       if (!t) return;
       try {
-        const compact = {
-          n: t.name,
-          i: t.icon || '✨',
-          items: t.stages[0].items.map(it => [it.name, it.power || 70])
-        };
+        const compact = { n: t.name, i: t.icon || '✨', items: t.stages[0].items.map(it => [it.name, it.power || 70]) };
         const encoded = utf8ToBase64(JSON.stringify(compact));
         const baseUrl = window.location.origin + window.location.pathname;
         copyTextToClipboard(`${baseUrl}?deck=${encoded}`, `"${t.name}" paylaşım linki kopyalandı!`);
@@ -1282,105 +1471,43 @@
       renderLobby();
     }
 
-    function checkUrlForSharedDeck() {
+    function checkUrlParams() {
       try {
         const params = new URLSearchParams(window.location.search);
+        // 1. Paylaşılan Özel Kulvar (?deck=...)
         const deckParam = params.get('deck');
-        if (!deckParam) return;
-        const decoded = JSON.parse(base64ToUtf8(deckParam));
-        if (!decoded || !decoded.n || !Array.isArray(decoded.items) || decoded.items.length < 10) return;
-
-        const key = 'shared_' + Date.now();
-        const items = decoded.items.map(pair => ({
-          name: String(pair[0]),
-          power: Number(pair[1]) || 70
-        }));
-
-        TRACKS[key] = {
-          icon: decoded.i || '🔗',
-          name: decoded.n,
-          desc: 'Paylaşım linkinden eklendi',
-          isCustom: true,
-          stages: [{ sub: decoded.n, items }]
-        };
-        saveCustomTracks();
-        state.mode = 'track';
-        state.selectedTrackKey = key;
-        showToast(`🔗 "${decoded.n}" kulvarı linkten yüklendi!`, 'success');
-      } catch (e) {}
-    }
-
-    // ---------------------------------------------------------
-    // 5. TOAST, PANO, MODAL YARDIMCILARI
-    // ---------------------------------------------------------
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const el = document.createElement('div');
-      const colors = {
-        info: 'bg-slate-900/95 border-slate-700 text-slate-100',
-        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
-        warn: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
-        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200'
-      };
-      el.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs sm:text-sm font-semibold shadow-xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(8px)';
-        setTimeout(() => el.remove(), 300);
-      }, 3200);
-    }
-
-    function copyTextToClipboard(text, successMsg = 'Panoya kopyalandı!') {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        const ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        if (ok) {
-          showToast(successMsg, 'success');
-          return;
+        if (deckParam) {
+          const decoded = JSON.parse(base64ToUtf8(deckParam));
+          if (decoded && decoded.n && Array.isArray(decoded.items) && decoded.items.length >= 10) {
+            const key = 'shared_' + Date.now();
+            TRACKS[key] = {
+              icon: decoded.i || '🔗',
+              name: decoded.n,
+              desc: 'Paylaşım linkinden eklendi',
+              isCustom: true,
+              stages: [{ sub: decoded.n, items: decoded.items.map(p => ({ name: String(p[0]), power: Number(p[1]) || 70 })) }]
+            };
+            saveCustomTracks();
+            state.mode = 'track';
+            state.selectedTrackKey = key;
+            showToast(`🔗 "${decoded.n}" kulvarı linkten yüklendi!`, 'success');
+          }
         }
-      } catch (e) {}
-      try {
-        if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => showToast(successMsg, 'success')).catch(() => {});
+        // 2. Online Oda Davet Linki (?oda=XXXX)
+        const odaParam = params.get('oda');
+        if (odaParam && /^\d{4}$/.test(odaParam.trim())) {
+          state.playStyle = 'online';
+          const codeInput = document.getElementById('joinRoomCodeInput');
+          if (codeInput) codeInput.value = odaParam.trim();
+          const joinCard = document.getElementById('joinCardBox');
+          if (joinCard) joinCard.classList.add('ring-2', 'ring-amber-400');
+          showToast(`🌐 #${odaParam.trim()} numaralı odaya davet edildin! Adını yazıp Katıl'a bas.`, 'info');
         }
       } catch (e) {}
     }
 
-    function openModal(id) {
-      FX.play('click');
-      const m = document.getElementById(id);
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-
-    function closeModal(id) {
-      FX.play('click');
-      const m = document.getElementById(id);
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    function shuffle(arr) {
-      const copy = arr.slice();
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        const tmp = copy[i];
-        copy[i] = copy[j];
-        copy[j] = tmp;
-      }
-      return copy;
-    }
-
     // ---------------------------------------------------------
-    // 6. GEMINI API İSTEMCİSİ (Canvas + Özel Anahtar + Backoff)
+    // 7. GEMINI API İSTEMCİSİ
     // ---------------------------------------------------------
     async function callGeminiJSON(promptText, responseSchema) {
       const apiKey = SafeStorage.get(STORAGE_API_KEY) || "";
@@ -1388,10 +1515,7 @@
 
       const payload = {
         contents: [{ parts: [{ text: promptText }] }],
-        generationConfig: {
-          responseMimeType: "application/json",
-          responseSchema: responseSchema
-        }
+        generationConfig: { responseMimeType: "application/json", responseSchema }
       };
 
       const delays = [1000, 2000, 4000];
@@ -1408,22 +1532,41 @@
           if (!rawText) throw new Error('Boş yanıt');
           return JSON.parse(rawText);
         } catch (err) {
-          if (attempt < delays.length) {
-            await new Promise(res => setTimeout(res, delays[attempt]));
-          } else {
-            throw err;
-          }
+          if (attempt < delays.length) await new Promise(res => setTimeout(res, delays[attempt]));
+          else throw err;
         }
       }
     }
 
     // ---------------------------------------------------------
-    // 7. LOBİ (EKRAN 1) RENDER
+    // 8. LOBİ (EKRAN 1) RENDER
     // ---------------------------------------------------------
     function renderLobby() {
-      // Oynama Biçimi
       document.getElementById('styleModBtn').classList.toggle('active', state.playStyle === 'moderator');
       document.getElementById('styleBlindBtn').classList.toggle('active', state.playStyle === 'blind');
+      document.getElementById('styleOnlineBtn').classList.toggle('active', state.playStyle === 'online');
+
+      const isOnline = state.playStyle === 'online';
+      document.getElementById('localPlayersSection').classList.toggle('hidden', isOnline);
+      document.getElementById('localLaunchBar').classList.toggle('hidden', isOnline);
+      const onlineSec = document.getElementById('onlineLobbySection');
+      onlineSec.classList.toggle('hidden', !isOnline);
+      onlineSec.classList.toggle('flex', isOnline);
+
+      // Son odaya geri dön butonu kontrolü
+      const rejoinBtn = document.getElementById('rejoinRecentRoomBtn');
+      const recentRaw = SafeStorage.get(STORAGE_RECENT_ROOM);
+      if (isOnline && recentRaw && !state.online.roomCode) {
+        try {
+          const rec = JSON.parse(recentRaw);
+          if (rec && rec.code && rec.myNum) {
+            rejoinBtn.textContent = `🔄 Son Odaya Geri Dön (#${rec.code})`;
+            rejoinBtn.classList.remove('hidden');
+          } else rejoinBtn.classList.add('hidden');
+        } catch (e) { rejoinBtn.classList.add('hidden'); }
+      } else {
+        rejoinBtn.classList.add('hidden');
+      }
 
       // Ekstra Kurallar
       state.rules.xray = document.getElementById('ruleXrayChk').checked;
@@ -1465,8 +1608,8 @@
 
         const customBtns = t.isCustom ? `
           <div class="flex items-center gap-1 shrink-0">
-            <button type="button" onclick="shareCustomTrackLink('${key}', event)" title="Link Paylaş" class="w-7 h-7 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-400 text-xs flex items-center justify-center">🔗</button>
-            <button type="button" onclick="deleteCustomTrack('${key}', event)" title="Sil" class="w-7 h-7 rounded-lg bg-slate-900 border border-slate-700 hover:border-rose-400 text-xs flex items-center justify-center">🗑️</button>
+            <button type="button" onclick="shareCustomTrackLink('${key}', event)" title="Link Paylaş" class="compact-btn w-7 h-7 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-400 text-xs flex items-center justify-center">🔗</button>
+            <button type="button" onclick="deleteCustomTrack('${key}', event)" title="Sil" class="compact-btn w-7 h-7 rounded-lg bg-slate-900 border border-slate-700 hover:border-rose-400 text-xs flex items-center justify-center">🗑️</button>
           </div>
         ` : '';
 
@@ -1483,7 +1626,6 @@
         grid.appendChild(card);
       });
 
-      // Alt Özet Çubuğu
       const modeDisplay = document.getElementById('selectedModeDisplay');
       if (state.mode === 'mixed') {
         modeDisplay.textContent = '🔀 Karışık Kategoriler (10 Rastgele Madde)';
@@ -1496,9 +1638,9 @@
       if (state.rules.xray) activeRules.push('🔍 Röntgen');
       if (state.rules.veto) activeRules.push('🔥 Yak');
       if (state.rules.reverse) activeRules.push('💣 Karşıya Kitle');
-      const styleTxt = state.playStyle === 'moderator' ? '🎙️ Moderatörlü Mod' : '✉️ Gizli Zarf Modu';
+      const styleTxt = state.playStyle === 'moderator' ? '🎙️ Moderatörlü Mod' : '✉️ Gizli Zarf (Tek Telefon)';
       document.getElementById('selectedRulesSummary').textContent =
-        `${styleTxt} • ${activeRules.length ? activeRules.join(' • ') : 'Ekstra kural yok (Klasik)'}`;
+        `${styleTxt} • ${activeRules.length ? activeRules.join(' • ') : 'Ekstra kural yok'}`;
     }
 
     function switchScreen(target) {
@@ -1506,30 +1648,37 @@
       state.screen = target;
       const lobby = document.getElementById('lobbyScreen');
       const arena = document.getElementById('arenaScreen');
+      const hdrLobbyBtn = document.getElementById('headerLobbyBtn');
+
       if (target === 'lobby') {
+        detachFirebaseRoom();
         lobby.classList.remove('hidden');
         arena.classList.add('hidden');
         arena.classList.remove('flex');
+        hdrLobbyBtn.classList.add('hidden');
+        hdrLobbyBtn.classList.remove('flex');
         renderLobby();
       } else {
         lobby.classList.add('hidden');
         arena.classList.remove('hidden');
         arena.classList.add('flex');
+        hdrLobbyBtn.classList.remove('hidden');
+        hdrLobbyBtn.classList.add('flex');
         renderArena();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     // ---------------------------------------------------------
-    // 8. ÖZEL KATEGORİ & AI 12 MADDE ÜRETİCİ
+    // 9. ÖZEL KATEGORİ & AI 12 MADDE ÜRETİCİ
     // ---------------------------------------------------------
     function buildTrackPrompt(topic) {
       return `"${topic}" konusunda 2 kişilik Kör Açık Artırma (5v5) oyunu için tam 12 adet gerçekçi Türkçe madde üret (10 ana + 2 yedek).
 KURALLAR:
-- 5 tanesi çok güçlü/ikonik (power: 85-98)
-- 4 tanesi orta/dengeli (power: 60-82)
-- 3 tanesi zayıf/düşük tercih (power: 25-48)
-- ÇOK ÖNEMLİ: Zayıf maddeler bile KESİNLİKLE "${topic}" kategorisinin içinde gerçekçi örnekler olmalı (asla kategori dışı saçma şakalar yazma).`;
+- 8 tanesi güçlü/iyi (power: 78-98)
+- 2 tanesi orta/dengeli (power: 55-74)
+- 2 tanesi zayıf/düşük tercih (power: 28-48)
+- ÇOK ÖNEMLİ: Zayıf maddeler bile KESİNLİKLE "${topic}" kategorisinin içinde %100 gerçekçi örnekler olmalı (asla kategori dışı saçma şakalar yazma).`;
     }
 
     function getFallbackTemplateForTopic(topic) {
@@ -1538,54 +1687,41 @@ KURALLAR:
         return [
           { name: 'The Godfather', power: 98 }, { name: 'The Dark Knight', power: 96 },
           { name: 'Inception', power: 94 }, { name: 'Pulp Fiction', power: 93 },
-          { name: 'Interstellar', power: 92 }, { name: 'Fight Club', power: 82 },
-          { name: 'Parasite', power: 81 }, { name: 'Whiplash', power: 78 },
-          { name: 'Gladiator', power: 76 }, { name: 'Ortalama Romantik Komedi', power: 44 },
-          { name: 'Düşük Bütçeli Devam Filmi', power: 34 }, { name: 'Sıkıcı Festival Belgeseli', power: 28 }
+          { name: 'Interstellar', power: 92 }, { name: 'Fight Club', power: 88 },
+          { name: 'Parasite', power: 86 }, { name: 'Whiplash', power: 84 },
+          { name: 'Gladiator', power: 72 }, { name: 'The Prestige', power: 68 },
+          { name: 'Ortalama Romantik Komedi', power: 42 }, { name: 'Düşük Bütçeli Devam Filmi', power: 34 }
         ];
       }
       if (lower.includes('dizi')) {
         return [
-          { name: 'Breaking Bad', power: 98 }, { name: 'Game of Thrones', power: 94 },
-          { name: 'The Sopranos', power: 95 }, { name: 'Chernobyl', power: 92 },
-          { name: 'Better Call Saul', power: 90 }, { name: 'Dark', power: 82 },
-          { name: 'Sherlock', power: 80 }, { name: 'The Office', power: 78 },
-          { name: 'Stranger Things', power: 75 }, { name: 'Uzatılmış 10. Sezon Sitcom', power: 44 },
-          { name: 'İlk Sezonda İptal Edilen Dizi', power: 35 }, { name: 'Gündüz Kuşağı Tekrar Dizisi', power: 28 }
-        ];
-      }
-      if (lower.includes('şarkı') || lower.includes('müzik') || lower.includes('rock')) {
-        return [
-          { name: 'Bohemian Rhapsody', power: 98 }, { name: 'Stairway to Heaven', power: 95 },
-          { name: 'Smells Like Teen Spirit', power: 93 }, { name: 'Cambaz (Mor ve Ötesi)', power: 91 },
-          { name: 'Yalnızlık Ömür Boyu', power: 89 }, { name: 'Senden Daha Güzel', power: 81 },
-          { name: 'Islak Islak', power: 80 }, { name: 'Belki Üstümüzden Bir Kuş Geçer', power: 78 },
-          { name: 'Dönence', power: 76 }, { name: 'Tekdüze Akustik Cover', power: 44 },
-          { name: 'Albüm Doldurma Parçası', power: 36 }, { name: 'Asansör Müziği Versiyonu', power: 28 }
+          { name: 'Breaking Bad', power: 98 }, { name: 'The Sopranos', power: 95 },
+          { name: 'Game of Thrones', power: 94 }, { name: 'Chernobyl', power: 92 },
+          { name: 'Better Call Saul', power: 90 }, { name: 'Dark', power: 86 },
+          { name: 'Sherlock', power: 84 }, { name: 'The Office', power: 82 },
+          { name: 'Stranger Things', power: 70 }, { name: 'Prison Break', power: 66 },
+          { name: 'İlk Sezonda İptal Edilen Dizi', power: 40 }, { name: 'Uzatılmış 10. Sezon Sitcom', power: 34 }
         ];
       }
       return [
-        { name: `${topic} — Zirve Klasik #1`, power: 96 },
-        { name: `${topic} — Efsane Seçim #2`, power: 93 },
-        { name: `${topic} — Favori Aday #3`, power: 90 },
-        { name: `${topic} — Güçlü Alternatif #4`, power: 87 },
+        { name: `${topic} — Efsane Klasik #1`, power: 96 },
+        { name: `${topic} — Zirve Seçim #2`, power: 94 },
+        { name: `${topic} — Favori Aday #3`, power: 91 },
+        { name: `${topic} — Güçlü Alternatif #4`, power: 88 },
         { name: `${topic} — Yüksek Kalite #5`, power: 85 },
-        { name: `${topic} — Dengeli Seçim #6`, power: 78 },
-        { name: `${topic} — İyi Tercih #7`, power: 74 },
-        { name: `${topic} — Standart Seçenek #8`, power: 68 },
-        { name: `${topic} — Ortalama Aday #9`, power: 62 },
-        { name: `${topic} — Zayıf Seçenek #10`, power: 44 },
-        { name: `${topic} — Düşük Tercih #11`, power: 36 },
-        { name: `${topic} — Son Çare #12`, power: 28 }
+        { name: `${topic} — Sevilen Seçenek #6`, power: 82 },
+        { name: `${topic} — İyi Tercih #7`, power: 80 },
+        { name: `${topic} — Sağlam Aday #8`, power: 78 },
+        { name: `${topic} — Dengeli Seçim #9`, power: 68 },
+        { name: `${topic} — Ortalama Aday #10`, power: 60 },
+        { name: `${topic} — Zayıf Seçenek #11`, power: 42 },
+        { name: `${topic} — Düşük Tercih #12`, power: 34 }
       ];
     }
 
     async function handleAIGenerateTrack() {
       const topic = document.getElementById('customTopicInput').value.trim();
-      if (!topic) {
-        showToast('Lütfen önce bir kategori başlığı yaz.', 'warn');
-        return;
-      }
+      if (!topic) { showToast('Lütfen önce bir kategori başlığı yaz.', 'warn'); return; }
 
       const btn = document.getElementById('aiGenerateTrackBtn');
       const btnText = document.getElementById('aiGenBtnText');
@@ -1599,10 +1735,7 @@ KURALLAR:
         type: 'ARRAY',
         items: {
           type: 'OBJECT',
-          properties: {
-            name: { type: 'STRING' },
-            power: { type: 'INTEGER' }
-          },
+          properties: { name: { type: 'STRING' }, power: { type: 'INTEGER' } },
           required: ['name', 'power']
         }
       };
@@ -1612,7 +1745,7 @@ KURALLAR:
         if (!Array.isArray(items) || items.length < 10) throw new Error('Eksik liste');
         const normalized = items.slice(0, 12).map(it => ({
           name: String(it.name || 'Madde').trim(),
-          power: Math.min(98, Math.max(20, Number(it.power) || 70))
+          power: Math.min(98, Math.max(25, Number(it.power) || 70))
         }));
         addCustomTrackToPool(topic, normalized, '✨', 'Yapay Zeka ile üretildi');
         document.getElementById('customItemsTextarea').value = normalized.map(i => i.name).join(', ');
@@ -1624,22 +1757,16 @@ KURALLAR:
         document.getElementById('customItemsTextarea').value = tpl.map(i => i.name).join(', ');
         fallbackBox.classList.remove('hidden');
         fallbackBox.classList.add('flex');
-        showToast('Akıllı şablon dolduruldu; istersen düzenleyip kaydet!', 'warn');
+        showToast('Akıllı şablon dolduruldu; düzenleyip Listeye Ekle diyebilirsin!', 'warn');
       } finally {
         btn.disabled = false;
-        btnText.textContent = 'Yapay Zeka ile 12 Madde Üret';
+        btnText.textContent = 'Yapay Zeka ile 10 Madde Üret';
       }
     }
 
     function addCustomTrackToPool(title, items, icon = '📌', desc = 'Özel kulvar') {
       const key = 'custom_' + Date.now();
-      TRACKS[key] = {
-        icon,
-        name: title,
-        desc,
-        isCustom: true,
-        stages: [{ sub: title, items }]
-      };
+      TRACKS[key] = { icon, name: title, desc, isCustom: true, stages: [{ sub: title, items }] };
       saveCustomTracks();
       state.mode = 'track';
       state.selectedTrackKey = key;
@@ -1650,17 +1777,11 @@ KURALLAR:
       const title = document.getElementById('customTopicInput').value.trim() || 'Özel Kulvar';
       const raw = document.getElementById('customItemsTextarea').value;
       const parts = raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
-
       if (parts.length < 10) {
         showToast(`En az 10 madde girmelisin (Şu an ${parts.length} madde var).`, 'warn');
         return;
       }
-
-      const items = parts.slice(0, 14).map((name, idx) => ({
-        name,
-        power: Math.max(28, 95 - idx * 5)
-      }));
-
+      const items = parts.slice(0, 14).map((name, idx) => ({ name, power: Math.max(30, 95 - idx * 5) }));
       addCustomTrackToPool(title, items, '📌', `Elle eklendi (${items.length} madde)`);
       FX.play('fanfare');
       showToast(`"${title}" kaydedildi ve seçildi!`, 'success');
@@ -1668,7 +1789,7 @@ KURALLAR:
     }
 
     // ---------------------------------------------------------
-    // 9. OYUN BAŞLATMA & DESTE HAZIRLAMA
+    // 10. DESTE HAZIRLAMA
     // ---------------------------------------------------------
     function buildDecks() {
       let fullList = [];
@@ -1678,16 +1799,13 @@ KURALLAR:
         const track = TRACKS[state.selectedTrackKey] || TRACKS.football_narrow;
         if (track.stages.length > 1) {
           track.stages.forEach(st => {
-            shuffle(st.items).forEach(item => {
-              fullList.push({ name: item.name, power: item.power, sub: st.sub });
-            });
+            shuffle(st.items).forEach(item => fullList.push({ name: item.name, power: item.power, sub: st.sub }));
           });
         } else {
           const st = track.stages[0];
           fullList = shuffle(st.items).map(item => ({ name: item.name, power: item.power, sub: st.sub }));
         }
       }
-
       const mainDeck = fullList.slice(0, 10);
       let reserve = fullList.slice(10);
       if (reserve.length < 2) {
@@ -1696,7 +1814,428 @@ KURALLAR:
       return { mainDeck, reserve };
     }
 
-    function startAuction() {
+    function getSelectedTrackLabel() {
+      if (state.mode === 'mixed') return '🔀 Karışık Kategoriler';
+      const t = TRACKS[state.selectedTrackKey] || TRACKS.football_narrow;
+      return `${t.icon} ${t.name}`;
+    }
+
+    // ---------------------------------------------------------
+    // 11. ONLINE ODA (FIREBASE REALTIME DATABASE) MOTORU
+    // ---------------------------------------------------------
+    function detachFirebaseRoom() {
+      try {
+        if (activeRoomRef) {
+          activeRoomRef.off();
+          activeRoomRef = null;
+        }
+      } catch (e) {}
+      state.online.roomCode = null;
+      state.online.myNum = null;
+      state.online.status = 'idle';
+      document.getElementById('onlineEntryGrid').classList.remove('hidden');
+      document.getElementById('onlineWaitingRoom').classList.add('hidden');
+      document.getElementById('onlineWaitingRoom').classList.remove('flex');
+    }
+
+    async function createOnlineRoom() {
+      if (!fbReady || !fbDb) {
+        showToast('Online sunucu bağlantısı hazır değil!', 'error');
+        return;
+      }
+      FX.play('click');
+      const hostName = document.getElementById('hostNameInput').value.trim() || 'Oyuncu 1';
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      const { mainDeck, reserve } = buildDecks();
+
+      state.rules.xray = document.getElementById('ruleXrayChk').checked;
+      state.rules.veto = document.getElementById('ruleVetoChk').checked;
+      state.rules.reverse = document.getElementById('ruleReverseChk').checked;
+
+      const roomData = {
+        code,
+        status: 'waiting', // 'waiting' | 'playing' | 'finished'
+        createdAt: Date.now(),
+        trackLabel: getSelectedTrackLabel(),
+        rules: Object.assign({}, state.rules),
+        round: 1,
+        maxRounds: 10,
+        revealed: false,
+        auctionType: 'normal',
+        phase: 'bidding',  // 'bidding' | 'reveal' | 'tie'
+        minBid: 0,
+        bids: { 1: 0, 2: 0 },
+        locked: { 1: false, 2: false },
+        deck: mainDeck,
+        reserveDeck: reserve,
+        players: {
+          1: { name: hostName, money: 20, items: [], xrayLeft: state.rules.xray ? 1 : 0, vetoLeft: state.rules.veto ? 1 : 0, joined: true },
+          2: { name: 'Bekleniyor...', money: 20, items: [], xrayLeft: state.rules.xray ? 1 : 0, vetoLeft: state.rules.veto ? 1 : 0, joined: false }
+        },
+        logs: [`[Oda #${code}] ${hostName} odayı kurdu.`],
+        lastRevealInfo: null,
+        aiResult: null
+      };
+
+      try {
+        await fbDb.ref(`rooms/${code}`).set(roomData);
+        SafeStorage.set(STORAGE_RECENT_ROOM, JSON.stringify({ code, myNum: 1 }));
+        state.online.roomCode = code;
+        state.online.myNum = 1;
+        state.online.myDraftBid = 0;
+        listenToOnlineRoom(code);
+        showToast(`🚀 #${code} numaralı oda kuruldu!`, 'success');
+      } catch (err) {
+        showToast('Oda kurulamadı. Firebase kurallarını kontrol edin.', 'error');
+      }
+    }
+
+    async function joinOnlineRoom(forcedCode = null, forcedMyNum = null) {
+      if (!fbReady || !fbDb) {
+        showToast('Online sunucu bağlantısı hazır değil!', 'error');
+        return;
+      }
+      FX.play('click');
+      const code = (forcedCode || document.getElementById('joinRoomCodeInput').value).trim();
+      if (!/^\d{4}$/.test(code)) {
+        showToast('Lütfen geçerli 4 haneli bir oda kodu gir.', 'warn');
+        return;
+      }
+
+      try {
+        const snap = await fbDb.ref(`rooms/${code}`).once('value');
+        if (!snap.exists()) {
+          showToast(`#${code} numaralı oda bulunamadı!`, 'error');
+          return;
+        }
+        const data = snap.val();
+        const myNum = forcedMyNum || 2;
+
+        if (myNum === 2) {
+          const guestName = document.getElementById('guestNameInput').value.trim() || 'Oyuncu 2';
+          if (data.status === 'waiting') {
+            const logs = Array.isArray(data.logs) ? data.logs.slice() : [];
+            logs.unshift(`[Oda #${code}] ${guestName} odaya katıldı!`);
+            await fbDb.ref(`rooms/${code}`).update({
+              'players/2/name': guestName,
+              'players/2/joined': true,
+              logs
+            });
+          }
+        }
+
+        SafeStorage.set(STORAGE_RECENT_ROOM, JSON.stringify({ code, myNum }));
+        state.online.roomCode = code;
+        state.online.myNum = myNum;
+        state.online.myDraftBid = 0;
+        listenToOnlineRoom(code);
+        showToast(`✅ #${code} numaralı odaya bağlandın!`, 'success');
+      } catch (err) {
+        showToast('Odaya bağlanılamadı!', 'error');
+      }
+    }
+
+    function listenToOnlineRoom(code) {
+      if (activeRoomRef) activeRoomRef.off();
+      activeRoomRef = fbDb.ref(`rooms/${code}`);
+
+      activeRoomRef.on('value', (snap) => {
+        if (!snap.exists()) return;
+        const d = snap.val();
+
+        // Firebase dizileri obje/undefined dönebilir, güvenle normalize et
+        const p1Items = Array.isArray(d.players[1].items) ? d.players[1].items : [];
+        const p2Items = Array.isArray(d.players[2].items) ? d.players[2].items : [];
+        const prevRevealed = state.revealed;
+        const prevRound = state.round;
+
+        state.rules = d.rules || { xray: true, veto: true, reverse: true };
+        state.round = d.round || 1;
+        state.maxRounds = d.maxRounds || 10;
+        state.revealed = !!d.revealed;
+        state.finished = d.status === 'finished';
+        state.auctionType = d.auctionType || 'normal';
+        state.deck = Array.isArray(d.deck) ? d.deck : [];
+        state.reserveDeck = Array.isArray(d.reserveDeck) ? d.reserveDeck : [];
+        state.bids = d.bids || { 1: 0, 2: 0 };
+        state.players = {
+          1: Object.assign({}, d.players[1], { items: p1Items }),
+          2: Object.assign({}, d.players[2], { items: p2Items })
+        };
+        state.logs = Array.isArray(d.logs) ? d.logs : [];
+        state.online.status = d.status;
+        state.online.phase = d.phase || 'bidding';
+        state.online.locked = d.locked || { 1: false, 2: false };
+        state.online.minBid = d.minBid || 0;
+        state.online.lastRevealInfo = d.lastRevealInfo || null;
+        state.online.trackLabel = d.trackLabel || 'Online Müzayede';
+        state.lastJuryResult = d.aiResult || null;
+
+        if (prevRound !== state.round || (!prevRevealed && state.revealed)) {
+          state.online.myDraftBid = state.online.minBid;
+          if (!prevRevealed && state.revealed) FX.play('reveal');
+        }
+
+        // Bekleme odası vs Oyun ekranı
+        if (d.status === 'waiting') {
+          updateWaitingRoomUI(d);
+        } else if (d.status === 'playing' || d.status === 'finished') {
+          if (state.screen !== 'arena') {
+            state.screen = 'arena';
+            document.getElementById('lobbyScreen').classList.add('hidden');
+            document.getElementById('arenaScreen').classList.remove('hidden');
+            document.getElementById('arenaScreen').classList.add('flex');
+            document.getElementById('headerLobbyBtn').classList.remove('hidden');
+            document.getElementById('headerLobbyBtn').classList.add('flex');
+          }
+          renderArena();
+          renderLogs();
+          if (state.lastJuryResult) renderJuryResult(state.lastJuryResult);
+        }
+
+        // Host her iki taraf da kilitlediğinde turu çözer
+        if (d.status === 'playing' && state.online.myNum === 1 && d.phase === 'bidding' && d.locked && d.locked[1] && d.locked[2]) {
+          hostResolveOnlineBids(d);
+        }
+      });
+    }
+
+    function updateWaitingRoomUI(d) {
+      document.getElementById('onlineEntryGrid').classList.add('hidden');
+      const wr = document.getElementById('onlineWaitingRoom');
+      wr.classList.remove('hidden');
+      wr.classList.add('flex');
+
+      document.getElementById('waitingRoomCodeDisplay').textContent = d.code;
+      const inviteUrl = `${window.location.origin}${window.location.pathname}?oda=${d.code}`;
+      const waText = encodeURIComponent(`Müzayede Arenası 5v5 maçına davetlisin! Oda Kodu: ${d.code} — Hemen katıl: ${inviteUrl}`);
+      document.getElementById('whatsappShareLink').href = `https://wa.me/?text=${waText}`;
+
+      const statusBox = document.getElementById('waitingRoomStatusBox');
+      const startBtn = document.getElementById('hostStartOnlineBtn');
+      const guestJoined = d.players && d.players[2] && d.players[2].joined;
+
+      if (guestJoined) {
+        statusBox.textContent = `✅ ${d.players[2].name} odaya katıldı!`;
+        statusBox.className = 'w-full max-w-md rounded-xl p-3 bg-emerald-950/50 border border-emerald-500/45 text-xs sm:text-sm font-bold text-emerald-300';
+      } else {
+        statusBox.textContent = '⏳ 2. Oyuncu bekleniyor...';
+        statusBox.className = 'w-full max-w-md rounded-xl p-3 bg-slate-900/90 border border-slate-800 text-xs sm:text-sm font-bold text-amber-300';
+      }
+
+      if (state.online.myNum === 1) {
+        startBtn.classList.remove('hidden');
+        startBtn.disabled = !guestJoined;
+      } else {
+        startBtn.classList.add('hidden');
+        if (guestJoined) {
+          statusBox.textContent = `✅ Odaya katıldın! Ev sahibi (${d.players[1].name}) oyunu başlatması bekleniyor...`;
+        }
+      }
+    }
+
+    async function hostStartOnlineGame() {
+      if (!activeRoomRef || state.online.myNum !== 1) return;
+      FX.play('fanfare');
+      const logs = state.logs.slice();
+      logs.unshift('[Tur 1] Online Müzayede başladı!');
+      await activeRoomRef.update({ status: 'playing', logs });
+    }
+
+    async function onlineLockMyBid() {
+      if (!activeRoomRef || !state.revealed || state.online.phase !== 'bidding') return;
+      const myNum = state.online.myNum;
+      const myMoney = state.players[myNum].money;
+      const bid = Math.max(state.online.minBid, Math.min(myMoney, state.online.myDraftBid));
+      FX.play('click');
+      const updates = {};
+      updates[`bids/${myNum}`] = bid;
+      updates[`locked/${myNum}`] = true;
+      await activeRoomRef.update(updates);
+      showToast(`🔒 ${bid}💰 teklifin kilitlendi!`, 'success');
+    }
+
+    async function hostResolveOnlineBids(d) {
+      if (!activeRoomRef || state.online.myNum !== 1) return;
+      const b1 = Number(d.bids[1]) || 0;
+      const b2 = Number(d.bids[2]) || 0;
+
+      if (b1 === b2) {
+        const canRaise = d.players[1].money > b1 || d.players[2].money > b2;
+        if (canRaise) {
+          await activeRoomRef.update({
+            phase: 'tie',
+            minBid: b1,
+            'locked/1': false,
+            'locked/2': false,
+            lastRevealInfo: { b1, b2, tied: true }
+          });
+        } else {
+          // İkisi de maksimumda eşitse yazı-tura
+          const winner = Math.random() < 0.5 ? 1 : 2;
+          await applyOnlineTransfer(d, winner, b1, '(Eşitlik — Yazı-Tura)');
+        }
+      } else {
+        const winner = b1 > b2 ? 1 : 2;
+        await applyOnlineTransfer(d, winner, Math.max(b1, b2), '');
+      }
+    }
+
+    async function applyOnlineTransfer(d, payerNum, cost, note) {
+      const item = d.deck[d.round - 1];
+      const isRev = d.auctionType === 'reverse';
+      const receiverNum = isRev ? (payerNum === 1 ? 2 : 1) : payerNum;
+
+      const p1 = Object.assign({}, d.players[1], { items: Array.isArray(d.players[1].items) ? d.players[1].items.slice() : [] });
+      const p2 = Object.assign({}, d.players[2], { items: Array.isArray(d.players[2].items) ? d.players[2].items.slice() : [] });
+      const players = { 1: p1, 2: p2 };
+
+      players[payerNum].money = Math.max(0, players[payerNum].money - cost);
+      players[receiverNum].items.push({
+        name: item.name,
+        sub: item.sub,
+        power: item.power,
+        cost: isRev ? 0 : cost,
+        lockedByCost: isRev ? cost : 0
+      });
+
+      const logs = Array.isArray(d.logs) ? d.logs.slice() : [];
+      if (isRev) {
+        logs.unshift(`[Tur ${d.round}] 💣 ${players[payerNum].name}, ${cost}💰 ödeyerek "${item.name}" maddesini ${players[receiverNum].name} kadrosuna KİTLEDİ! ${note}`);
+      } else {
+        logs.unshift(`[Tur ${d.round}] ${players[receiverNum].name}, "${item.name}" maddesini ${cost}💰'ya aldı. ${note}`);
+      }
+
+      await activeRoomRef.update({
+        phase: 'reveal',
+        players,
+        logs,
+        lastRevealInfo: {
+          b1: Number(d.bids[1]) || 0,
+          b2: Number(d.bids[2]) || 0,
+          payerNum,
+          receiverNum,
+          cost,
+          isRev,
+          itemName: item.name,
+          note
+        }
+      });
+    }
+
+    async function onlineNextRound() {
+      if (!activeRoomRef) return;
+      FX.play('gavel');
+      const p1Full = state.players[1].items.length >= 5;
+      const p2Full = state.players[2].items.length >= 5;
+
+      const p1 = Object.assign({}, state.players[1], { items: state.players[1].items.slice() });
+      const p2 = Object.assign({}, state.players[2], { items: state.players[2].items.slice() });
+      const logs = state.logs.slice();
+      let round = state.round;
+
+      if (p1Full && p2Full) {
+        logs.unshift('[Bitiş] 🎉 10 tur tamamlandı! Yapay Zeka Jürisi hazır.');
+        await activeRoomRef.update({ status: 'finished', revealed: false, logs });
+        return;
+      }
+
+      if (p1Full || p2Full) {
+        const target = p1Full ? p2 : p1;
+        while (round < state.maxRounds && target.items.length < 5) {
+          round += 1;
+          const nextIt = state.deck[round - 1];
+          if (nextIt) {
+            target.items.push({ name: nextIt.name, sub: nextIt.sub, power: nextIt.power, cost: 0, lockedByCost: 0 });
+            logs.unshift(`[Tur ${round}] ⚡ Otomatik 5-5: "${nextIt.name}" 0💰 ile ${target.name} kadrosuna geçti.`);
+          }
+        }
+        logs.unshift('[Bitiş] 🎉 10 tur tamamlandı! Yapay Zeka Jürisi hazır.');
+        await activeRoomRef.update({ status: 'finished', round, revealed: false, players: { 1: p1, 2: p2 }, logs });
+        return;
+      }
+
+      if (round >= state.maxRounds) {
+        logs.unshift('[Bitiş] 🎉 10 tur tamamlandı! Yapay Zeka Jürisi hazır.');
+        await activeRoomRef.update({ status: 'finished', revealed: false, logs });
+      } else {
+        await activeRoomRef.update({
+          round: round + 1,
+          revealed: false,
+          auctionType: 'normal',
+          phase: 'bidding',
+          minBid: 0,
+          bids: { 1: 0, 2: 0 },
+          locked: { 1: false, 2: false },
+          lastRevealInfo: null
+        });
+      }
+    }
+
+    async function onlineStartTieRebid() {
+      if (!activeRoomRef) return;
+      FX.play('click');
+      await activeRoomRef.update({ phase: 'bidding', 'locked/1': false, 'locked/2': false });
+    }
+
+    async function onlineRematch() {
+      if (!activeRoomRef || state.online.myNum !== 1) return;
+      FX.play('fanfare');
+      const { mainDeck, reserve } = buildDecks();
+      await activeRoomRef.update({
+        status: 'playing',
+        round: 1,
+        revealed: false,
+        auctionType: 'normal',
+        phase: 'bidding',
+        minBid: 0,
+        bids: { 1: 0, 2: 0 },
+        locked: { 1: false, 2: false },
+        deck: mainDeck,
+        reserveDeck: reserve,
+        'players/1/money': 20, 'players/1/items': [], 'players/1/xrayLeft': state.rules.xray ? 1 : 0, 'players/1/vetoLeft': state.rules.veto ? 1 : 0,
+        'players/2/money': 20, 'players/2/items': [], 'players/2/xrayLeft': state.rules.xray ? 1 : 0, 'players/2/vetoLeft': state.rules.veto ? 1 : 0,
+        logs: [`[Tur 1] 🔄 Yeni Online Maç başladı!`],
+        lastRevealInfo: null,
+        aiResult: null
+      });
+      document.getElementById('aiJuryResults').classList.add('hidden');
+    }
+
+    // ---------------------------------------------------------
+    // 12. YEREL OYUN BAŞLATMA & UNDO
+    // ---------------------------------------------------------
+    function pushHistory() {
+      if (state.playStyle === 'online') return;
+      historyStack.push(JSON.parse(JSON.stringify({
+        round: state.round, revealed: state.revealed, finished: state.finished,
+        auctionType: state.auctionType, deck: state.deck, reserveDeck: state.reserveDeck,
+        bids: state.bids, players: state.players, blindPhase: state.blindPhase,
+        blindBids: state.blindBids, blindMinBid: state.blindMinBid, logs: state.logs
+      })));
+      if (historyStack.length > 30) historyStack.shift();
+      updateUndoButton();
+    }
+
+    function undoLastAction() {
+      if (state.playStyle === 'online' || historyStack.length === 0) return;
+      cancelGavel();
+      FX.play('click');
+      Object.assign(state, historyStack.pop());
+      state.lastJuryResult = null;
+      document.getElementById('aiJuryResults').classList.add('hidden');
+      showToast('Son hamle geri alındı.', 'info');
+      updateUndoButton();
+      renderArena();
+    }
+
+    function updateUndoButton() {
+      const btn = document.getElementById('undoBtn');
+      btn.classList.toggle('hidden', state.playStyle === 'online');
+      btn.disabled = historyStack.length === 0;
+    }
+
+    function startLocalAuction() {
       FX.play('fanfare');
       state.rules.xray = document.getElementById('ruleXrayChk').checked;
       state.rules.veto = document.getElementById('ruleVetoChk').checked;
@@ -1744,23 +2283,25 @@ KURALLAR:
       ).join('');
     }
 
-    function currentItem() {
-      return state.deck[state.round - 1];
-    }
+    function currentItem() { return state.deck[state.round - 1]; }
 
     // ---------------------------------------------------------
-    // 10. RÖNTGEN (BİR SONRAKİ TUR GİZLİ EKRAN) & YAK / VETO
+    // 13. RÖNTGEN & YAK / VETO (YEREL + ONLINE DESTEKLİ)
     // ---------------------------------------------------------
     function openXrayPrivacy(playerNum) {
       if (!state.rules.xray || state.finished) return;
+      if (state.playStyle === 'online' && playerNum !== state.online.myNum) return;
       const p = state.players[playerNum];
       if (p.xrayLeft <= 0) return;
-      if (state.round >= state.maxRounds) {
-        showToast('Son turdayız, sırada başka kart kalmadı!', 'warn');
+      if (state.round >= state.maxRounds) { showToast('Son turdayız, sırada başka kart kalmadı!', 'warn'); return; }
+
+      const content = document.getElementById('xrayModalContent');
+      if (state.playStyle === 'online') {
+        revealXrayNextCard(playerNum);
+        openModal('xrayModal');
         return;
       }
 
-      const content = document.getElementById('xrayModalContent');
       content.innerHTML = `
         <h3 class="text-lg font-black text-sky-300">🔍 GİZLİ RÖNTGEN</h3>
         <p class="text-sm text-slate-300">
@@ -1775,21 +2316,17 @@ KURALLAR:
       openModal('xrayModal');
     }
 
-    function revealXrayNextCard(playerNum) {
+    async function revealXrayNextCard(playerNum) {
       const p = state.players[playerNum];
-      const nextCard = state.deck[state.round]; // Bir sonraki turun kartı
-      if (!nextCard || p.xrayLeft <= 0) {
-        closeModal('xrayModal');
-        return;
-      }
+      const nextCard = state.deck[state.round];
+      if (!nextCard || p.xrayLeft <= 0) { closeModal('xrayModal'); return; }
 
       pushHistory();
       FX.play('xray');
       p.xrayLeft = 0;
 
-      let tierBadge = '';
-      let tierColor = '';
-      if (nextCard.power >= 85) {
+      let tierBadge = '', tierColor = '';
+      if (nextCard.power >= 80) {
         tierBadge = '🌟 İYİ / GÜÇLÜ KART';
         tierColor = 'bg-emerald-500/20 border-emerald-400 text-emerald-300';
       } else if (nextCard.power >= 55) {
@@ -1800,7 +2337,15 @@ KURALLAR:
         tierColor = 'bg-rose-500/20 border-rose-400 text-rose-300';
       }
 
-      addLog(`🔍 ${p.name}, Tur ${state.round + 1} için gizli Röntgen kullandı.`);
+      if (state.playStyle === 'online' && activeRoomRef) {
+        const logs = state.logs.slice();
+        logs.unshift(`[Tur ${state.round}] 🔍 ${p.name} gizli Röntgen kullandı!`);
+        const updates = { logs };
+        updates[`players/${playerNum}/xrayLeft`] = 0;
+        await activeRoomRef.update(updates);
+      } else {
+        addLog(`🔍 ${p.name}, Tur ${state.round + 1} için gizli Röntgen kullandı.`);
+      }
 
       const content = document.getElementById('xrayModalContent');
       content.innerHTML = `
@@ -1812,78 +2357,102 @@ KURALLAR:
       renderArena();
     }
 
-    function useVeto(playerNum) {
+    async function useVeto(playerNum) {
       if (!state.rules.veto || state.finished || !state.revealed) {
         showToast('Yak / Veto sadece kart AÇIKKEN kullanılabilir!', 'warn');
         return;
       }
+      if (state.playStyle === 'online' && playerNum !== state.online.myNum) return;
       const p = state.players[playerNum];
-      if (p.vetoLeft <= 0) return;
-      if (state.reserveDeck.length === 0) {
-        showToast('Yedek kart havuzu boş!', 'warn');
-        return;
-      }
+      if (p.vetoLeft <= 0 || state.reserveDeck.length === 0) return;
 
       cancelGavel();
       pushHistory();
       FX.play('burn');
-      p.vetoLeft = 0;
 
       const burned = currentItem();
-      const replacement = state.reserveDeck.shift();
-      state.deck[state.round - 1] = replacement;
-      state.bids = { 1: 0, 2: 0 };
-      state.blindBids = { 1: 0, 2: 0 };
-      state.blindMinBid = 0;
-      state.auctionType = 'normal';
-      if (state.playStyle === 'blind') {
-        state.blindPhase = 'p1_input';
+      const newReserve = state.reserveDeck.slice();
+      const replacement = newReserve.shift();
+      const newDeck = state.deck.slice();
+      newDeck[state.round - 1] = replacement;
+
+      if (state.playStyle === 'online' && activeRoomRef) {
+        const logs = state.logs.slice();
+        logs.unshift(`[Tur ${state.round}] 🔥 ${p.name}, "${burned.name}" kartını YAKTI! Yeni kart: "${replacement.name}".`);
+        const updates = {
+          deck: newDeck,
+          reserveDeck: newReserve,
+          auctionType: 'normal',
+          phase: 'bidding',
+          minBid: 0,
+          bids: { 1: 0, 2: 0 },
+          locked: { 1: false, 2: false },
+          logs
+        };
+        updates[`players/${playerNum}/vetoLeft`] = 0;
+        await activeRoomRef.update(updates);
+      } else {
+        p.vetoLeft = 0;
+        state.deck = newDeck;
+        state.reserveDeck = newReserve;
+        state.bids = { 1: 0, 2: 0 };
+        state.blindBids = { 1: 0, 2: 0 };
+        state.blindMinBid = 0;
+        state.auctionType = 'normal';
+        if (state.playStyle === 'blind') state.blindPhase = 'p1_input';
+        addLog(`🔥 ${p.name}, "${burned.name}" kartını YAKTI! Yeni kart: "${replacement.name}".`);
+        renderArena();
       }
 
       const flipInner = document.getElementById('flipCardInner');
       flipInner.classList.remove('burn-anim');
       void flipInner.offsetWidth;
       flipInner.classList.add('burn-anim');
-
-      addLog(`🔥 ${p.name}, "${burned.name}" kartını YAKTI! Yedekten gelen kart: "${replacement.name}".`);
-      showToast(`🔥 "${burned.name}" yakıldı! Yeni kart geldi.`, 'warn');
-      renderArena();
+      showToast(`🔥 "${burned.name}" yakıldı!`, 'warn');
     }
 
     // ---------------------------------------------------------
-    // 11. KART AÇMA & KARŞIYA KİTLE (TERS AÇIK ARTIRMA)
+    // 14. KART AÇMA & KARŞIYA KİTLE
     // ---------------------------------------------------------
-    function revealCard() {
+    async function revealCard() {
       if (state.finished || state.revealed) return;
-      pushHistory();
       FX.play('reveal');
-      state.revealed = true;
-      state.auctionType = 'normal';
-      state.bids = { 1: 0, 2: 0 };
-      state.blindBids = { 1: 0, 2: 0 };
-      state.blindMinBid = 0;
-      if (state.playStyle === 'blind') {
-        state.blindPhase = 'p1_input';
+      if (state.playStyle === 'online' && activeRoomRef) {
+        await activeRoomRef.update({ revealed: true, phase: 'bidding', auctionType: 'normal', minBid: 0, 'locked/1': false, 'locked/2': false });
+      } else {
+        pushHistory();
+        state.revealed = true;
+        state.auctionType = 'normal';
+        state.bids = { 1: 0, 2: 0 };
+        state.blindBids = { 1: 0, 2: 0 };
+        state.blindMinBid = 0;
+        if (state.playStyle === 'blind') state.blindPhase = 'p1_input';
+        renderArena();
       }
-      renderArena();
     }
 
-    function setAuctionType(type) {
+    async function setAuctionType(type) {
       if (!state.rules.reverse || !state.revealed || state.finished) return;
       cancelGavel();
       FX.play('click');
-      state.auctionType = type;
-      state.bids = { 1: 0, 2: 0 };
-      state.blindBids = { 1: 0, 2: 0 };
-      state.blindMinBid = 0;
-      if (state.playStyle === 'blind') {
-        state.blindPhase = 'p1_input';
+      if (state.playStyle === 'online' && activeRoomRef) {
+        if (state.online.locked[1] || state.online.locked[2]) {
+          showToast('Teklif kilitlendikten sonra mod değiştirilemez!', 'warn');
+          return;
+        }
+        await activeRoomRef.update({ auctionType: type, bids: { 1: 0, 2: 0 }, minBid: 0 });
+      } else {
+        state.auctionType = type;
+        state.bids = { 1: 0, 2: 0 };
+        state.blindBids = { 1: 0, 2: 0 };
+        state.blindMinBid = 0;
+        if (state.playStyle === 'blind') state.blindPhase = 'p1_input';
+        renderArena();
       }
-      renderArena();
     }
 
     // ---------------------------------------------------------
-    // 12. MODERATÖRLÜ MOD & 3 SN ÇEKİÇ GERİ SAYIMI
+    // 15. MODERATÖRLÜ MOD & ÇEKİÇ
     // ---------------------------------------------------------
     function adjustBid(playerNum, delta) {
       if (!state.revealed || state.finished) return;
@@ -1938,11 +2507,6 @@ KURALLAR:
         showToast(`${state.players[receiverNum].name} zaten 5 maddeye ulaştı!`, 'warn');
         return;
       }
-      if (state.bids[bidderNum] > state.players[bidderNum].money) {
-        showToast(`${state.players[bidderNum].name} için yetersiz bütçe!`, 'error');
-        return;
-      }
-
       cancelGavel();
       gavelTargetPlayer = bidderNum;
       gavelSecondsLeft = 3;
@@ -1971,10 +2535,7 @@ KURALLAR:
       };
 
       tickStep();
-      gavelTimer = setInterval(() => {
-        gavelSecondsLeft -= 1;
-        tickStep();
-      }, 950);
+      gavelTimer = setInterval(() => { gavelSecondsLeft -= 1; tickStep(); }, 950);
     }
 
     function confirmGavelImmediately() {
@@ -1982,20 +2543,14 @@ KURALLAR:
       const bidder = gavelTargetPlayer;
       cancelGavel();
       pushHistory();
-      executeTransfer(bidder, state.bids[bidder]);
+      executeLocalTransfer(bidder, state.bids[bidder]);
     }
 
     function cancelGavel(toastMsg = null) {
-      if (gavelTimer) {
-        clearInterval(gavelTimer);
-        gavelTimer = null;
-      }
+      if (gavelTimer) { clearInterval(gavelTimer); gavelTimer = null; }
       gavelTargetPlayer = null;
       const overlay = document.getElementById('gavelOverlay');
-      if (overlay) {
-        overlay.classList.add('hidden');
-        overlay.classList.remove('flex');
-      }
+      if (overlay) { overlay.classList.add('hidden'); overlay.classList.remove('flex'); }
       if (toastMsg) showToast(toastMsg, 'warn');
     }
 
@@ -2004,67 +2559,44 @@ KURALLAR:
       cancelGavel();
       pushHistory();
       const target = state.players[1].items.length <= state.players[2].items.length ? 1 : 2;
-      executeTransfer(target, 0, '(0 para / Pas)');
+      executeLocalTransfer(target, 0, '(0 para / Pas)');
     }
 
-    // ---------------------------------------------------------
-    // 13. TRANSFER MOTORU + OTOMATİK 5-5 DOLDURMA
-    // ---------------------------------------------------------
-    function executeTransfer(payerNum, cost, note = '') {
+    function executeLocalTransfer(payerNum, cost, note = '') {
       FX.play('gavel');
       const item = currentItem();
       const isRev = state.auctionType === 'reverse';
       const receiverNum = isRev ? (payerNum === 1 ? 2 : 1) : payerNum;
 
-      const payer = state.players[payerNum];
-      const receiver = state.players[receiverNum];
-
-      payer.money = Math.max(0, payer.money - cost);
-      receiver.items.push({
-        name: item.name,
-        sub: item.sub,
-        power: item.power,
-        cost: isRev ? 0 : cost,
-        lockedByCost: isRev ? cost : 0
+      state.players[payerNum].money = Math.max(0, state.players[payerNum].money - cost);
+      state.players[receiverNum].items.push({
+        name: item.name, sub: item.sub, power: item.power,
+        cost: isRev ? 0 : cost, lockedByCost: isRev ? cost : 0
       });
 
-      if (isRev) {
-        addLog(`💣 ${payer.name}, ${cost} para ödeyerek "${item.name}" maddesini ${receiver.name} kadrosuna KİTLEDİ! ${note}`);
-      } else {
-        addLog(`${receiver.name}, "${item.name}" maddesini ${cost} paraya aldı. ${note}`);
-      }
+      if (isRev) addLog(`💣 ${state.players[payerNum].name}, ${cost}💰 ödeyerek "${item.name}" maddesini ${state.players[receiverNum].name} kadrosuna KİTLEDİ! ${note}`);
+      else addLog(`${state.players[receiverNum].name}, "${item.name}" maddesini ${cost}💰'ya aldı. ${note}`);
 
-      advanceRoundWithAutoFill();
-    }
-
-    function advanceRoundWithAutoFill() {
-      // Otomatik 5-5 kontrolü: biri 5'e ulaştıysa kalan tüm kartlar diğerine 0 paraya geçer
+      // Otomatik 5-5 kontrolü
       const p1Full = state.players[1].items.length >= 5;
       const p2Full = state.players[2].items.length >= 5;
-
-      if (p1Full && p2Full) {
-        finishAuction();
-        return;
-      }
-
+      if (p1Full && p2Full) { finishLocalAuction(); return; }
       if (p1Full || p2Full) {
-        const targetNum = p1Full ? 2 : 1;
-        const target = state.players[targetNum];
+        const target = state.players[p1Full ? 2 : 1];
         while (state.round < state.maxRounds && target.items.length < 5) {
           state.round += 1;
           const nextIt = currentItem();
           if (nextIt) {
             target.items.push({ name: nextIt.name, sub: nextIt.sub, power: nextIt.power, cost: 0, lockedByCost: 0 });
-            addLog(`⚡ Otomatik 5-5: "${nextIt.name}" maddesi 0 paraya ${target.name} kadrosuna geçti.`);
+            addLog(`⚡ Otomatik 5-5: "${nextIt.name}" 0💰 ile ${target.name} kadrosuna geçti.`);
           }
         }
-        finishAuction();
+        finishLocalAuction();
         return;
       }
 
-      if (state.round >= state.maxRounds) {
-        finishAuction();
-      } else {
+      if (state.round >= state.maxRounds) { finishLocalAuction(); }
+      else {
         state.round += 1;
         state.revealed = false;
         state.auctionType = 'normal';
@@ -2076,60 +2608,50 @@ KURALLAR:
       }
     }
 
-    function finishAuction() {
+    function finishLocalAuction() {
       state.finished = true;
       state.revealed = false;
       state.blindPhase = 'idle';
-      addLog('🎉 10 tur tamamlandı! Yapay Zeka Jürisi değerlendirmeye hazır.');
+      addLog('🎉 10 tur tamamlandı! Yapay Zeka Jürisi hazır.');
       FX.play('fanfare');
       renderArena();
     }
 
     // ---------------------------------------------------------
-    // 14. GİZLİ ZARF MODU (NORMAL & KARŞIYA KİTLE DESTEKLİ)
+    // 16. GİZLİ ZARF (TEK TELEFON) & ONLINE BID PAD RENDER
     // ---------------------------------------------------------
     function renderBlindPanel() {
       const box = document.getElementById('blindStepContent');
-      const p1 = state.players[1];
-      const p2 = state.players[2];
+      const p1 = state.players[1], p2 = state.players[2];
       const isRev = state.auctionType === 'reverse';
 
       if (!state.revealed) {
-        box.innerHTML = `<p class="text-xs sm:text-sm text-slate-400">Önce yukarıdan sıradaki maddeyi açın.</p>`;
+        box.innerHTML = `<p class="text-xs sm:text-sm text-slate-400">Önce yukarıdan sıradaki kartı açın.</p>`;
         return;
       }
-
       if (state.blindPhase === 'p1_input') {
         const min = Math.min(state.blindMinBid, p1.money);
         const val = Math.max(min, Math.min(p1.money, state.blindBids[1]));
         state.blindBids[1] = val;
         const canLock = isRev && p1.money > p2.money && p2.items.length < 5;
         const lockVal = p2.money + 1;
-
         box.innerHTML = `
-          <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">
-            ${p1.name} GİZLİ TEKLİFİ ${isRev ? '(💣 RAKİBE KİTLEMEK İÇİN)' : ''} • Bütçe: ${p1.money}💰
-          </div>
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">${p1.name} GİZLİ TEKLİFİ ${isRev ? '(💣 RAKİBE KİTLE)' : ''} • Bütçe: ${p1.money}💰</div>
           <div class="text-5xl font-black text-amber-400 tabular-nums">${val}</div>
           <input type="range" min="${min}" max="${p1.money}" value="${val}" oninput="updateBlindBid(1, this.value)" class="w-full accent-amber-400 cursor-pointer" />
           <div class="flex flex-wrap justify-center gap-2">
-            <button type="button" onclick="updateBlindBid(1, ${Math.max(min, val - 1)})" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold">-1</button>
-            <button type="button" onclick="updateBlindBid(1, ${Math.min(p1.money, val + 1)})" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold">+1</button>
-            <button type="button" onclick="updateBlindBid(1, ${p1.money})" class="px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold">All-In</button>
-            ${canLock ? `<button type="button" onclick="updateBlindBid(1, ${lockVal})" class="px-3 py-1.5 rounded-lg bg-orange-500/20 border border-orange-400 text-orange-200 text-xs font-extrabold">🔒 Rakibi Kitle (${lockVal}💰)</button>` : ''}
+            <button type="button" onclick="updateBlindBid(1, ${Math.max(min, val - 1)})" class="compact-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold">-1</button>
+            <button type="button" onclick="updateBlindBid(1, ${Math.min(p1.money, val + 1)})" class="compact-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold">+1</button>
+            <button type="button" onclick="updateBlindBid(1, ${p1.money})" class="compact-btn px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold">All-In</button>
+            ${canLock ? `<button type="button" onclick="updateBlindBid(1, ${lockVal})" class="compact-btn px-3 py-1.5 rounded-lg bg-orange-500/20 border border-orange-400 text-orange-200 text-xs font-extrabold">🔒 Rakibi Kitle (${lockVal}💰)</button>` : ''}
           </div>
-          <button type="button" onclick="setBlindPhase('p2_wait')" class="w-full btn-gold py-3 rounded-xl font-black text-sm mt-1">
-            🔒 Teklifimi Kilitle
-          </button>
+          <button type="button" onclick="setBlindPhase('p2_wait')" class="w-full btn-gold py-3 rounded-xl font-black text-sm mt-1">🔒 1. Oyuncu Kilitle</button>
         `;
       } else if (state.blindPhase === 'p2_wait') {
         box.innerHTML = `
           <div class="text-xs font-bold uppercase tracking-wider text-purple-400">ADIM 2 / 2 • CİHAZI DEVRET</div>
           <h3 class="text-lg font-black text-white">📱 Telefonu ${p2.name} adlı oyuncuya ver</h3>
-          <p class="text-xs text-slate-400">${p1.name} teklifini kilitledi. Şimdi ${p2.name} gizli teklifini girecek.</p>
-          <button type="button" onclick="setBlindPhase('p2_input')" class="btn-ai px-6 py-3 rounded-xl font-black text-sm mt-1">
-            Hazırım, Teklifimi Gireceğim
-          </button>
+          <button type="button" onclick="setBlindPhase('p2_input')" class="btn-ai px-6 py-3 rounded-xl font-black text-sm mt-1">Hazırım, Teklifimi Gireceğim</button>
         `;
       } else if (state.blindPhase === 'p2_input') {
         const min = Math.min(state.blindMinBid, p2.money);
@@ -2137,22 +2659,17 @@ KURALLAR:
         state.blindBids[2] = val;
         const canLock = isRev && p2.money > p1.money && p1.items.length < 5;
         const lockVal = p1.money + 1;
-
         box.innerHTML = `
-          <div class="text-xs font-bold uppercase tracking-wider text-purple-400">
-            ${p2.name} GİZLİ TEKLİFİ ${isRev ? '(💣 RAKİBE KİTLEMEK İÇİN)' : ''} • Bütçe: ${p2.money}💰
-          </div>
+          <div class="text-xs font-bold uppercase tracking-wider text-purple-400">${p2.name} GİZLİ TEKLİFİ ${isRev ? '(💣 RAKİBE KİTLE)' : ''} • Bütçe: ${p2.money}💰</div>
           <div class="text-5xl font-black text-amber-400 tabular-nums">${val}</div>
           <input type="range" min="${min}" max="${p2.money}" value="${val}" oninput="updateBlindBid(2, this.value)" class="w-full accent-purple-400 cursor-pointer" />
           <div class="flex flex-wrap justify-center gap-2">
-            <button type="button" onclick="updateBlindBid(2, ${Math.max(min, val - 1)})" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold">-1</button>
-            <button type="button" onclick="updateBlindBid(2, ${Math.min(p2.money, val + 1)})" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold">+1</button>
-            <button type="button" onclick="updateBlindBid(2, ${p2.money})" class="px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold">All-In</button>
-            ${canLock ? `<button type="button" onclick="updateBlindBid(2, ${lockVal})" class="px-3 py-1.5 rounded-lg bg-orange-500/20 border border-orange-400 text-orange-200 text-xs font-extrabold">🔒 Rakibi Kitle (${lockVal}💰)</button>` : ''}
+            <button type="button" onclick="updateBlindBid(2, ${Math.max(min, val - 1)})" class="compact-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold">-1</button>
+            <button type="button" onclick="updateBlindBid(2, ${Math.min(p2.money, val + 1)})" class="compact-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold">+1</button>
+            <button type="button" onclick="updateBlindBid(2, ${p2.money})" class="compact-btn px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold">All-In</button>
+            ${canLock ? `<button type="button" onclick="updateBlindBid(2, ${lockVal})" class="compact-btn px-3 py-1.5 rounded-lg bg-orange-500/20 border border-orange-400 text-orange-200 text-xs font-extrabold">🔒 Rakibi Kitle (${lockVal}💰)</button>` : ''}
           </div>
-          <button type="button" onclick="revealBlindEnvelopes()" class="w-full btn-ai py-3 rounded-xl font-black text-sm mt-1">
-            🔓 Teklifi Kilitle ve Zarfları Aç!
-          </button>
+          <button type="button" onclick="revealBlindEnvelopes()" class="w-full btn-ai py-3 rounded-xl font-black text-sm mt-1">🔓 2. Oyuncu Kilitle &amp; Zarfları Aç</button>
         `;
       } else if (state.blindPhase === 'countdown') {
         box.innerHTML = `<div id="blindCountdownNum" class="text-5xl font-black text-amber-400 pulse-beat py-4">3</div>`;
@@ -2170,78 +2687,158 @@ KURALLAR:
       }
     }
 
-    function setBlindPhase(phase) {
-      FX.play('click');
-      state.blindPhase = phase;
-      renderBlindPanel();
-    }
-
-    function updateBlindBid(playerNum, val) {
-      state.blindBids[playerNum] = parseInt(val, 10) || 0;
-      renderBlindPanel();
-    }
-
+    function setBlindPhase(phase) { FX.play('click'); state.blindPhase = phase; renderBlindPanel(); }
+    function updateBlindBid(pNum, val) { state.blindBids[pNum] = parseInt(val, 10) || 0; renderBlindPanel(); }
     function revealBlindEnvelopes() {
       state.blindPhase = 'countdown';
       renderBlindPanel();
-      let c = 3;
-      FX.play('tick');
+      let c = 3; FX.play('tick');
       const iv = setInterval(() => {
         c -= 1;
         const el = document.getElementById('blindCountdownNum');
-        if (c > 0 && el) {
-          el.textContent = c;
-          FX.play('tick');
-        } else {
+        if (c > 0 && el) { el.textContent = c; FX.play('tick'); }
+        else {
           clearInterval(iv);
-          const b1 = state.blindBids[1];
-          const b2 = state.blindBids[2];
-          if (b1 > b2) {
-            pushHistory();
-            showToast(`✉️ Zarflar açıldı: ${state.players[1].name} (${b1}💰 vs ${b2}💰) kazandı!`, 'success');
-            executeTransfer(1, b1, `(Gizli Zarf: ${b1} vs ${b2})`);
-          } else if (b2 > b1) {
-            pushHistory();
-            showToast(`✉️ Zarflar açıldı: ${state.players[2].name} (${b2}💰 vs ${b1}💰) kazandı!`, 'success');
-            executeTransfer(2, b2, `(Gizli Zarf: ${b1} vs ${b2})`);
-          } else {
-            FX.play('burn');
-            state.blindPhase = 'tie';
-            renderBlindPanel();
-          }
+          const b1 = state.blindBids[1], b2 = state.blindBids[2];
+          if (b1 > b2) { pushHistory(); executeLocalTransfer(1, b1, `(Gizli Zarf: ${b1} vs ${b2})`); }
+          else if (b2 > b1) { pushHistory(); executeLocalTransfer(2, b2, `(Gizli Zarf: ${b1} vs ${b2})`); }
+          else { FX.play('burn'); state.blindPhase = 'tie'; renderBlindPanel(); }
         }
-      }, 650);
+      }, 600);
+    }
+    function startTieRebid() { state.blindMinBid = state.blindBids[1]; state.blindPhase = 'p1_input'; renderBlindPanel(); }
+    function resolveTieCoinFlip() { pushHistory(); const w = Math.random() < 0.5 ? 1 : 2; executeLocalTransfer(w, state.blindBids[w], '(Eşitlik — Yazı-Tura)'); }
+
+    function adjustOnlineDraft(delta) {
+      const myNum = state.online.myNum;
+      const maxM = state.players[myNum].money;
+      const minM = Math.min(state.online.minBid, maxM);
+      state.online.myDraftBid = Math.max(minM, Math.min(maxM, state.online.myDraftBid + delta));
+      FX.play('click');
+      renderOnlineBidPanel();
+    }
+    function setOnlineDraft(val) {
+      const myNum = state.online.myNum;
+      const maxM = state.players[myNum].money;
+      const minM = Math.min(state.online.minBid, maxM);
+      state.online.myDraftBid = Math.max(minM, Math.min(maxM, parseInt(val, 10) || 0));
+      renderOnlineBidPanel();
     }
 
-    function startTieRebid() {
-      state.blindMinBid = state.blindBids[1];
-      state.blindPhase = 'p1_input';
-      renderBlindPanel();
-    }
+    function renderOnlineBidPanel() {
+      const box = document.getElementById('onlineBidContent');
+      const myNum = state.online.myNum;
+      const oppNum = myNum === 1 ? 2 : 1;
+      const me = state.players[myNum];
+      const opp = state.players[oppNum];
+      const isRev = state.auctionType === 'reverse';
 
-    function resolveTieCoinFlip() {
-      pushHistory();
-      const winner = Math.random() < 0.5 ? 1 : 2;
-      showToast(`🪙 Yazı-tura kazananı: ${state.players[winner].name}!`, 'success');
-      executeTransfer(winner, state.blindBids[winner], '(Eşitlik — Yazı-Tura)');
+      if (!state.revealed) {
+        box.innerHTML = `<p class="text-xs sm:text-sm text-slate-400">Kartı açtığınızda her iki telefonda eşzamanlı teklif ekranı açılacak.</p>`;
+        return;
+      }
+
+      if (state.online.phase === 'reveal' && state.online.lastRevealInfo) {
+        const info = state.online.lastRevealInfo;
+        const p1 = state.players[1], p2 = state.players[2];
+        const summary = info.isRev
+          ? `💣 ${state.players[info.payerNum].name} (${info.cost}💰) kartı ${state.players[info.receiverNum].name} kadrosuna KİTLEDİ!`
+          : `🏆 ${state.players[info.receiverNum].name} (${info.cost}💰) "${info.itemName}" maddesini kazandı!`;
+
+        box.innerHTML = `
+          <div class="text-xs font-extrabold uppercase tracking-wider text-amber-400">ZARFLAR AÇILDI!</div>
+          <div class="grid grid-cols-2 gap-3 w-full">
+            <div class="rounded-xl p-3 bg-emerald-950/35 border border-emerald-500/40">
+              <div class="text-xs text-emerald-300 font-bold truncate">${p1.name}</div>
+              <div class="text-3xl font-black text-amber-400 mt-1">${info.b1}💰</div>
+            </div>
+            <div class="rounded-xl p-3 bg-purple-950/35 border border-purple-500/40">
+              <div class="text-xs text-purple-300 font-bold truncate">${p2.name}</div>
+              <div class="text-3xl font-black text-amber-400 mt-1">${info.b2}💰</div>
+            </div>
+          </div>
+          <div class="text-sm font-extrabold text-white">${summary}</div>
+          <button type="button" onclick="onlineNextRound()" class="w-full btn-gold py-3 rounded-xl font-black text-sm mt-1">
+            ▶ Sonraki Tura Geç
+          </button>
+        `;
+        return;
+      }
+
+      if (state.online.phase === 'tie') {
+        box.innerHTML = `
+          <div class="px-3 py-1 rounded-full bg-rose-500/20 border border-rose-500/50 text-rose-300 text-xs font-extrabold">⚔️ EŞİTLİK! (${state.online.minBid}💰 vs ${state.online.minBid}💰)</div>
+          <h3 class="text-base font-black text-white">Teklifler Eşit Çıktı! Daha yüksek teklifle devam edin.</h3>
+          <button type="button" onclick="onlineStartTieRebid()" class="btn-gold px-6 py-3 rounded-xl font-black text-sm">⚔️ Tekrar Teklif Ver</button>
+        `;
+        return;
+      }
+
+      // Bidding Phase
+      const iLocked = !!state.online.locked[myNum];
+      const oppLocked = !!state.online.locked[oppNum];
+      const oppStatusHtml = oppLocked
+        ? `<span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold">✅ ${opp.name} teklifini kilitledi!</span>`
+        : `<span class="px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-300 text-xs font-bold">⏳ ${opp.name} teklifini hazırlıyor...</span>`;
+
+      if (iLocked) {
+        box.innerHTML = `
+          ${oppStatusHtml}
+          <div class="text-2xl font-black text-amber-400 py-2">🔒 Teklifin Kilitlendi: ${state.bids[myNum]}💰</div>
+          <p class="text-xs text-slate-400">Rakip de kilitlediğinde her iki teklif aynı anda açılacak.</p>
+        `;
+        return;
+      }
+
+      const minM = Math.min(state.online.minBid, me.money);
+      const val = Math.max(minM, Math.min(me.money, state.online.myDraftBid));
+      state.online.myDraftBid = val;
+      const canLock = isRev && me.money > opp.money && opp.items.length < 5;
+      const lockVal = opp.money + 1;
+
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 w-full">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-sky-300">SENİN TEKLİFİN (Bütçe: ${me.money}💰)</span>
+          ${oppStatusHtml}
+        </div>
+        <div class="text-5xl font-black text-amber-400 tabular-nums">${val}</div>
+        <input type="range" min="${minM}" max="${me.money}" value="${val}" oninput="setOnlineDraft(this.value)" class="w-full accent-amber-400 cursor-pointer" />
+        <div class="flex flex-wrap justify-center gap-1.5">
+          <button type="button" onclick="adjustOnlineDraft(-1)" class="compact-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold">-1</button>
+          <button type="button" onclick="adjustOnlineDraft(1)" class="compact-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold">+1</button>
+          <button type="button" onclick="adjustOnlineDraft(2)" class="compact-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold">+2</button>
+          <button type="button" onclick="adjustOnlineDraft(5)" class="compact-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold">+5</button>
+          <button type="button" onclick="setOnlineDraft(${me.money})" class="compact-btn px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-extrabold">All-In</button>
+          ${canLock ? `<button type="button" onclick="setOnlineDraft(${lockVal})" class="compact-btn px-3 py-1.5 rounded-lg bg-orange-500/20 border border-orange-400 text-orange-200 text-xs font-extrabold">🔒 Rakibi Kitle (${lockVal}💰)</button>` : ''}
+        </div>
+        <button type="button" onclick="onlineLockMyBid()" class="w-full ${isRev ? 'btn-danger-grad' : 'btn-gold'} py-3 rounded-xl font-black text-sm mt-1">
+          🔒 Teklifimi Kilitle (${val}💰)
+        </button>
+      `;
     }
 
     // ---------------------------------------------------------
-    // 15. ARENA RENDER
+    // 17. ARENA RENDER
     // ---------------------------------------------------------
     function renderArena() {
-      document.getElementById('roundBadge').textContent = state.finished
-        ? 'Müzayede Bitti'
-        : `Tur ${state.round} / ${state.maxRounds}`;
+      const isOnline = state.playStyle === 'online';
+      document.getElementById('roundBadge').textContent = state.finished ? 'Müzayede Bitti' : `Tur ${state.round} / ${state.maxRounds}`;
+      document.getElementById('activeTrackBadge').textContent = isOnline ? state.online.trackLabel : getSelectedTrackLabel();
 
-      const trackLabel = state.mode === 'mixed'
-        ? '🔀 Karışık Kategoriler'
-        : `${(TRACKS[state.selectedTrackKey] || TRACKS.football_narrow).icon} ${(TRACKS[state.selectedTrackKey] || TRACKS.football_narrow).name}`;
-      document.getElementById('activeTrackBadge').textContent = trackLabel;
+      const roomBadge = document.getElementById('onlineRoomBadge');
+      const copyLinkBtn = document.getElementById('arenaCopyLinkBtn');
+      if (isOnline && state.online.roomCode) {
+        roomBadge.textContent = `🟢 Oda #${state.online.roomCode} • Sen: ${state.online.myNum}. Oyuncu`;
+        roomBadge.classList.remove('hidden'); roomBadge.classList.add('flex');
+        copyLinkBtn.classList.remove('hidden'); copyLinkBtn.classList.add('flex');
+      } else {
+        roomBadge.classList.add('hidden'); roomBadge.classList.remove('flex');
+        copyLinkBtn.classList.add('hidden'); copyLinkBtn.classList.remove('flex');
+      }
+      updateUndoButton();
 
       const isRev = state.auctionType === 'reverse';
 
-      // Oyuncu HUD Kartları
       [1, 2].forEach(num => {
         const p = state.players[num];
         const opp = state.players[num === 1 ? 2 : 1];
@@ -2251,26 +2848,24 @@ KURALLAR:
         document.getElementById(`arenaP${num}Slots`).textContent = `📦 ${p.items.length}/5`;
         document.getElementById(`bidP${num}Value`).textContent = state.bids[num];
 
-        // Yetenek Butonları
+        document.getElementById(`p${num}YouBadge`).classList.toggle('hidden', !(isOnline && state.online.myNum === num));
+
         const xrayBtn = document.getElementById(`p${num}XrayBtn`);
         const vetoBtn = document.getElementById(`p${num}VetoBtn`);
         xrayBtn.classList.toggle('hidden', !state.rules.xray);
         vetoBtn.classList.toggle('hidden', !state.rules.veto);
 
-        xrayBtn.disabled = p.xrayLeft <= 0 || state.finished || state.round >= state.maxRounds || !state.revealed;
-        vetoBtn.disabled = p.vetoLeft <= 0 || state.finished || !state.revealed || state.reserveDeck.length === 0;
+        const notMyOnlineCard = isOnline && state.online.myNum !== num;
+        xrayBtn.disabled = notMyOnlineCard || p.xrayLeft <= 0 || state.finished || state.round >= state.maxRounds || !state.revealed;
+        vetoBtn.disabled = notMyOnlineCard || p.vetoLeft <= 0 || state.finished || !state.revealed || state.reserveDeck.length === 0;
         xrayBtn.classList.toggle('line-through', p.xrayLeft <= 0);
         vetoBtn.classList.toggle('line-through', p.vetoLeft <= 0);
 
-        // Tek Tıkla Rakibi Kitle Kısayolu
         const lockBtn = document.getElementById(`p${num}LockShortcutBtn`);
         const showLock = isRev && state.revealed && !state.finished && p.money > opp.money && opp.items.length < 5;
         lockBtn.classList.toggle('hidden', !showLock);
-        if (showLock) {
-          lockBtn.textContent = `🔒 Rakibi Kitle (${opp.money + 1}💰)`;
-        }
+        if (showLock) lockBtn.textContent = `🔒 Rakibi Kitle (${opp.money + 1}💰)`;
 
-        // Award / Lock Butonu Metni
         const awardBtn = document.getElementById(`p${num}AwardBtn`);
         if (isRev) {
           awardBtn.textContent = `💣 ${num}. Ödesin → ${num === 1 ? 2 : 1}. Oyuncuya Kitle`;
@@ -2286,13 +2881,9 @@ KURALLAR:
           ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-200'
           : 'bg-purple-500/15 border-purple-500/35 text-purple-200';
         const container = document.getElementById(`arenaP${num}Items`);
-        if (p.items.length === 0) {
-          container.innerHTML = `<span class="text-xs text-slate-500 italic">Henüz madde alınmadı...</span>`;
-        } else {
-          container.innerHTML = p.items.map(it =>
-            `<span class="px-2 py-0.5 rounded-lg border text-[11px] font-semibold ${chipBg}">${it.name} <span class="text-amber-300">(${it.cost}💰)</span></span>`
-          ).join('');
-        }
+        container.innerHTML = p.items.length === 0
+          ? `<span class="text-xs text-slate-500 italic">Henüz madde alınmadı...</span>`
+          : p.items.map(it => `<span class="px-2 py-0.5 rounded-lg border text-[11px] font-semibold ${chipBg}">${it.name} <span class="text-amber-300">(${it.cost}💰)</span></span>`).join('');
       });
 
       const stageSection = document.getElementById('auctionStageSection');
@@ -2303,6 +2894,7 @@ KURALLAR:
       const reverseBanner = document.getElementById('reverseBanner');
       const modPanel = document.getElementById('modControlsPanel');
       const blindPanel = document.getElementById('blindControlsPanel');
+      const onlinePanel = document.getElementById('onlineControlsPanel');
 
       if (state.finished) {
         stageSection.classList.add('hidden');
@@ -2310,6 +2902,8 @@ KURALLAR:
         aiPanel.classList.add('flex');
         computeMicroAwards();
         renderArenaPersonas();
+        const rematchBtn = document.getElementById('rematchBtn');
+        rematchBtn.classList.toggle('hidden', isOnline && state.online.myNum !== 1);
       } else {
         stageSection.classList.remove('hidden');
         aiPanel.classList.add('hidden');
@@ -2322,15 +2916,14 @@ KURALLAR:
           document.getElementById('cardSubCat').textContent = item.sub;
           document.getElementById('cardTitle').textContent = item.name;
           document.getElementById('cardHint').textContent = isRev
-            ? '💣 Karşıya Kitle Modu! Yüksek teklifi veren öder, kart rakibe gider.'
-            : (state.playStyle === 'moderator' ? 'Sözlü teklifler açık! Moderatör fiyatları artırıp çekiçle satabilir.' : 'Gizli Zarf aşaması — sırayla teklifinizi kilitleyin.');
+            ? '💣 En yüksek teklifi veren parasını öder ve bu kartı RAKİBE KİTLER!'
+            : (isOnline ? 'İki telefon da kendi ekranından gizli teklifini kilitler.' : 'Teklifler açık!');
         } else {
           flipInner.classList.remove('is-flipped');
           flipBack.classList.remove('reverse-mode');
         }
 
-        // Normal vs Karşıya Kitle Seçici
-        const showSwitch = state.rules.reverse && state.revealed;
+        const showSwitch = state.rules.reverse && state.revealed && (!isOnline || state.online.phase === 'bidding');
         switchBox.classList.toggle('hidden', !showSwitch);
         switchBox.classList.toggle('flex', showSwitch);
         reverseBanner.classList.toggle('hidden', !isRev);
@@ -2347,23 +2940,25 @@ KURALLAR:
 
         document.getElementById('awardZeroBtn').classList.toggle('hidden', isRev);
 
+        modPanel.classList.toggle('hidden', state.playStyle !== 'moderator');
+        blindPanel.classList.toggle('hidden', state.playStyle !== 'blind');
+        blindPanel.classList.toggle('flex', state.playStyle === 'blind');
+        onlinePanel.classList.toggle('hidden', state.playStyle !== 'online');
+        onlinePanel.classList.toggle('flex', state.playStyle === 'online');
+
         if (state.playStyle === 'moderator') {
-          modPanel.classList.remove('hidden');
-          blindPanel.classList.add('hidden');
-          blindPanel.classList.remove('flex');
           modPanel.classList.toggle('opacity-45', !state.revealed);
           modPanel.classList.toggle('pointer-events-none', !state.revealed);
-        } else {
-          modPanel.classList.add('hidden');
-          blindPanel.classList.remove('hidden');
-          blindPanel.classList.add('flex');
+        } else if (state.playStyle === 'blind') {
           renderBlindPanel();
+        } else if (state.playStyle === 'online') {
+          renderOnlineBidPanel();
         }
       }
     }
 
     // ---------------------------------------------------------
-    // 16. MİKRO ÖDÜLLER, JÜRİ PERSONALARI & YAPAY ZEKA JÜRİSİ
+    // 18. MİKRO ÖDÜLLER, YAPAY ZEKA JÜRİSİ & PNG SONUÇ KARTI
     // ---------------------------------------------------------
     function renderArenaPersonas() {
       const el = document.getElementById('arenaPersonaGrid');
@@ -2378,102 +2973,46 @@ KURALLAR:
         </button>
       `).join('');
     }
-
-    function selectPersona(id) {
-      FX.play('click');
-      state.personaId = id;
-      renderArenaPersonas();
-    }
+    function selectPersona(id) { FX.play('click'); state.personaId = id; renderArenaPersonas(); }
 
     function computeMicroAwards() {
       const all = [];
-      [1, 2].forEach(num => {
-        state.players[num].items.forEach(it => {
-          all.push(Object.assign({}, it, { owner: state.players[num].name }));
-        });
-      });
+      [1, 2].forEach(num => state.players[num].items.forEach(it => all.push(Object.assign({}, it, { owner: state.players[num].name }))));
+      const steal = all.slice().sort((a, b) => (b.power / (b.cost + 1)) - (a.power / (a.cost + 1)))[0];
+      const overpay = all.slice().sort((a, b) => ((b.cost + (b.lockedByCost || 0) + 0.5) * (110 - b.power)) - ((a.cost + (a.lockedByCost || 0) + 0.5) * (110 - a.power)))[0];
 
-      const sortedSteal = all.slice().sort((a, b) => (b.power / (b.cost + 1)) - (a.power / (a.cost + 1)));
-      const steal = sortedSteal[0];
-
-      const sortedOverpay = all.slice().sort((a, b) => {
-        const scoreB = ((b.cost + b.lockedByCost + 0.5) * (110 - b.power));
-        const scoreA = ((a.cost + a.lockedByCost + 0.5) * (110 - a.power));
-        return scoreB - scoreA;
-      });
-      const overpay = sortedOverpay[0];
-
-      document.getElementById('awardStealText').textContent = steal
-        ? `${steal.owner} → "${steal.name}" (${steal.cost}💰)`
-        : 'Belirlenemedi';
-      document.getElementById('awardOverpayText').textContent = overpay
-        ? `${overpay.owner} → "${overpay.name}" (${overpay.lockedByCost ? 'Rakip Kitledi!' : overpay.cost + '💰'})`
-        : 'Belirlenemedi';
-
+      document.getElementById('awardStealText').textContent = steal ? `${steal.owner} → "${steal.name}" (${steal.cost}💰)` : 'Belirlenemedi';
+      document.getElementById('awardOverpayText').textContent = overpay ? `${overpay.owner} → "${overpay.name}" (${overpay.lockedByCost ? 'Rakip Kitledi!' : overpay.cost + '💰'})` : 'Belirlenemedi';
       return { steal, overpay };
     }
 
     function buildJuryPrompt() {
       const persona = PERSONAS.find(p => p.id === state.personaId) || PERSONAS[0];
-      const trackContext = state.mode === 'mixed'
-        ? 'Karışık 10 Kategori'
-        : (TRACKS[state.selectedTrackKey] || TRACKS.football_narrow).name;
-
+      const trackContext = state.playStyle === 'online' ? state.online.trackLabel : getSelectedTrackLabel();
       const p1List = state.players[1].items.map(i => i.name).join(', ');
       const p2List = state.players[2].items.map(i => i.name).join(', ');
-
-      return `Sen "Müzayede Arenası" adlı 5v5 kör draft oyununun Yapay Zeka Jürisisin.
+      return `Sen "Müzayede Arenası" 5v5 kör draft oyununun Yapay Zeka Jürisisin.
 PERSONA: ${persona.name} — ${persona.style}
-KULVAR / BAĞLAM: "${trackContext}"
-
-KESİN KURAL: KALAN PARANIN PUANLAMAYA HİÇBİR ETKİSİ YOKTUR. Artan parayı tamamen görmezden gel. Yalnızca 5'li kadroların kalitesini, kulvar uyumunu ve gücünü değerlendir.
-
-1. Oyuncu (${state.players[1].name}) Kadrosu: ${p1List}
-2. Oyuncu (${state.players[2].name}) Kadrosu: ${p2List}
-
-İki kadroyu da 100 üzerinden puanla (p1Score, p2Score), seçilen persona üslubuyla Türkçe yorumla (p1Comment, p2Comment), kazananın adını yaz (winner) ve tek cümlelik özet (shortSummary) ver.`;
+KULVAR: "${trackContext}"
+KESİN KURAL: KALAN PARANIN PUANLAMAYA HİÇBİR ETKİSİ YOKTUR. Yalnızca 5'li kadroların gücü ve uyumu değerlendirilir.
+1. Oyuncu (${state.players[1].name}): ${p1List}
+2. Oyuncu (${state.players[2].name}): ${p2List}
+İki kadroyu 100 üzerinden puanla (p1Score, p2Score), persona üslubuyla Türkçe yorumla (p1Comment, p2Comment), kazananı (winner) ve tek cümlelik özeti (shortSummary) yaz.`;
     }
 
     function buildLocalFallbackJury() {
       const avg = (items) => items.length ? Math.round(items.reduce((s, i) => s + (i.power || 70), 0) / items.length) : 0;
-      const s1 = avg(state.players[1].items);
-      const s2 = avg(state.players[2].items);
-      const p1n = state.players[1].name;
-      const p2n = state.players[2].name;
+      const s1 = avg(state.players[1].items), s2 = avg(state.players[2].items);
+      const p1n = state.players[1].name, p2n = state.players[2].name;
       const winner = s1 > s2 ? p1n : s2 > s1 ? p2n : 'Berabere';
-
-      const personaLines = {
-        hakem: {
-          c1: `Kadro ortalaması ${s1}/100. Seçimlerin kulvar dengesi net; kalan para dikkate alınmadı.`,
-          c2: `Kadro ortalaması ${s2}/100. Seçimlerin kulvar dengesi net; kalan para dikkate alınmadı.`,
-          sum: winner === 'Berabere' ? 'İki kadro da istatistiksel olarak başa baş!' : `${winner}, daha tutarlı 5'li kadroyla galibiyeti aldı.`
-        },
-        roast: {
-          c1: `${s1}/100! Bu kadroyu kurarken gözlerin kapalı mıydı yoksa sadece şans mı yaver gitti?`,
-          c2: `${s2}/100! Bazı seçimler efsane, bazıları ise "bunu niye aldın?" dedirtiyor!`,
-          sum: winner === 'Berabere' ? 'İkiniz de birbirinizden tuhaf kadrolar kurdunuz, berabere!' : `${winner} kazandı ama diğeri de iyi direndi!`
-        },
-        spiker: {
-          c1: `İNANILMAZ BİR KADRO! ${p1n}, ${s1} puanla tribünleri ayağa kaldırdı!`,
-          c2: `BÜYÜK MÜCADELE! ${p2n}, ${s2} puanla son düdüğe kadar savaştı!`,
-          sum: winner === 'Berabere' ? 'NEFES KESEN FİNALDE EŞİTLİK BOZULMADI!' : `VE KUPA ${winner.toUpperCase()} KADROSUNA GİDİYOR!`
-        },
-        kahve: {
-          c1: `Yeğenim ${p1n}, ${s1} puanlık güzel masa kurmuşsun, çaylar senden.`,
-          c2: `Aslanım ${p2n}, ${s2} puan fena değil ama bir-iki hamlede acele etmişsin.`,
-          sum: winner === 'Berabere' ? 'İki taraf da sağlam oynadı yeğenim, dostluk kazandı.' : `${winner} bu masanın hakkını verdi, tebrikler!`
-        }
+      const lines = {
+        hakem: { c1: `Kadro ortalaması ${s1}/100. Kalan para dikkate alınmadı.`, c2: `Kadro ortalaması ${s2}/100. Kalan para dikkate alınmadı.`, sum: winner === 'Berabere' ? 'İki kadro da başa baş!' : `${winner} daha güçlü 5'li kadroyla kazandı.` },
+        roast: { c1: `${s1}/100! Bu kadroyu kurarken gözlerin kapalı mıydı?`, c2: `${s2}/100! Bazı seçimler efsane, bazıları ise tam bir gizem!`, sum: winner === 'Berabere' ? 'İkiniz de birbirinizden tuhaf kadrolar kurdunuz!' : `${winner} kazandı, diğeri bir sonraki maça!` },
+        spiker: { c1: `İNANILMAZ! ${p1n}, ${s1} puanla tribünleri ayağa kaldırdı!`, c2: `BÜYÜK MÜCADELE! ${p2n}, ${s2} puanla sonuna kadar savaştı!`, sum: winner === 'Berabere' ? 'NEFES KESEN FİNALDE EŞİTLİK BOZULMADI!' : `KUPA ${winner.toUpperCase()} KADROSUNA GİDİYOR!` },
+        kahve: { c1: `Yeğenim ${p1n}, ${s1} puanlık güzel masa kurmuşsun.`, c2: `Aslanım ${p2n}, ${s2} puan fena değil ama bir-iki hamlede acele etmişsin.`, sum: winner === 'Berabere' ? 'İki taraf da sağlam oynadı yeğenim.' : `${winner} bu masanın hakkını verdi!` }
       };
-
-      const style = personaLines[state.personaId] || personaLines.hakem;
-      return {
-        p1Score: s1,
-        p2Score: s2,
-        winner,
-        p1Comment: style.c1,
-        p2Comment: style.c2,
-        shortSummary: style.sum
-      };
+      const st = lines[state.personaId] || lines.hakem;
+      return { p1Score: s1, p2Score: s2, winner, p1Comment: st.c1, p2Comment: st.c2, shortSummary: st.sum };
     }
 
     async function handleAskAIJury() {
@@ -2483,40 +3022,35 @@ KESİN KURAL: KALAN PARANIN PUANLAMAYA HİÇBİR ETKİSİ YOKTUR. Artan parayı 
       const loading = document.getElementById('aiJuryLoading');
       const results = document.getElementById('aiJuryResults');
 
-      btn.disabled = true;
-      btnText.textContent = 'Değerlendiriliyor...';
-      loading.classList.remove('hidden');
-      loading.classList.add('flex');
+      btn.disabled = true; btnText.textContent = 'Değerlendiriliyor...';
+      loading.classList.remove('hidden'); loading.classList.add('flex');
       results.classList.add('hidden');
 
       const schema = {
         type: 'OBJECT',
         properties: {
-          p1Score: { type: 'INTEGER' },
-          p2Score: { type: 'INTEGER' },
-          winner: { type: 'STRING' },
-          p1Comment: { type: 'STRING' },
-          p2Comment: { type: 'STRING' },
-          shortSummary: { type: 'STRING' }
+          p1Score: { type: 'INTEGER' }, p2Score: { type: 'INTEGER' },
+          winner: { type: 'STRING' }, p1Comment: { type: 'STRING' },
+          p2Comment: { type: 'STRING' }, shortSummary: { type: 'STRING' }
         },
         required: ['p1Score', 'p2Score', 'winner', 'p1Comment', 'p2Comment', 'shortSummary']
       };
 
+      let finalRes = null;
       try {
-        const res = await callGeminiJSON(buildJuryPrompt(), schema);
-        state.lastJuryResult = res;
-        renderJuryResult(res);
+        finalRes = await callGeminiJSON(buildJuryPrompt(), schema);
         FX.play('fanfare');
       } catch (err) {
-        const fb = buildLocalFallbackJury();
-        state.lastJuryResult = fb;
-        renderJuryResult(fb);
-        showToast('Yerel jüri değerlendirmesi gösterildi (Promptu kopyalayıp Gemini’ye de sorabilirsin).', 'warn');
+        finalRes = buildLocalFallbackJury();
+        showToast('Yerel jüri değerlendirmesi gösterildi.', 'warn');
       } finally {
-        btn.disabled = false;
-        btnText.textContent = 'YAPAY ZEKAYA SOR';
-        loading.classList.add('hidden');
-        loading.classList.remove('flex');
+        state.lastJuryResult = finalRes;
+        renderJuryResult(finalRes);
+        if (state.playStyle === 'online' && activeRoomRef) {
+          try { await activeRoomRef.update({ aiResult: finalRes }); } catch (e) {}
+        }
+        btn.disabled = false; btnText.textContent = 'YAPAY ZEKAYA SOR';
+        loading.classList.add('hidden'); loading.classList.remove('flex');
       }
     }
 
@@ -2528,120 +3062,72 @@ KESİN KURAL: KALAN PARANIN PUANLAMAYA HİÇBİR ETKİSİ YOKTUR. Artan parayı 
       document.getElementById('juryP1Comment').textContent = res.p1Comment;
       document.getElementById('juryP2Comment').textContent = res.p2Comment;
       document.getElementById('juryVerdictBox').textContent = `🏆 Kazanan: ${res.winner} — ${res.shortSummary}`;
-
       const results = document.getElementById('aiJuryResults');
-      results.classList.remove('hidden');
-      results.classList.add('flex');
+      results.classList.remove('hidden'); results.classList.add('flex');
     }
 
-    // ---------------------------------------------------------
-    // 17. 1080x1350 PNG SONUÇ KARTI (HTML5 CANVAS)
-    // ---------------------------------------------------------
     function downloadResultPng() {
       FX.play('click');
       try {
         const canvas = document.createElement('canvas');
-        canvas.width = 1080;
-        canvas.height = 1350;
+        canvas.width = 1080; canvas.height = 1350;
         const ctx = canvas.getContext('2d');
-
         const bg = ctx.createLinearGradient(0, 0, 0, 1350);
-        bg.addColorStop(0, '#13203b');
-        bg.addColorStop(1, '#070b14');
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, 1080, 1350);
+        bg.addColorStop(0, '#15223d'); bg.addColorStop(1, '#0b0f17');
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, 1350);
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.5)'; ctx.lineWidth = 6; ctx.strokeRect(28, 28, 1024, 1294);
 
-        ctx.strokeStyle = 'rgba(245, 158, 11, 0.5)';
-        ctx.lineWidth = 6;
-        ctx.strokeRect(28, 28, 1024, 1294);
-
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#fbbf24';
-        ctx.font = '900 54px Inter, sans-serif';
+        ctx.textAlign = 'center'; ctx.fillStyle = '#fbbf24'; ctx.font = '900 54px Inter, sans-serif';
         ctx.fillText('MÜZAYEDE ARENASI', 540, 115);
 
-        const trackName = state.mode === 'mixed'
-          ? 'Karışık 10 Kategori'
-          : (TRACKS[state.selectedTrackKey] || TRACKS.football_narrow).name;
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '700 26px Inter, sans-serif';
+        const trackName = state.playStyle === 'online' ? state.online.trackLabel : getSelectedTrackLabel();
+        ctx.fillStyle = '#94a3b8'; ctx.font = '700 26px Inter, sans-serif';
         ctx.fillText(trackName.slice(0, 48), 540, 162);
 
         const res = state.lastJuryResult || buildLocalFallbackJury();
-        ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
-        ctx.fillRect(70, 195, 940, 110);
-        ctx.strokeStyle = '#f59e0b';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(70, 195, 940, 110);
-
-        ctx.fillStyle = '#fde68a';
-        ctx.font = '900 40px Inter, sans-serif';
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.16)'; ctx.fillRect(70, 195, 940, 110);
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.strokeRect(70, 195, 940, 110);
+        ctx.fillStyle = '#fde68a'; ctx.font = '900 40px Inter, sans-serif';
         ctx.fillText(`🏆 KAZANAN: ${String(res.winner).toUpperCase()}`, 540, 265);
 
         const drawCol = (p, score, x, accent) => {
-          ctx.fillStyle = 'rgba(17, 24, 39, 0.94)';
-          ctx.fillRect(x, 340, 450, 560);
-          ctx.strokeStyle = accent;
-          ctx.lineWidth = 3;
-          ctx.strokeRect(x, 340, 450, 560);
-
-          ctx.textAlign = 'left';
-          ctx.fillStyle = accent;
-          ctx.font = '800 30px Inter, sans-serif';
+          ctx.fillStyle = 'rgba(19, 26, 38, 0.94)'; ctx.fillRect(x, 340, 450, 560);
+          ctx.strokeStyle = accent; ctx.lineWidth = 3; ctx.strokeRect(x, 340, 450, 560);
+          ctx.textAlign = 'left'; ctx.fillStyle = accent; ctx.font = '800 30px Inter, sans-serif';
           ctx.fillText(p.name.slice(0, 16), x + 28, 395);
-
-          ctx.textAlign = 'right';
-          ctx.fillStyle = '#ffffff';
-          ctx.font = '900 40px Inter, sans-serif';
+          ctx.textAlign = 'right'; ctx.fillStyle = '#ffffff'; ctx.font = '900 40px Inter, sans-serif';
           ctx.fillText(`${score}/100`, x + 422, 398);
-
           ctx.textAlign = 'left';
           p.items.forEach((it, idx) => {
             const y = 465 + idx * 82;
-            ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
-            ctx.fillRect(x + 24, y - 34, 402, 62);
-            ctx.fillStyle = '#f1f5f9';
-            ctx.font = '700 21px Inter, sans-serif';
+            ctx.fillStyle = 'rgba(30, 41, 59, 0.85)'; ctx.fillRect(x + 24, y - 34, 402, 62);
+            ctx.fillStyle = '#f1f5f9'; ctx.font = '700 21px Inter, sans-serif';
             ctx.fillText(`${idx + 1}. ${it.name.slice(0, 22)}`, x + 38, y + 4);
-            ctx.textAlign = 'right';
-            ctx.fillStyle = '#fbbf24';
+            ctx.textAlign = 'right'; ctx.fillStyle = '#fbbf24';
             ctx.fillText(`${it.cost}💰`, x + 412, y + 4);
             ctx.textAlign = 'left';
           });
         };
-
         drawCol(state.players[1], res.p1Score, 70, '#10b981');
-        drawCol(state.players[2], res.p2Score, 560, '#8b5cf6');
+        drawCol(state.players[2], res.p2Score, 560, '#a855f7');
 
         const { steal, overpay } = computeMicroAwards();
         ctx.textAlign = 'left';
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
-        ctx.fillRect(70, 935, 940, 74);
-        ctx.fillStyle = '#6ee7b7';
-        ctx.font = '800 24px Inter, sans-serif';
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.14)'; ctx.fillRect(70, 935, 940, 74);
+        ctx.fillStyle = '#6ee7b7'; ctx.font = '800 24px Inter, sans-serif';
         ctx.fillText(`💎 GÜNÜN VURGUNU: ${steal ? `${steal.owner} — ${steal.name} (${steal.cost}💰)` : '-'}`, 95, 980);
 
-        ctx.fillStyle = 'rgba(244, 63, 94, 0.14)';
-        ctx.fillRect(70, 1025, 940, 74);
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.14)'; ctx.fillRect(70, 1025, 940, 74);
         ctx.fillStyle = '#fda4af';
         ctx.fillText(`💸 GÜNÜN KAZIĞI: ${overpay ? `${overpay.owner} — ${overpay.name}` : '-'}`, 95, 1070);
 
-        const persona = PERSONAS.find(p => p.id === state.personaId) || PERSONAS[0];
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#d8b4fe';
-        ctx.font = '800 24px Inter, sans-serif';
-        ctx.fillText(`${persona.icon} ${persona.name} Özeti:`, 540, 1155);
-
-        ctx.fillStyle = '#f8fafc';
-        ctx.font = '700 25px Inter, sans-serif';
-        ctx.fillText(`"${String(res.shortSummary || '').slice(0, 68)}"`, 540, 1205);
-
-        ctx.fillStyle = '#64748b';
-        ctx.font = '600 20px Inter, sans-serif';
+        ctx.textAlign = 'center'; ctx.fillStyle = '#f8fafc'; ctx.font = '700 25px Inter, sans-serif';
+        ctx.fillText(`"${String(res.shortSummary || '').slice(0, 68)}"`, 540, 1185);
+        ctx.fillStyle = '#64748b'; ctx.font = '600 20px Inter, sans-serif';
         ctx.fillText('MÜZAYEDE ARENASI • 5v5 Kör Draft & Yapay Zeka Jürisi', 540, 1285);
 
         const link = document.createElement('a');
-        link.download = `muzayede-arenasi-sonuc-${Date.now()}.png`;
+        link.download = `muzayede-sonuc.png`;
         link.href = canvas.toDataURL('image/png');
         link.click();
         showToast('Sonuç kartı (PNG) indirildi!', 'success');
@@ -2651,7 +3137,7 @@ KESİN KURAL: KALAN PARANIN PUANLAMAYA HİÇBİR ETKİSİ YOKTUR. Artan parayı 
     }
 
     // ---------------------------------------------------------
-    // 18. OLAY DİNLEYİCİLERİ & BAŞLANGIÇ
+    // 19. OLAY DİNLEYİCİLERİ & BAŞLANGIÇ
     // ---------------------------------------------------------
     document.getElementById('soundToggleBtn').addEventListener('click', () => {
       FX.enabled = !FX.enabled;
@@ -2660,6 +3146,7 @@ KESİN KURAL: KALAN PARANIN PUANLAMAYA HİÇBİR ETKİSİ YOKTUR. Artan parayı 
       if (FX.enabled) FX.play('click');
     });
 
+    document.getElementById('headerLobbyBtn').addEventListener('click', () => { FX.play('click'); switchScreen('lobby'); });
     document.getElementById('rulesBtn').addEventListener('click', () => openModal('rulesModal'));
     document.getElementById('openCustomModalBtn').addEventListener('click', () => openModal('customModal'));
     document.getElementById('apiSettingsBtn').addEventListener('click', () => {
@@ -2673,40 +3160,53 @@ KESİN KURAL: KALAN PARANIN PUANLAMAYA HİÇBİR ETKİSİ YOKTUR. Artan parayı 
       showToast('API anahtarı kaydedildi.', 'success');
       closeModal('apiModal');
     });
-
     document.getElementById('clearApiBtn').addEventListener('click', () => {
       SafeStorage.remove(STORAGE_API_KEY);
       document.getElementById('apiKeyInput').value = '';
       showToast('API anahtarı temizlendi.', 'info');
     });
 
-    document.getElementById('styleModBtn').addEventListener('click', () => {
-      FX.play('click'); state.playStyle = 'moderator'; renderLobby();
-    });
-    document.getElementById('styleBlindBtn').addEventListener('click', () => {
-      FX.play('click'); state.playStyle = 'blind'; renderLobby();
-    });
+    document.getElementById('styleModBtn').addEventListener('click', () => { FX.play('click'); state.playStyle = 'moderator'; renderLobby(); });
+    document.getElementById('styleBlindBtn').addEventListener('click', () => { FX.play('click'); state.playStyle = 'blind'; renderLobby(); });
+    document.getElementById('styleOnlineBtn').addEventListener('click', () => { FX.play('click'); state.playStyle = 'online'; renderLobby(); });
 
     ['ruleXrayChk', 'ruleVetoChk', 'ruleReverseChk'].forEach(id => {
-      document.getElementById(id).addEventListener('change', () => {
-        FX.play('click');
-        renderLobby();
-      });
+      document.getElementById(id).addEventListener('change', () => { FX.play('click'); renderLobby(); });
     });
 
-    document.getElementById('tabMixedBtn').addEventListener('click', () => {
-      FX.play('click'); state.mode = 'mixed'; renderLobby();
-    });
-    document.getElementById('tabTrackBtn').addEventListener('click', () => {
-      FX.play('click'); state.mode = 'track'; renderLobby();
+    document.getElementById('tabMixedBtn').addEventListener('click', () => { FX.play('click'); state.mode = 'mixed'; renderLobby(); });
+    document.getElementById('tabTrackBtn').addEventListener('click', () => { FX.play('click'); state.mode = 'track'; renderLobby(); });
+
+    // Online Oda Butonları
+    document.getElementById('createOnlineRoomBtn').addEventListener('click', createOnlineRoom);
+    document.getElementById('joinOnlineRoomBtn').addEventListener('click', () => joinOnlineRoom());
+    document.getElementById('hostStartOnlineBtn').addEventListener('click', hostStartOnlineGame);
+    document.getElementById('leaveWaitingRoomBtn').addEventListener('click', () => { FX.play('click'); detachFirebaseRoom(); renderLobby(); });
+    document.getElementById('rejoinRecentRoomBtn').addEventListener('click', () => {
+      const raw = SafeStorage.get(STORAGE_RECENT_ROOM);
+      if (!raw) return;
+      try {
+        const rec = JSON.parse(raw);
+        if (rec && rec.code && rec.myNum) joinOnlineRoom(rec.code, rec.myNum);
+      } catch (e) {}
     });
 
-    document.getElementById('startAuctionBtn').addEventListener('click', startAuction);
-    document.getElementById('rematchBtn').addEventListener('click', startAuction);
-    document.getElementById('backToLobbyBtn').addEventListener('click', () => { FX.play('click'); switchScreen('lobby'); });
+    const copyActiveRoomLink = () => {
+      if (!state.online.roomCode) return;
+      const url = `${window.location.origin}${window.location.pathname}?oda=${state.online.roomCode}`;
+      copyTextToClipboard(url, `Oda #${state.online.roomCode} davet linki kopyalandı!`);
+    };
+    document.getElementById('copyInviteLinkBtn').addEventListener('click', copyActiveRoomLink);
+    document.getElementById('arenaCopyLinkBtn').addEventListener('click', copyActiveRoomLink);
+
+    // Oyun & Jüri Butonları
+    document.getElementById('startAuctionBtn').addEventListener('click', startLocalAuction);
+    document.getElementById('rematchBtn').addEventListener('click', () => {
+      if (state.playStyle === 'online') onlineRematch();
+      else startLocalAuction();
+    });
     document.getElementById('endBackLobbyBtn').addEventListener('click', () => { FX.play('click'); switchScreen('lobby'); });
     document.getElementById('undoBtn').addEventListener('click', undoLastAction);
-
     document.getElementById('revealCardBtn').addEventListener('click', revealCard);
     document.getElementById('aiGenerateTrackBtn').addEventListener('click', handleAIGenerateTrack);
     document.getElementById('saveManualTrackBtn').addEventListener('click', handleSaveManualTrack);
@@ -2717,7 +3217,6 @@ KESİN KURAL: KALAN PARANIN PUANLAMAYA HİÇBİR ETKİSİ YOKTUR. Artan parayı 
       FX.play('click');
       copyTextToClipboard(buildJuryPrompt(), 'Jüri promptu panoya kopyalandı!');
     });
-
     document.getElementById('copyTrackPromptBtn').addEventListener('click', () => {
       FX.play('click');
       const topic = document.getElementById('customTopicInput').value.trim() || 'En İyi 10 Film';
@@ -2725,8 +3224,9 @@ KESİN KURAL: KALAN PARANIN PUANLAMAYA HİÇBİR ETKİSİ YOKTUR. Artan parayı 
     });
 
     window.onload = function () {
+      initFirebase();
       loadCustomTracks();
-      checkUrlForSharedDeck();
+      checkUrlParams();
       renderLobby();
     };
   </script>
