@@ -343,10 +343,15 @@
           <div id="selectedModeDisplay" class="text-sm sm:text-base font-extrabold text-white mt-0.5 truncate">
             🔀 Karışık Kategoriler (10 Rastgele Madde)
           </div>
-          <button id="summarySettingsTrigger" type="button" class="mt-1.5 inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-amber-300 transition text-left">
-            <span id="selectedSettingsSummary" class="font-semibold">Canlı Artırma • Süresiz • Tek Telefon • 20💰</span>
-            <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] font-bold text-amber-300">⚙️ Düzenle</span>
-          </button>
+          <div class="mt-1.5 flex flex-wrap items-center gap-2">
+            <button id="summarySettingsTrigger" type="button" class="inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-amber-300 transition text-left">
+              <span id="selectedSettingsSummary" class="font-semibold">Canlı Artırma • Süresiz • Tek Telefon • 20💰</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] font-bold text-amber-300">⚙️ Değiştir</span>
+            </button>
+            <span id="lobbyAiStatusPill" class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-extrabold">
+              🟢 AI Worker Hazır
+            </span>
+          </div>
         </div>
         <button id="startAuctionBtn" type="button"
           class="w-full sm:w-auto btn-gold px-7 py-3.5 rounded-xl font-black text-sm sm:text-base tracking-wide flex items-center justify-center gap-2 shrink-0">
@@ -416,7 +421,7 @@
               <span class="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-black text-xs flex items-center justify-center shrink-0">1</span>
               <h3 id="arenaP1Name" class="font-extrabold text-sm sm:text-base text-white truncate">1. Oyuncu</h3>
               <span id="p1YouTag" class="hidden px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-black">SEN</span>
-              <span id="p1FullTag" class="hidden px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-black shrink-0">5/5 KADRO DOLU</span>
+              <span id="p1FullTag" class="hidden px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-black">5/5 DOLU</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <span id="arenaP1Money" class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-extrabold">💰 20</span>
@@ -447,7 +452,7 @@
               <span class="w-7 h-7 rounded-lg bg-purple-500/20 border border-purple-500/40 text-purple-300 font-black text-xs flex items-center justify-center shrink-0">2</span>
               <h3 id="arenaP2Name" class="font-extrabold text-sm sm:text-base text-white truncate">2. Oyuncu</h3>
               <span id="p2YouTag" class="hidden px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[10px] font-black">SEN</span>
-              <span id="p2FullTag" class="hidden px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-black shrink-0">5/5 KADRO DOLU</span>
+              <span id="p2FullTag" class="hidden px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-black">5/5 DOLU</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <span id="arenaP2Money" class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-extrabold">💰 20</span>
@@ -475,8 +480,9 @@
       <!-- 3D KART SAHNESİ & TEKLİF KONTROLLERİ -->
       <section id="auctionStageSection" class="panel-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
 
-        <!-- 5/5 DOLU OYUNCU SONRASI BİLGİ ŞERİDİ -->
-        <div id="freeClaimBanner" class="hidden rounded-xl px-4 py-3 bg-gradient-to-r from-emerald-950/80 via-amber-950/60 to-emerald-950/80 border border-amber-400/55 text-amber-200 text-xs sm:text-sm font-bold text-center">
+        <!-- 5/5 KADRO DOLU BİLGİ ŞERİDİ -->
+        <div id="freeClaimBanner" class="hidden rounded-xl px-4 py-2.5 bg-amber-500/15 border border-amber-500/45 text-amber-200 text-xs sm:text-sm font-bold text-center">
+          🎁 Bir oyuncunun kadrosu 5/5 doldu! Kalan kartlar tek tek açılıp diğer oyuncuya bedavadan (0 Para) verilecek.
         </div>
 
         <!-- 3D Flip Card -->
@@ -548,13 +554,14 @@
         <!-- =====================================================
              TEKLİF PANELİ 0: 5/5 SONRASI TEK TEK BEDAVA ALIM
              ===================================================== -->
-        <div id="freeClaimPanel" class="hidden rounded-xl p-5 bg-emerald-950/30 border border-emerald-500/45 flex-col items-center text-center gap-3">
-          <p id="freeClaimSubtext" class="text-xs sm:text-sm text-emerald-200 font-semibold"></p>
+        <div id="freeClaimPanel" class="hidden rounded-xl p-4 sm:p-5 bg-emerald-950/25 border border-emerald-500/45 flex-col items-center text-center gap-3">
+          <p id="freeClaimDesc" class="text-xs sm:text-sm text-emerald-200 font-semibold">
+            Rakibin 5/5 kadrosu dolduğu için bu kartı 0 paraya alabilirsin (istersen önce 🔥 Yak kullanabilirsin).
+          </p>
           <button id="freeClaimBtn" type="button" class="w-full max-w-md btn-gold py-3.5 px-6 rounded-xl font-black text-sm sm:text-base flex items-center justify-center gap-2">
             <span>🎁</span>
             <span id="freeClaimBtnText">Bedavadan Al (0 Para)</span>
           </button>
-          <p id="freeClaimWaitText" class="hidden text-xs sm:text-sm text-amber-300 font-bold"></p>
         </div>
 
         <!-- =====================================================
@@ -858,19 +865,30 @@
 
       <!-- GRUP 4: YAPAY ZEKA & TERCİHLER -->
       <div class="flex flex-col gap-3 pt-2 border-t border-slate-800/80">
-        <div class="text-xs font-extrabold uppercase tracking-wider text-purple-400">4. 🤖 Yapay Zeka &amp; Tercihler</div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-purple-400">4. 🤖 Yapay Zeka &amp; Tercihler</div>
+          <span id="workerStatusBadge" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold">
+            🟢 Cloudflare Worker Hazır
+          </span>
+        </div>
 
         <div id="settingsPersonaGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div class="flex flex-col gap-1">
-            <label for="apiKeyInput" class="text-[11px] font-bold text-slate-300">Gemini API Anahtarı (İsteğe Bağlı)</label>
-            <input id="apiKeyInput" type="password" placeholder="AIzaSy..."
-              class="w-full bg-slate-950 border border-slate-700 focus:border-purple-400 focus:outline-none rounded-xl px-3 py-2 text-xs text-white" />
+            <label for="proxyUrlInput" class="text-[11px] font-bold text-slate-300">Cloudflare Worker URL (Varsayılan Aktif)</label>
+            <div class="flex gap-1.5">
+              <input id="proxyUrlInput" type="url" placeholder="https://acikartirma-ai.omertokgoz2005.workers.dev"
+                class="w-full bg-slate-950 border border-slate-700 focus:border-purple-400 focus:outline-none rounded-xl px-3 py-2 text-xs text-white" />
+              <button id="testWorkerBtn" type="button" onclick="testWorkerConnection()"
+                class="px-3 py-2 rounded-xl bg-purple-600/25 border border-purple-500/50 hover:bg-purple-600/40 text-purple-200 text-xs font-extrabold shrink-0 transition">
+                🔌 Test Et
+              </button>
+            </div>
           </div>
           <div class="flex flex-col gap-1">
-            <label for="proxyUrlInput" class="text-[11px] font-bold text-slate-300">Cloudflare Proxy URL (İsteğe Bağlı)</label>
-            <input id="proxyUrlInput" type="url" placeholder="https://...workers.dev"
+            <label for="apiKeyInput" class="text-[11px] font-bold text-slate-300">Kişisel Gemini API Anahtarı (İsteğe Bağlı)</label>
+            <input id="apiKeyInput" type="password" placeholder="Sadece kendi anahtarını kullanmak istersen..."
               class="w-full bg-slate-950 border border-slate-700 focus:border-purple-400 focus:outline-none rounded-xl px-3 py-2 text-xs text-white" />
           </div>
         </div>
@@ -892,7 +910,7 @@
         <button type="button" onclick="closeModal('rulesModal')" class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 font-bold">✕</button>
       </div>
       <ul class="text-xs sm:text-sm text-slate-300 space-y-2 list-disc pl-5 leading-relaxed">
-        <li><strong class="text-white">5-5 Kadro:</strong> 10 tur sonunda her iki oyuncu tam 5 madde toplar. Bir oyuncu 5/5 kadrosunu tamamladığında kilitlenir; kalan kartlar yine tek tek kapalı gelip açılarak <strong>0 Para (Bedava)</strong> ile diğer oyuncuya verilir.</li>
+        <li><strong class="text-white">5-5 Kadro:</strong> 10 tur sonunda her iki oyuncu tam 5 madde toplar. Biri 5'e ulaşınca kalan kartlar tek tek açılır ve diğer oyuncu <strong>🎁 Bedavadan Al (0 Para)</strong> ile sırayla alır.</li>
         <li><strong class="text-amber-300">Canlı Açık Artırma:</strong> İstediğin kadar artırma yapabilirsin! Bir oyuncu artırdığında tur otomatik bitmez; karşı taraf daha yüksek teklif verebilir veya <strong>🏳️ Çekil / Rakibe Bırak</strong> diyerek turu bitirir (Süreli Mod açıksa süre 0 olunca biter).</li>
         <li><strong class="text-emerald-300">Kalan Para Önemsizdir:</strong> Oyun sonunda artan paranın puanlamaya <strong>hiçbir etkisi yoktur</strong>. Jüri sadece 5'li kadroların kalitesini puanlar.</li>
         <li><strong class="text-sky-300">🔍 Röntgen:</strong> Sadece kullanan oyuncuya gizli ekranda bir sonraki turun kartının İyi / Orta / Kötü seviyesini gösterir.</li>
@@ -1129,6 +1147,7 @@
     // ---------------------------------------------------------
     // 4. AYARLAR & UYGULAMA DURUMU
     // ---------------------------------------------------------
+    const DEFAULT_WORKER_URL = "https://acikartirma-ai.omertokgoz2005.workers.dev";
     const STORAGE_SETTINGS_KEY = 'muzayede_settings_v4';
     const STORAGE_CUSTOM_KEY = 'muzayede_custom_tracks_v4';
     const STORAGE_API_KEY = 'muzayede_gemini_api_key';
@@ -1216,28 +1235,57 @@
     // ---------------------------------------------------------
     // 5. AYARLAR MODALI YÖNETİMİ
     // ---------------------------------------------------------
+    function getActiveWorkerUrl() {
+      const saved = SafeStorage.get(STORAGE_PROXY_KEY);
+      if (!saved || !saved.trim()) return DEFAULT_WORKER_URL;
+      return saved.trim();
+    }
+
     function openSettingsModal() {
       document.getElementById('apiKeyInput').value = SafeStorage.get(STORAGE_API_KEY) || '';
-      document.getElementById('proxyUrlInput').value = SafeStorage.get(STORAGE_PROXY_KEY) || '';
+      document.getElementById('proxyUrlInput').value = getActiveWorkerUrl();
       renderSettingsModal();
       openModal('settingsModal');
     }
 
-    function updateSetting(key, value) {
-      FX.play('click');
-      settings[key] = value;
-      saveSettingsToStorage();
-      renderSettingsModal();
-      renderLobby();
+    async function testWorkerConnection() {
+      const url = document.getElementById('proxyUrlInput').value.trim() || DEFAULT_WORKER_URL;
+      const badge = document.getElementById('workerStatusBadge');
+      const btn = document.getElementById('testWorkerBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳...';
+      badge.className = 'px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[11px] font-bold';
+      badge.textContent = '⏳ Test ediliyor...';
+      try {
+        const res = await fetch(url, { method: 'GET' });
+        const data = await res.json();
+        if (res.ok && data && data.ok) {
+          badge.className = 'px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold';
+          badge.textContent = '🟢 Cloudflare Worker Aktif';
+          FX.play('fanfare');
+          showToast('🟢 Cloudflare AI Worker bağlantısı başarılı!', 'success');
+        } else {
+          throw new Error(data && data.error ? data.error : `HTTP ${res.status}`);
+        }
+      } catch (err) {
+        badge.className = 'px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-300 text-[11px] font-bold';
+        badge.textContent = '🔴 Bağlantı Hatası';
+        showToast(`Worker test hatası: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔌 Test Et';
+      }
     }
 
     function renderSettingsModal() {
-      document.getElementById('setTableOnline').classList.toggle('active', settings.tableType === 'online');
-      document.getElementById('setTableLocal').classList.toggle('active', settings.tableType === 'local');
-      document.getElementById('setTableMod').classList.toggle('active', settings.tableType === 'moderator');
+      const tt = settings.tableType;
+      document.getElementById('setTableOnline').classList.toggle('active', tt === 'online');
+      document.getElementById('setTableLocal').classList.toggle('active', tt === 'local');
+      document.getElementById('setTableMod').classList.toggle('active', tt === 'moderator');
 
       const bidRow = document.getElementById('bidStyleSettingsRow');
-      bidRow.classList.toggle('hidden', settings.tableType === 'moderator');
+      bidRow.classList.toggle('hidden', tt === 'moderator');
+      bidRow.classList.toggle('grid', tt !== 'moderator');
       document.getElementById('setBidLive').classList.toggle('active', settings.bidStyle === 'live');
       document.getElementById('setBidBlind').classList.toggle('active', settings.bidStyle === 'blind');
 
@@ -1248,188 +1296,327 @@
       document.querySelectorAll('.timer-sec-btn').forEach(btn => {
         const active = Number(btn.dataset.tsec) === Number(settings.timerSec);
         btn.className = active
-          ? 'timer-sec-btn px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-black text-xs'
-          : 'timer-sec-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 font-extrabold text-xs';
+          ? 'timer-sec-btn px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-extrabold'
+          : 'timer-sec-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 text-xs font-extrabold';
       });
 
       document.querySelectorAll('.budget-btn').forEach(btn => {
         const active = Number(btn.dataset.budget) === Number(settings.budget);
         btn.className = active
-          ? 'budget-btn px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-black text-xs'
-          : 'budget-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 font-extrabold text-xs';
+          ? 'budget-btn px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-extrabold'
+          : 'budget-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 text-xs font-extrabold';
       });
 
       document.getElementById('setXrayChk').checked = !!settings.xray;
       document.getElementById('setVetoChk').checked = !!settings.veto;
       document.getElementById('setReverseChk').checked = !!settings.reverse;
 
-      const pGrid = document.getElementById('settingsPersonaGrid');
-      pGrid.innerHTML = PERSONAS.map(p => `
+      document.getElementById('settingsPersonaGrid').innerHTML = PERSONAS.map(p => `
         <button type="button" onclick="updateSetting('personaId', '${p.id}')"
-          class="persona-tile rounded-xl p-2 text-left flex items-center gap-1.5 ${settings.personaId === p.id ? 'active' : ''}">
-          <span class="text-base shrink-0">${p.icon}</span>
+          class="persona-tile rounded-xl p-2.5 text-left flex items-center gap-2 ${settings.personaId === p.id ? 'active' : ''}">
+          <span class="text-lg shrink-0">${p.icon}</span>
           <div class="min-w-0">
-            <div class="text-[11px] font-extrabold text-white truncate">${p.name}</div>
+            <div class="text-xs font-extrabold text-white truncate">${p.name}</div>
+            <div class="text-[10px] text-slate-400 truncate">${p.desc}</div>
           </div>
         </button>
       `).join('');
+
+      const workerUrl = getActiveWorkerUrl();
+      const badge = document.getElementById('workerStatusBadge');
+      if (workerUrl) {
+        badge.className = 'px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold';
+        badge.textContent = '🟢 Cloudflare Worker Hazır';
+      } else {
+        badge.className = 'px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-[11px] font-bold';
+        badge.textContent = '⚪ Worker Kapalı';
+      }
+    }
+
+    function updateSetting(key, val) {
+      FX.play('click');
+      settings[key] = val;
+      saveSettingsToStorage();
+      renderSettingsModal();
+      renderLobby();
     }
 
     // ---------------------------------------------------------
-    // 6. TOAST, MODAL, PANO, SHUFFLE
+    // 6. GENEL YARDIMCILAR (MODAL, TOAST, PANO, ÖZEL KULVAR)
     // ---------------------------------------------------------
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
     function showToast(message, type = 'info') {
       const container = document.getElementById('toastContainer');
-      const el = document.createElement('div');
-      const colors = {
-        info: 'bg-slate-900/95 border-slate-700 text-slate-100',
-        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
-        warn: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
-        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200'
+      if (!container) return;
+      const styles = {
+        success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
+        error: 'bg-rose-950/95 border-rose-500/60 text-rose-200',
+        warn: 'bg-amber-950/95 border-amber-500/60 text-amber-200',
+        info: 'bg-slate-900/95 border-sky-500/50 text-sky-200'
       };
-      el.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs sm:text-sm font-semibold shadow-xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
-      el.textContent = message;
-      container.appendChild(el);
+      const div = document.createElement('div');
+      div.className = `pointer-events-auto rounded-xl px-4 py-3 border shadow-xl text-xs sm:text-sm font-bold transition-all duration-300 ${styles[type] || styles.info}`;
+      div.textContent = message;
+      container.appendChild(div);
       setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(8px)';
-        setTimeout(() => el.remove(), 300);
+        div.style.opacity = '0';
+        div.style.transform = 'translateY(8px)';
+        setTimeout(() => div.remove(), 280);
       }, 3200);
     }
 
     function copyTextToClipboard(text, successMsg = 'Panoya kopyalandı!') {
       try {
         const ta = document.createElement('textarea');
-        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select();
-        const ok = document.execCommand('copy');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
         document.body.removeChild(ta);
-        if (ok) { showToast(successMsg, 'success'); return; }
-      } catch (e) {}
-      try {
-        if (navigator && navigator.clipboard) {
-          navigator.clipboard.writeText(text).then(() => showToast(successMsg, 'success')).catch(() => {});
-        }
-      } catch (e) {}
-    }
-
-    function openModal(id) {
-      FX.play('click');
-      const m = document.getElementById(id);
-      m.classList.remove('hidden'); m.classList.add('flex');
-    }
-
-    function closeModal(id) {
-      FX.play('click');
-      const m = document.getElementById(id);
-      m.classList.add('hidden'); m.classList.remove('flex');
-    }
-
-    function shuffle(arr) {
-      const c = arr.slice();
-      for (let i = c.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [c[i], c[j]] = [c[j], c[i]];
+        showToast(successMsg, 'success');
+      } catch (e) {
+        showToast('Kopyalama başarısız oldu.', 'error');
       }
-      return c;
     }
 
-    // ---------------------------------------------------------
-    // 7. ÖZEL KULVAR KAYIT & LINK PAYLAŞIMI (?deck=)
-    // ---------------------------------------------------------
     function loadCustomTracks() {
       const raw = SafeStorage.get(STORAGE_CUSTOM_KEY);
       if (!raw) return;
       try {
         const parsed = JSON.parse(raw);
-        Object.keys(parsed).forEach(k => { TRACKS[k] = Object.assign({}, parsed[k], { isCustom: true }); });
+        if (parsed && typeof parsed === 'object') {
+          TRACKS = Object.assign({}, DEFAULT_TRACKS, parsed);
+        }
       } catch (e) {}
     }
 
     function saveCustomTracks() {
-      const customOnly = {};
-      Object.keys(TRACKS).forEach(k => { if (TRACKS[k].isCustom) customOnly[k] = TRACKS[k]; });
-      SafeStorage.set(STORAGE_CUSTOM_KEY, JSON.stringify(customOnly));
+      const customs = {};
+      Object.keys(TRACKS).forEach(k => {
+        if (TRACKS[k] && TRACKS[k].isCustom) customs[k] = TRACKS[k];
+      });
+      SafeStorage.set(STORAGE_CUSTOM_KEY, JSON.stringify(customs));
     }
 
-    function utf8ToBase64(str) {
-      const bytes = new TextEncoder().encode(str);
-      let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b));
-      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    }
-
-    function base64ToUtf8(b64) {
-      let p = b64.replace(/-/g, '+').replace(/_/g, '/');
-      while (p.length % 4) p += '=';
-      const bin = atob(p);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return new TextDecoder().decode(bytes);
-    }
-
-    function shareCustomTrackLink(key, e) {
-      if (e) e.stopPropagation();
-      const t = TRACKS[key]; if (!t) return;
-      try {
-        const compact = { n: t.name, i: t.icon || '✨', items: t.stages[0].items.map(it => [it.name, it.power || 70]) };
-        const baseUrl = window.location.origin + window.location.pathname;
-        copyTextToClipboard(`${baseUrl}?deck=${utf8ToBase64(JSON.stringify(compact))}`, `"${t.name}" linki kopyalandı!`);
-      } catch (err) { showToast('Link oluşturulamadı.', 'error'); }
-    }
-
-    function deleteCustomTrack(key, e) {
-      if (e) e.stopPropagation();
-      if (!TRACKS[key] || !TRACKS[key].isCustom) return;
-      const n = TRACKS[key].name;
-      delete TRACKS[key]; saveCustomTracks();
+    function deleteCustomTrack(key, ev) {
+      if (ev) ev.stopPropagation();
+      FX.play('click');
+      delete TRACKS[key];
+      saveCustomTracks();
       if (state.selectedTrackKey === key) state.selectedTrackKey = 'football_narrow';
-      FX.play('click'); showToast(`"${n}" silindi.`, 'info'); renderLobby();
+      renderLobby();
+      showToast('Özel kulvar silindi.', 'info');
+    }
+    let lastAiPowerMap = {};
+    let lastAiTrackMeta = { icon: '🤖', isAi: false };
+
+    function addCustomTrackToPool(title, items, icon = '📌', desc = '') {
+      const key = `custom_${Date.now()}`;
+      TRACKS[key] = {
+        icon: icon || '📌',
+        name: title,
+        desc: desc || `Özel kulvar (${items.length} madde)`,
+        isCustom: true,
+        stages: [{ sub: title, items }]
+      };
+      saveCustomTracks();
+      state.mode = 'track';
+      state.selectedTrackKey = key;
+      renderLobby();
     }
 
+    function handleSaveManualTrack() {
+      const title = document.getElementById('customTopicInput').value.trim() || 'Özel Kulvar';
+      const parts = document.getElementById('customItemsTextarea').value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+      if (parts.length < 10) { showToast(`En az 10 madde girmelisin (Şu an ${parts.length}).`, 'warn'); return; }
+      const items = parts.slice(0, 14).map((name, idx) => ({
+        name,
+        power: Number(lastAiPowerMap[name.toLowerCase()]) || Math.max(28, 95 - idx * 5)
+      }));
+      const icon = lastAiTrackMeta.isAi ? (lastAiTrackMeta.icon || '🤖') : '📌';
+      const desc = lastAiTrackMeta.isAi ? `Yapay Zeka ile üretildi (${items.length} madde)` : `Elle eklendi (${items.length} madde)`;
+      addCustomTrackToPool(title, items, icon, desc);
+      lastAiPowerMap = {};
+      lastAiTrackMeta = { icon: '📌', isAi: false };
+      FX.play('fanfare');
+      showToast(`"${title}" kaydedildi!`, 'success');
+      closeModal('customModal');
+    }
+
+    // ---------------------------------------------------------
+    // 7. LOBİ RENDER & EKRAN GEÇİŞİ
+    // ---------------------------------------------------------
     function checkUrlParams() {
       try {
         const params = new URLSearchParams(window.location.search);
-        const deckParam = params.get('deck');
-        if (deckParam) {
-          const d = JSON.parse(base64ToUtf8(deckParam));
-          if (d && d.n && Array.isArray(d.items) && d.items.length >= 10) {
-            const key = 'shared_' + Date.now();
-            TRACKS[key] = {
-              icon: d.i || '🔗', name: d.n, desc: 'Linkten eklendi', isCustom: true,
-              stages: [{ sub: d.n, items: d.items.map(pair => ({ name: String(pair[0]), power: Number(pair[1]) || 70 })) }]
-            };
-            saveCustomTracks();
-            state.mode = 'track'; state.selectedTrackKey = key;
-            showToast(`🔗 "${d.n}" kulvarı yüklendi!`, 'success');
-          }
-        }
-        const odaParam = params.get('oda');
-        if (odaParam && /^\d{4}$/.test(odaParam)) {
+        const oda = (params.get('oda') || '').trim();
+        if (/^\d{4}$/.test(oda)) {
           settings.tableType = 'online';
           saveSettingsToStorage();
-          document.getElementById('joinRoomCodeInput').value = odaParam;
-          showToast(`🌐 ${odaParam} numaralı odaya katılmak için "Odaya Katıl" butonuna bas!`, 'info');
+          document.getElementById('joinRoomCodeInput').value = oda;
+          showToast(`🌐 ${oda} numaralı oda davet linki algılandı! Adını yazıp "Odaya Katıl" butonuna bas.`, 'info');
         }
       } catch (e) {}
     }
 
-    // ---------------------------------------------------------
-    // 8. GEMINI API İSTEMCİSİ (Proxy + Key + Canvas)
-    // ---------------------------------------------------------
-    async function callGeminiJSON(promptText, responseSchema) {
-      const proxyUrl = (SafeStorage.get(STORAGE_PROXY_KEY) || '').trim();
-      const apiKey = (SafeStorage.get(STORAGE_API_KEY) || '').trim();
-      const apiUrl = proxyUrl
-        ? proxyUrl
-        : `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+    function renderLobby() {
+      const isOnl = settings.tableType === 'online';
+      document.getElementById('lobbyBudgetBadge').textContent = `Her Oyuncu: ${settings.budget} Para • Maksimum 5 Madde`;
+      document.getElementById('p1LabelText').textContent = isOnl ? 'SENİN OYUNCU ADIN' : '1. OYUNCU ADI';
+      document.getElementById('p2NameCard').classList.toggle('hidden', isOnl);
 
-      const payload = {
-        contents: [{ parts: [{ text: promptText }] }],
-        generationConfig: {
-          responseMimeType: "application/json",
-          responseSchema: responseSchema
-        }
-      };
+      const onlineBar = document.getElementById('onlineLobbyBar');
+      onlineBar.classList.toggle('hidden', !isOnl);
+      onlineBar.classList.toggle('flex', isOnl);
+
+      const rejoinBtn = document.getElementById('rejoinLastRoomBtn');
+      const lastRaw = SafeStorage.get(STORAGE_LAST_ROOM_KEY);
+      if (isOnl && lastRaw) {
+        try {
+          const parsed = JSON.parse(lastRaw);
+          if (parsed && parsed.code) {
+            document.getElementById('lastRoomCodeSpan').textContent = parsed.code;
+            rejoinBtn.classList.remove('hidden');
+          } else {
+            rejoinBtn.classList.add('hidden');
+          }
+        } catch (e) { rejoinBtn.classList.add('hidden'); }
+      } else {
+        rejoinBtn.classList.add('hidden');
+      }
+
+      const mixedBtn = document.getElementById('tabMixedBtn');
+      const trackBtn = document.getElementById('tabTrackBtn');
+      const isMixed = state.mode === 'mixed';
+      mixedBtn.className = isMixed
+        ? 'py-3 px-4 rounded-lg font-extrabold text-sm flex items-center justify-center gap-2 transition btn-gold'
+        : 'py-3 px-4 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition text-slate-300 hover:text-white hover:bg-slate-800/60';
+      trackBtn.className = !isMixed
+        ? 'py-3 px-4 rounded-lg font-extrabold text-sm flex items-center justify-center gap-2 transition btn-gold'
+        : 'py-3 px-4 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition text-slate-300 hover:text-white hover:bg-slate-800/60';
+
+      const wrap = document.getElementById('trackGridWrapper');
+      wrap.classList.toggle('hidden', isMixed);
+      wrap.classList.toggle('flex', !isMixed);
+
+      const trackKeys = Object.keys(TRACKS);
+      document.getElementById('trackCountLabel').textContent = `${trackKeys.length} kulvar hazır`;
+      document.getElementById('trackGrid').innerHTML = trackKeys.map(k => {
+        const t = TRACKS[k];
+        const active = state.selectedTrackKey === k;
+        return `
+          <div onclick="state.selectedTrackKey='${k}'; FX.play('click'); renderLobby();"
+            class="select-tile cursor-pointer rounded-xl p-3 flex items-start justify-between gap-2 ${active ? 'active' : ''}">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <span class="text-xl shrink-0">${t.icon || '🎯'}</span>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-extrabold text-white truncate">${t.name}</div>
+                <div class="text-[11px] text-slate-400 truncate mt-0.5">${t.desc || ''}</div>
+              </div>
+            </div>
+            ${t.isCustom ? `<button type="button" onclick="deleteCustomTrack('${k}', event)" class="text-rose-400 hover:text-rose-300 text-xs font-bold px-1.5 py-0.5 rounded bg-rose-950/50 shrink-0" title="Sil">✕</button>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const activeTrack = TRACKS[state.selectedTrackKey] || TRACKS.football_narrow;
+      document.getElementById('selectedModeDisplay').textContent = isMixed
+        ? '🔀 Karışık Kategoriler (10 Rastgele Madde)'
+        : `${activeTrack.icon || '🎯'} ${activeTrack.name}`;
+
+      const tableText = settings.tableType === 'online' ? 'Online Oda' : settings.tableType === 'moderator' ? 'Moderatörlü' : 'Tek Telefon';
+      const bidText = settings.tableType === 'moderator' ? 'Moderatör Teklifi' : (settings.bidStyle === 'blind' ? 'Gizli Zarf' : 'Canlı Artırma');
+      const timeText = settings.timed ? `${settings.timerSec} sn Süreli` : 'Süresiz';
+      document.getElementById('selectedSettingsSummary').textContent = `${bidText} • ${timeText} • ${tableText} • ${settings.budget}💰`;
+
+      const wUrl = getActiveWorkerUrl();
+      const apiK = (SafeStorage.get(STORAGE_API_KEY) || '').trim();
+      const aiPill = document.getElementById('lobbyAiStatusPill');
+      if (wUrl) {
+        aiPill.className = 'px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-extrabold';
+        aiPill.textContent = '🟢 AI Worker Hazır';
+      } else if (apiK) {
+        aiPill.className = 'px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-extrabold';
+        aiPill.textContent = '🟢 Kişisel API Hazır';
+      } else {
+        aiPill.className = 'px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-400 text-[10px] font-extrabold';
+        aiPill.textContent = '⚪ Yerel Mod';
+      }
+
+      document.getElementById('startBtnIcon').textContent = isOnl ? '🌐' : '▶';
+      document.getElementById('startBtnText').textContent = isOnl ? 'ONLINE ODA KUR' : 'MÜZAYEDEYİ BAŞLAT';
+    }
+
+    function switchScreen(target) {
+      stopLiveTimer();
+      cancelGavel();
+      if (target === 'lobby' && roomRef) {
+        try { roomRef.off(); } catch (e) {}
+        roomRef = null;
+      }
+      state.screen = target;
+      const lobby = document.getElementById('lobbyScreen');
+      const arena = document.getElementById('arenaScreen');
+      lobby.classList.toggle('hidden', target !== 'lobby');
+      lobby.classList.toggle('flex', target === 'lobby');
+      arena.classList.toggle('hidden', target !== 'arena');
+      arena.classList.toggle('flex', target === 'arena');
+      if (target === 'lobby') renderLobby();
+      else renderArena();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---------------------------------------------------------
+    // 8. GEMINI API İSTEMCİSİ (Cloudflare Worker + Opsiyonel Key)
+    // ---------------------------------------------------------
+    function parseCleanJson(rawText) {
+      let cleaned = String(rawText || '').trim();
+      cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      return JSON.parse(cleaned);
+    }
+
+    async function callGeminiJSON(promptText, responseSchema, systemText = '') {
+      const workerUrl = getActiveWorkerUrl();
+      const apiKey = (SafeStorage.get(STORAGE_API_KEY) || '').trim();
+      const useWorker = !!workerUrl;
+
+      if (!useWorker && !apiKey) {
+        throw new Error('Worker URL veya Gemini API anahtarı tanımlı değil');
+      }
+
+      const apiUrl = useWorker
+        ? workerUrl
+        : `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
+
+      const payload = useWorker
+        ? {
+            prompt: promptText,
+            system: systemText || 'Sadece geçerli JSON döndür. Markdown veya ek açıklama yazma.',
+            jsonMode: true
+          }
+        : {
+            contents: [{ parts: [{ text: promptText }] }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              responseSchema: responseSchema
+            }
+          };
 
       const delays = [1000, 2000];
       let lastErr = new Error('Bağlantı hatası');
@@ -1440,18 +1627,16 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
           });
+          const data = await res.json().catch(() => ({}));
           if (!res.ok) {
-            let detail = `HTTP ${res.status}`;
-            try {
-              const errJson = await res.json();
-              if (errJson && errJson.error && errJson.error.message) detail = errJson.error.message;
-            } catch (e) {}
-            throw new Error(detail);
+            const detail = (data && data.error && (data.error.message || data.error)) || `HTTP ${res.status}`;
+            throw new Error(String(detail));
           }
-          const data = await res.json();
-          const txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+          const txt = useWorker
+            ? (data && data.text)
+            : (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text);
           if (!txt) throw new Error('Boş API yanıtı');
-          return JSON.parse(txt);
+          return parseCleanJson(txt);
         } catch (err) {
           lastErr = err;
           if (attempt < delays.length) await new Promise(r => setTimeout(r, delays[attempt]));
@@ -1461,202 +1646,44 @@
     }
 
     // ---------------------------------------------------------
-    // 9. SADE LOBİ RENDER
+    // 9. DESTE OLUŞTURMA & ONLINE ODA SENKRONİZASYONU
     // ---------------------------------------------------------
-    function renderLobby() {
-      document.getElementById('lobbyBudgetBadge').textContent = `Her Oyuncu: ${settings.budget} Para • Maksimum 5 Madde`;
-
-      const isOnlineMode = settings.tableType === 'online';
-      document.getElementById('p1LabelText').textContent = isOnlineMode ? 'SENİN ADIN' : '1. OYUNCU ADI';
-      document.getElementById('p2NameCard').classList.toggle('hidden', isOnlineMode);
-      const onlineBar = document.getElementById('onlineLobbyBar');
-      onlineBar.classList.toggle('hidden', !isOnlineMode);
-      onlineBar.classList.toggle('flex', isOnlineMode);
-
-      const lastRoom = SafeStorage.get(STORAGE_LAST_ROOM_KEY);
-      const rejoinBtn = document.getElementById('rejoinLastRoomBtn');
-      if (isOnlineMode && lastRoom) {
-        try {
-          const parsed = JSON.parse(lastRoom);
-          if (parsed && parsed.code) {
-            document.getElementById('lastRoomCodeSpan').textContent = parsed.code;
-            rejoinBtn.classList.remove('hidden');
-          }
-        } catch (e) { rejoinBtn.classList.add('hidden'); }
-      } else {
-        rejoinBtn.classList.add('hidden');
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
       }
-
-      const tabMixed = document.getElementById('tabMixedBtn');
-      const tabTrack = document.getElementById('tabTrackBtn');
-      const trackWrapper = document.getElementById('trackGridWrapper');
-
-      if (state.mode === 'mixed') {
-        tabMixed.className = 'py-3 px-4 rounded-lg font-extrabold text-sm flex items-center justify-center gap-2 transition btn-gold';
-        tabTrack.className = 'py-3 px-4 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition text-slate-300 hover:text-white hover:bg-slate-800/60';
-        trackWrapper.classList.add('hidden'); trackWrapper.classList.remove('flex');
-      } else {
-        tabTrack.className = 'py-3 px-4 rounded-lg font-extrabold text-sm flex items-center justify-center gap-2 transition btn-gold';
-        tabMixed.className = 'py-3 px-4 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition text-slate-300 hover:text-white hover:bg-slate-800/60';
-        trackWrapper.classList.remove('hidden'); trackWrapper.classList.add('flex');
-      }
-
-      const grid = document.getElementById('trackGrid');
-      const keys = Object.keys(TRACKS);
-      document.getElementById('trackCountLabel').textContent = `${keys.length} kulvar`;
-      grid.innerHTML = '';
-
-      keys.forEach(key => {
-        const t = TRACKS[key];
-        const card = document.createElement('div');
-        card.className = `select-tile cursor-pointer rounded-xl p-3 text-left flex items-start justify-between gap-2 ${state.selectedTrackKey === key ? 'active' : ''}`;
-        card.onclick = () => { FX.play('click'); state.selectedTrackKey = key; renderLobby(); };
-
-        const customBtns = t.isCustom ? `
-          <div class="flex items-center gap-1 shrink-0">
-            <button type="button" onclick="shareCustomTrackLink('${key}', event)" title="Link Paylaş" class="w-7 h-7 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-400 text-xs flex items-center justify-center">🔗</button>
-            <button type="button" onclick="deleteCustomTrack('${key}', event)" title="Sil" class="w-7 h-7 rounded-lg bg-slate-900 border border-slate-700 hover:border-rose-400 text-xs flex items-center justify-center">🗑️</button>
-          </div>` : '';
-
-        card.innerHTML = `
-          <div class="flex items-start gap-2.5 min-w-0">
-            <span class="text-xl shrink-0 mt-0.5">${t.icon}</span>
-            <div class="min-w-0">
-              <div class="font-bold text-xs sm:text-sm text-white leading-snug">${t.name}</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${t.desc || 'Özel kulvar'}</div>
-            </div>
-          </div>
-          ${customBtns}
-        `;
-        grid.appendChild(card);
-      });
-
-      const modeDisplay = document.getElementById('selectedModeDisplay');
-      if (state.mode === 'mixed') {
-        modeDisplay.textContent = '🔀 Karışık Kategoriler (10 Rastgele Madde)';
-      } else {
-        const t = TRACKS[state.selectedTrackKey] || TRACKS.football_narrow;
-        modeDisplay.textContent = `${t.icon} ${t.name}`;
-      }
-
-      const tableLabels = { online: '🌐 Online', local: '📱 Tek Telefon', moderator: '🎙️ Moderatörlü' };
-      const bidLabel = settings.tableType === 'moderator' ? 'Moderatör' : (settings.bidStyle === 'live' ? '🔨 Canlı Artırma' : '✉️ Gizli Zarf');
-      const timeLabel = settings.timed ? `⏱️ ${settings.timerSec} sn` : '♾️ Süresiz';
-      document.getElementById('selectedSettingsSummary').textContent = `${tableLabels[settings.tableType]} • ${bidLabel} • ${timeLabel} • ${settings.budget}💰`;
-
-      document.getElementById('startBtnIcon').textContent = isOnlineMode ? '🌐' : '▶';
-      document.getElementById('startBtnText').textContent = isOnlineMode ? 'ODA KUR' : 'MÜZAYEDEYİ BAŞLAT';
+      return a;
     }
 
-    function switchScreen(target) {
-      stopLiveTimer();
-      cancelGavel();
-      if (target === 'lobby' && roomRef) {
-        try { roomRef.off(); } catch (e) {}
-        roomRef = null;
-        state.roomCode = null;
-      }
-      state.screen = target;
-      const lobby = document.getElementById('lobbyScreen');
-      const arena = document.getElementById('arenaScreen');
-      if (target === 'lobby') {
-        lobby.classList.remove('hidden');
-        arena.classList.add('hidden'); arena.classList.remove('flex');
-        renderLobby();
-      } else {
-        lobby.classList.add('hidden');
-        arena.classList.remove('hidden'); arena.classList.add('flex');
-        renderArena();
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // ---------------------------------------------------------
-    // 10. ÖZEL KATEGORİ / AI ÜRETİCİ
-    // ---------------------------------------------------------
-    function buildTrackPrompt(topic) {
-      return `"${topic}" konusunda 2 kişilik Kör Açık Artırma (5v5) oyunu için tam 12 adet gerçekçi Türkçe madde üret (10 ana + 2 yedek).
-KURALLAR:
-- 5 tanesi çok güçlü/ikonik (power: 85-98)
-- 4 tanesi orta/dengeli (power: 60-82)
-- 3 tanesi zayıf/düşük tercih (power: 25-48)
-- Zayıf maddeler bile KESİNLİKLE "${topic}" kategorisinin içinde gerçekçi örnekler olmalı.`;
-    }
-
-    async function handleAIGenerateTrack() {
-      const topic = document.getElementById('customTopicInput').value.trim();
-      if (!topic) { showToast('Lütfen önce bir kategori başlığı yaz.', 'warn'); return; }
-
-      const btn = document.getElementById('aiGenerateTrackBtn');
-      const btnText = document.getElementById('aiGenBtnText');
-      const fbBox = document.getElementById('aiTrackFallbackBox');
-      btn.disabled = true; btnText.textContent = 'Üretiliyor...';
-      fbBox.classList.add('hidden');
-
-      const schema = {
-        type: 'ARRAY',
-        items: { type: 'OBJECT', properties: { name: { type: 'STRING' }, power: { type: 'INTEGER' } }, required: ['name', 'power'] }
-      };
-
-      try {
-        const items = await callGeminiJSON(buildTrackPrompt(topic), schema);
-        if (!Array.isArray(items) || items.length < 10) throw new Error('Eksik madde listesi döndü.');
-        const normalized = items.slice(0, 12).map(it => ({
-          name: String(it.name || 'Madde').trim(),
-          power: Math.min(98, Math.max(20, Number(it.power) || 70))
-        }));
-        addCustomTrackToPool(topic, normalized, '✨', 'Yapay Zeka ile üretildi');
-        document.getElementById('customItemsTextarea').value = normalized.map(i => i.name).join(', ');
-        FX.play('fanfare');
-        showToast(`✨ "${topic}" üretildi ve eklendi!`, 'success');
-        closeModal('customModal');
-      } catch (err) {
-        document.getElementById('aiTrackErrorReason').textContent = `Canlı AI bağlanamadı (${err.message}). Ayarlar'dan Gemini API Anahtarı / Proxy ekleyebilir veya aşağıdaki promptu kopyalayabilirsin.`;
-        fbBox.classList.remove('hidden'); fbBox.classList.add('flex');
-        showToast('Canlı AI yanıt vermedi; promptu kopyalayabilirsin.', 'warn');
-      } finally {
-        btn.disabled = false; btnText.textContent = 'Yapay Zeka ile 12 Madde Üret';
-      }
-    }
-
-    function addCustomTrackToPool(title, items, icon = '📌', desc = 'Özel kulvar') {
-      const key = 'custom_' + Date.now();
-      TRACKS[key] = { icon, name: title, desc, isCustom: true, stages: [{ sub: title, items }] };
-      saveCustomTracks();
-      state.mode = 'track'; state.selectedTrackKey = key;
-      renderLobby();
-    }
-
-    function handleSaveManualTrack() {
-      const title = document.getElementById('customTopicInput').value.trim() || 'Özel Kulvar';
-      const parts = document.getElementById('customItemsTextarea').value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
-      if (parts.length < 10) { showToast(`En az 10 madde girmelisin (Şu an ${parts.length}).`, 'warn'); return; }
-      const items = parts.slice(0, 14).map((name, idx) => ({ name, power: Math.max(28, 95 - idx * 5) }));
-      addCustomTrackToPool(title, items, '📌', `Elle eklendi (${items.length} madde)`);
-      FX.play('fanfare'); showToast(`"${title}" kaydedildi!`, 'success'); closeModal('customModal');
-    }
-
-    // ---------------------------------------------------------
-    // 11. DESTE OLUŞTURMA & OYUN BAŞLATMA (YEREL & ONLINE)
-    // ---------------------------------------------------------
     function buildDecks() {
       let fullList = [];
       if (state.mode === 'mixed') {
         fullList = shuffle(MIXED_POOL).map(x => Object.assign({}, x));
       } else {
         const track = TRACKS[state.selectedTrackKey] || TRACKS.football_narrow;
-        if (track.stages.length > 1) {
-          track.stages.forEach(st => {
-            shuffle(st.items).forEach(it => fullList.push({ name: it.name, power: it.power, sub: st.sub }));
+        const stages = Array.isArray(track.stages) ? track.stages : [];
+        if (stages.length > 1) {
+          stages.forEach(st => {
+            shuffle(st.items || []).forEach(it => {
+              fullList.push({ name: it.name, sub: st.sub || track.name, power: Number(it.power) || 70 });
+            });
           });
-        } else {
-          const st = track.stages[0];
-          fullList = shuffle(st.items).map(it => ({ name: it.name, power: it.power, sub: st.sub }));
+        } else if (stages.length === 1) {
+          const st = stages[0];
+          fullList = shuffle(st.items || []).map(it => ({
+            name: it.name,
+            sub: it.sub || st.sub || track.name,
+            power: Number(it.power) || 70
+          }));
         }
       }
       const mainDeck = fullList.slice(0, 10);
       let reserve = fullList.slice(10);
-      if (reserve.length < 2) reserve = reserve.concat(shuffle(MIXED_POOL).slice(0, 3).map(x => Object.assign({}, x)));
+      if (reserve.length < 2) {
+        reserve = reserve.concat(shuffle(MIXED_POOL).slice(0, 3).map(x => Object.assign({}, x)));
+      }
       return { mainDeck, reserve };
     }
 
@@ -1819,48 +1846,12 @@ KURALLAR:
     }
 
     // ---------------------------------------------------------
-    // 12. UNDO (YEREL & MODERATÖRLÜ)
+    // 11. GERİ AL (UNDO), GÜNLÜK VE YARDIMCILAR
     // ---------------------------------------------------------
-    function pushHistory() {
-      if (isOnline()) return;
-      const snap = JSON.parse(JSON.stringify({
-        round: state.round, roundLockId: state.roundLockId, revealed: state.revealed, finished: state.finished,
-        auctionType: state.auctionType, deck: state.deck, reserveDeck: state.reserveDeck,
-        players: state.players, live: state.live, modBids: state.modBids, blind: state.blind, logs: state.logs
-      }));
-      historyStack.push(snap);
-      if (historyStack.length > 25) historyStack.shift();
-      updateUndoButton();
+    function currentItem() {
+      return state.deck[state.round - 1] || null;
     }
 
-    function undoLastAction() {
-      if (isOnline() || !historyStack.length) return;
-      stopLiveTimer(); cancelGavel(); FX.play('click');
-      Object.assign(state, historyStack.pop());
-      resolvingRoundKey = null;
-      state.lastJuryResult = null;
-      resetDraftBids();
-      document.getElementById('aiJuryResults').classList.add('hidden');
-      showToast('Son hamle geri alındı.', 'info');
-      updateUndoButton();
-      renderArena();
-    }
-
-    function updateUndoButton() {
-      const btn = document.getElementById('undoBtn');
-      btn.classList.toggle('hidden', isOnline());
-      btn.disabled = historyStack.length === 0;
-    }
-
-    function addLog(text) {
-      const prefix = state.finished ? '[Bitiş]' : `[Tur ${state.round}]`;
-      state.logs.unshift(`${prefix} ${text}`);
-      if (state.logs.length > 60) state.logs.pop();
-    }
-
-    function currentItem() { return state.deck[state.round - 1]; }
-
-    // Bir oyuncu 5/5 dolduysa kalan oyuncunun numarasını (1 veya 2) döndürür, yoksa 0
     function getFreeClaimTarget() {
       const p1Full = state.players[1].items.length >= 5;
       const p2Full = state.players[2].items.length >= 5;
@@ -1869,178 +1860,233 @@ KURALLAR:
       return 0;
     }
 
-    // 5/5 sonrası tek tek bedava alım işlemi
-    function claimFreeItem() {
-      const targetNum = getFreeClaimTarget();
-      if (!targetNum || !state.revealed || state.finished) return;
-      if (isOnline() && state.myPlayerNum !== targetNum && state.myPlayerNum !== 1) return;
+    function addLog(msg) {
+      state.logs.unshift(`[Tur ${state.round}] ${msg}`);
+      if (state.logs.length > 60) state.logs.pop();
+    }
 
-      const lockKey = state.roundLockId;
-      if (resolvingRoundKey === lockKey) return;
-      resolvingRoundKey = lockKey;
+    function pushHistory() {
+      if (isOnline()) return;
+      const snapshot = JSON.parse(JSON.stringify({
+        round: state.round,
+        roundLockId: state.roundLockId,
+        revealed: state.revealed,
+        finished: state.finished,
+        auctionType: state.auctionType,
+        deck: state.deck,
+        reserveDeck: state.reserveDeck,
+        players: state.players,
+        live: state.live,
+        modBids: state.modBids,
+        blind: state.blind,
+        logs: state.logs
+      }));
+      historyStack.push(snapshot);
+      if (historyStack.length > 25) historyStack.shift();
+      updateUndoButton();
+    }
 
-      pushHistory();
-      executeTransfer(targetNum, 0, '(5/5 sonrası bedava alım)');
+    function undoLastAction() {
+      if (isOnline() || historyStack.length === 0) return;
+      stopLiveTimer();
+      cancelGavel();
+      const prev = historyStack.pop();
+      Object.assign(state, prev);
+      resolvingRoundKey = null;
+      resetDraftBids();
+      updateUndoButton();
+      FX.play('click');
+      showToast('Son işlem geri alındı.', 'info');
+      renderArena();
+    }
+
+    function updateUndoButton() {
+      const btn = document.getElementById('undoBtn');
+      if (btn) btn.disabled = isOnline() || historyStack.length === 0;
     }
 
     // ---------------------------------------------------------
-    // 13. KART AÇMA, RÖNTGEN, YAK/VETO, KARŞIYA KİTLE
+    // 12. KART AÇMA, KARŞIYA KİTLE, RÖNTGEN & YAK / VETO
     // ---------------------------------------------------------
     function revealCard() {
-      if (state.finished || state.revealed) return;
-      const freeTarget = getFreeClaimTarget();
+      if (state.revealed || state.finished) return;
       pushHistory();
       FX.play('reveal');
       state.revealed = true;
       state.auctionType = 'normal';
       state.modBids = { 1: 0, 2: 0 };
+      const freeTarget = getFreeClaimTarget();
+      const timedOn = !freeTarget && state.activeSettings.timed && state.activeSettings.tableType !== 'moderator' && state.activeSettings.bidStyle === 'live';
       state.live = {
         highestBid: 0,
         highestBidder: 0,
-        deadline: (!freeTarget && state.activeSettings.timed) ? Date.now() + state.activeSettings.timerSec * 1000 : 0
+        deadline: timedOn ? Date.now() + state.activeSettings.timerSec * 1000 : 0
       };
       state.blind = {
-        phase: (!freeTarget && state.activeSettings.bidStyle === 'blind') ? 'p1_input' : 'idle',
+        phase: (!freeTarget && state.activeSettings.tableType !== 'moderator' && state.activeSettings.bidStyle === 'blind')
+          ? (isOnline() ? 'online_input' : 'p1_input')
+          : 'idle',
         p1Bid: 0, p2Bid: 0, p1Locked: false, p2Locked: false, minBid: 0
       };
       resetDraftBids();
+      const it = currentItem();
+      if (it) addLog(`👁️ Kart açıldı: "${it.name}" (${it.sub})`);
       syncStateOut();
     }
 
     function setAuctionType(type) {
-      if (!state.activeSettings.reverse || !state.revealed || state.finished) return;
-      if (state.live.highestBid > 0) {
-        showToast('Teklif verildikten sonra artırma türü değiştirilemez.', 'warn');
-        return;
-      }
-      cancelGavel();
+      if (!state.revealed || state.finished || getFreeClaimTarget()) return;
+      if (isOnline() && state.myPlayerNum !== 1) return;
+      if (state.auctionType === type) return;
+      pushHistory();
       FX.play('click');
       state.auctionType = type;
-      state.modBids = { 1: 0, 2: 0 };
       state.live = {
-        highestBid: 0, highestBidder: 0,
-        deadline: state.activeSettings.timed ? Date.now() + state.activeSettings.timerSec * 1000 : 0
+        highestBid: 0,
+        highestBidder: 0,
+        deadline: (state.activeSettings.timed && state.activeSettings.bidStyle === 'live')
+          ? Date.now() + state.activeSettings.timerSec * 1000
+          : 0
       };
+      state.modBids = { 1: 0, 2: 0 };
       resetDraftBids();
+      addLog(type === 'reverse' ? '💣 Karşıya Kitle (Ters Açık Artırma) açıldı!' : '⚖️ Normal Açık Artırma moduna dönüldü.');
       syncStateOut();
     }
 
     function openXrayPrivacy(playerNum) {
-      if (!state.activeSettings.xray || state.finished) return;
+      if (!state.activeSettings.xray || state.finished || !state.revealed) return;
       if (isOnline() && playerNum !== state.myPlayerNum) return;
       const p = state.players[playerNum];
-      if (p.xrayLeft <= 0) return;
-      if (state.round >= state.maxRounds) { showToast('Son turdayız, sırada başka kart yok!', 'warn'); return; }
+      if (p.xrayLeft <= 0 || p.items.length >= 5 || state.round >= state.maxRounds) return;
 
       const content = document.getElementById('xrayModalContent');
-      content.innerHTML = `
-        <h3 class="text-lg font-black text-sky-300">🔍 GİZLİ RÖNTGEN</h3>
-        <p class="text-sm text-slate-300">
-          Sadece <strong class="text-white">${p.name}</strong> ekrana baksın!<br/>
-          Bir sonraki turun (Tur ${state.round + 1}) kart seviyesini görmek için dokun.
-        </p>
-        <div class="flex gap-2 w-full mt-2">
-          <button type="button" onclick="closeModal('xrayModal')" class="flex-1 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-bold">Vazgeç</button>
-          <button type="button" onclick="revealXrayNextCard(${playerNum})" class="flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold">👁️ Görmek İçin Tıkla</button>
-        </div>
-      `;
-      openModal('xrayModal');
+      if (isOnline()) {
+        confirmXrayReveal(playerNum);
+      } else {
+        content.innerHTML = `
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-400">GİZLİ RÖNTGEN EKRANI</div>
+          <h3 class="text-xl font-black text-white">${p.name} — Sadece Sen Bak!</h3>
+          <p class="text-xs sm:text-sm text-slate-300">Diğer oyuncu ekranı görmüyorsa butona dokunup bir sonraki turun kart seviyesini öğren.</p>
+          <div class="flex gap-2 w-full mt-2">
+            <button type="button" onclick="closeModal('xrayModal')" class="flex-1 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 font-bold text-sm">Vazgeç</button>
+            <button type="button" onclick="confirmXrayReveal(${playerNum})" class="flex-1 btn-gold py-2.5 rounded-xl font-black text-sm">🔍 Seviyeyi Göster</button>
+          </div>
+        `;
+        openModal('xrayModal');
+      }
     }
 
-    function revealXrayNextCard(playerNum) {
+    function confirmXrayReveal(playerNum) {
       const p = state.players[playerNum];
-      const nextCard = state.deck[state.round];
-      if (!nextCard || p.xrayLeft <= 0) { closeModal('xrayModal'); return; }
+      const nextIt = state.deck[state.round];
+      if (!nextIt || p.xrayLeft <= 0) { closeModal('xrayModal'); return; }
 
       pushHistory();
       FX.play('xray');
       p.xrayLeft = 0;
-
-      let tierBadge = '⚖️ ORTA / DENGELİ KART', tierColor = 'bg-amber-500/20 border-amber-400 text-amber-300';
-      if (nextCard.power >= 85) { tierBadge = '🌟 İYİ / GÜÇLÜ KART'; tierColor = 'bg-emerald-500/20 border-emerald-400 text-emerald-300'; }
-      else if (nextCard.power < 55) { tierBadge = '⚠️ KÖTÜ / ZAYIF KART'; tierColor = 'bg-rose-500/20 border-rose-400 text-rose-300'; }
-
-      addLog(`🔍 ${p.name}, Tur ${state.round + 1} için gizli Röntgen kullandı.`);
+      addLog(`🔍 ${p.name}, bir sonraki kart için Röntgen kullandı!`);
       syncStateOut();
 
+      const pw = Number(nextIt.power) || 70;
+      const tier = pw >= 84
+        ? { label: '🌟 ÇOK GÜÇLÜ (Yıldız Kart)', cls: 'text-emerald-300 border-emerald-500/50 bg-emerald-950/50' }
+        : pw >= 58
+          ? { label: '⚖️ ORTA SEVİYE (Dengeli Kart)', cls: 'text-amber-300 border-amber-500/50 bg-amber-950/50' }
+          : { label: '💀 ZAYIF / RİSKLİ KART', cls: 'text-rose-300 border-rose-500/50 bg-rose-950/50' };
+
       document.getElementById('xrayModalContent').innerHTML = `
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">TUR ${state.round + 1} KART SEVİYESİ</div>
-        <div class="w-full py-4 px-4 rounded-xl border text-lg font-black ${tierColor}">${tierBadge}</div>
-        <p class="text-xs text-slate-400">Sadece sen gördün! Kapatıp stratejini kurabilirsin.</p>
-        <button type="button" onclick="closeModal('xrayModal')" class="w-full btn-gold py-2.5 rounded-xl font-extrabold text-sm mt-1">Anladım, Kapat</button>
+        <div class="text-xs font-bold uppercase tracking-wider text-sky-400">TUR ${state.round + 1} RÖNTGEN SONUCU</div>
+        <div class="w-full rounded-xl p-4 border ${tier.cls}">
+          <div class="text-lg font-black">${tier.label}</div>
+          <div class="text-xs text-slate-300 mt-1">Alt Kategori: <strong>${nextIt.sub}</strong></div>
+        </div>
+        <p class="text-[11px] text-slate-400">Kartın adı gizli kalır; sadece güç seviyesini gördün.</p>
+        <button type="button" onclick="closeModal('xrayModal')" class="w-full btn-gold py-2.5 rounded-xl font-black text-sm mt-1">Anladım, Kapat</button>
       `;
+      openModal('xrayModal');
     }
 
     function useVeto(playerNum) {
-      if (!state.activeSettings.veto || state.finished || !state.revealed) { showToast('Yak sadece kart AÇIKKEN kullanılabilir!', 'warn'); return; }
+      if (!state.activeSettings.veto || state.finished || !state.revealed) return;
       if (isOnline() && playerNum !== state.myPlayerNum) return;
       const p = state.players[playerNum];
-      if (p.vetoLeft <= 0 || state.reserveDeck.length === 0) return;
+      if (p.vetoLeft <= 0 || p.items.length >= 5 || state.reserveDeck.length === 0) return;
 
-      cancelGavel(); pushHistory(); FX.play('burn');
-      p.vetoLeft = 0;
-      const burned = currentItem();
+      pushHistory();
+      FX.play('burn');
+      const burned = state.deck[state.round - 1];
       const replacement = state.reserveDeck.shift();
       state.deck[state.round - 1] = replacement;
+      p.vetoLeft = 0;
       state.auctionType = 'normal';
       state.modBids = { 1: 0, 2: 0 };
+      const freeTarget = getFreeClaimTarget();
+      const timedOn = !freeTarget && state.activeSettings.timed && state.activeSettings.tableType !== 'moderator' && state.activeSettings.bidStyle === 'live';
       state.live = {
-        highestBid: 0, highestBidder: 0,
-        deadline: state.activeSettings.timed ? Date.now() + state.activeSettings.timerSec * 1000 : 0
+        highestBid: 0,
+        highestBidder: 0,
+        deadline: timedOn ? Date.now() + state.activeSettings.timerSec * 1000 : 0
       };
-      state.blind = { phase: state.activeSettings.bidStyle === 'blind' ? 'p1_input' : 'idle', p1Bid: 0, p2Bid: 0, p1Locked: false, p2Locked: false, minBid: 0 };
+      state.blind = {
+        phase: (!freeTarget && state.activeSettings.tableType !== 'moderator' && state.activeSettings.bidStyle === 'blind')
+          ? (isOnline() ? 'online_input' : 'p1_input')
+          : 'idle',
+        p1Bid: 0, p2Bid: 0, p1Locked: false, p2Locked: false, minBid: 0
+      };
       resetDraftBids();
 
-      const flipInner = document.getElementById('flipCardInner');
-      flipInner.classList.remove('burn-anim'); void flipInner.offsetWidth; flipInner.classList.add('burn-anim');
-
+      const cardEl = document.getElementById('flipBackFace');
+      if (cardEl) {
+        cardEl.classList.remove('burn-anim');
+        void cardEl.offsetWidth;
+        cardEl.classList.add('burn-anim');
+      }
       addLog(`🔥 ${p.name}, "${burned.name}" kartını YAKTI! Yeni kart: "${replacement.name}".`);
+      showToast(`🔥 "${burned.name}" yakıldı! Yeni kart geldi.`, 'warn');
       syncStateOut();
     }
 
     // ---------------------------------------------------------
-    // 14. CANLI AÇIK ARTIRMA (DİREKT BİTME YOK — SERBEST ARTIRMA)
+    // 13. CANLI AÇIK ARTIRMA TASLAK & TEKLİF KONTROLLERİ
     // ---------------------------------------------------------
     function resetDraftBids() {
-      state.draftBids[1] = Math.min(state.players[1].money, 1);
-      state.draftBids[2] = Math.min(state.players[2].money, 1);
+      state.draftBids = {
+        1: Math.min(state.players[1].money, 1),
+        2: Math.min(state.players[2].money, 1)
+      };
     }
 
     function syncDraftBidsToMinimum() {
       const minNext = state.live.highestBid + 1;
       [1, 2].forEach(num => {
         const maxM = state.players[num].money;
-        if (state.draftBids[num] < minNext) {
-          state.draftBids[num] = Math.min(maxM, minNext);
-        }
-        if (state.draftBids[num] > maxM) state.draftBids[num] = maxM;
+        state.draftBids[num] = Math.min(maxM, Math.max(minNext, Number(state.draftBids[num]) || minNext));
       });
     }
 
-    function adjustLiveDraft(playerNum, delta) {
-      const maxM = state.players[playerNum].money;
-      const minNext = Math.min(maxM, state.live.highestBid + 1);
-      const next = Math.max(minNext, Math.min(maxM, (Number(state.draftBids[playerNum]) || 0) + delta));
-      state.draftBids[playerNum] = next;
+    function adjustLiveDraft(num, delta) {
+      const minNext = state.live.highestBid + 1;
+      const maxM = state.players[num].money;
+      const cur = Number(state.draftBids[num]) || minNext;
+      state.draftBids[num] = Math.max(Math.min(maxM, minNext), Math.min(maxM, cur + delta));
       FX.play('click');
       renderLiveAuctionControls();
     }
 
-    function setLiveDraftDirect(playerNum, val) {
-      const maxM = state.players[playerNum].money;
-      const parsed = Math.max(0, Math.min(maxM, parseInt(val, 10) || 0));
-      state.draftBids[playerNum] = parsed;
+    function setLiveDraftDirect(num, val) {
+      const minNext = state.live.highestBid + 1;
+      const maxM = state.players[num].money;
+      const parsed = Math.floor(Number(val) || minNext);
+      state.draftBids[num] = Math.max(Math.min(maxM, minNext), Math.min(maxM, parsed));
     }
 
-    function fillLiveLockAmount(playerNum) {
-      const opp = playerNum === 1 ? 2 : 1;
-      const lockCost = state.players[opp].money + 1;
-      if (state.players[playerNum].money >= lockCost) {
-        state.draftBids[playerNum] = lockCost;
-        FX.play('click');
-        renderLiveAuctionControls();
-        showToast(`Tutara ${lockCost}💰 yazıldı. Onaylamak için "Teklif Ver / Artır" butonuna bas.`, 'info');
-      }
+    function fillLiveLockAmount(num) {
+      const opp = num === 1 ? 2 : 1;
+      const lockCost = Math.min(state.players[num].money, state.players[opp].money + 1);
+      state.draftBids[num] = Math.max(state.live.highestBid + 1, lockCost);
+      FX.play('click');
+      renderLiveAuctionControls();
     }
 
     // TEKLİF VER / ARTIR — ASLA TURU OTOMATİK BİTİRMEZ!
@@ -2230,140 +2276,183 @@ KURALLAR:
     }
 
     // ---------------------------------------------------------
-    // 15. GİZLİ ZARF MODU (YEREL & ONLINE)
+    // 14. GİZLİ ZARF (BLIND) MODU (YEREL + ONLINE)
     // ---------------------------------------------------------
-    function renderBlindPanel() {
-      const box = document.getElementById('blindStepContent');
-      if (!state.revealed) {
-        box.innerHTML = `<p class="text-xs sm:text-sm text-slate-400">Önce yukarıdan sıradaki maddeyi açın.</p>`;
-        return;
-      }
-
-      const p1 = state.players[1], p2 = state.players[2];
-      const isRev = state.auctionType === 'reverse';
-
-      if (isOnline()) {
-        const me = state.myPlayerNum;
-        const myP = state.players[me];
-        const myLocked = me === 1 ? state.blind.p1Locked : state.blind.p2Locked;
-        const oppLocked = me === 1 ? state.blind.p2Locked : state.blind.p1Locked;
-
-        if (state.blind.phase === 'tie') {
-          const tied = state.blind.p1Bid;
-          box.innerHTML = `
-            <div class="px-3 py-1 rounded-full bg-rose-500/20 border border-rose-500/50 text-rose-300 text-xs font-extrabold">⚔️ EŞİTLİK! (${tied}💰 vs ${tied}💰)</div>
-            ${me === 1 ? `<div class="flex gap-2"><button type="button" onclick="startTieRebid()" class="btn-gold px-4 py-2 rounded-xl font-extrabold text-xs">⚔️ Tekrar Teklif</button><button type="button" onclick="resolveTieCoinFlip()" class="px-4 py-2 rounded-xl bg-purple-600 text-white font-extrabold text-xs">🪙 Yazı-Tura</button></div>` : `<p class="text-xs text-slate-400">Oda kurucusunun kararı bekleniyor...</p>`}
-          `;
-          return;
-        }
-
-        if (myLocked) {
-          box.innerHTML = `
-            <div class="text-emerald-300 font-extrabold text-sm">🔒 Teklifin kilitlendi!</div>
-            <p class="text-xs text-slate-400">${oppLocked ? 'Zarflar açılıyor...' : 'Rakibin teklifini kilitlemesi bekleniyor...'}</p>
-          `;
-          return;
-        }
-
-        const min = Math.min(state.blind.minBid, myP.money);
-        const val = Math.max(min, Math.min(myP.money, Number(state.draftBids[me]) || min));
-        state.draftBids[me] = val;
-
-        box.innerHTML = `
-          <div class="text-xs font-bold uppercase tracking-wider text-amber-300">${myP.name} GİZLİ TEKLİFİ ${isRev ? '(💣 KİTLE)' : ''} • Bütçe: ${myP.money}💰</div>
-          <div class="text-5xl font-black text-amber-400 tabular-nums">${val}</div>
-          <input type="range" min="${min}" max="${myP.money}" value="${val}" oninput="state.draftBids[${me}]=Number(this.value); renderBlindPanel();" class="w-full accent-amber-400" />
-          <button type="button" onclick="lockOnlineBlindBid(${me})" class="w-full btn-gold py-3 rounded-xl font-black text-sm">🔒 Teklifimi Kilitle</button>
-        `;
-        return;
-      }
-
-      // Yerel Elden Ele Gizli Zarf
-      if (state.blind.phase === 'p1_input') {
-        const min = Math.min(state.blind.minBid, p1.money);
-        const val = Math.max(min, Math.min(p1.money, state.blind.p1Bid));
-        state.blind.p1Bid = val;
-        box.innerHTML = `
-          <div class="text-xs font-bold uppercase text-emerald-400">${p1.name} GİZLİ TEKLİFİ • Bütçe: ${p1.money}💰</div>
-          <div class="text-5xl font-black text-amber-400 tabular-nums">${val}</div>
-          <input type="range" min="${min}" max="${p1.money}" value="${val}" oninput="state.blind.p1Bid=Number(this.value); renderBlindPanel();" class="w-full accent-emerald-400" />
-          <button type="button" onclick="state.blind.phase='p2_wait'; FX.play('click'); renderBlindPanel();" class="w-full btn-gold py-3 rounded-xl font-black text-sm">🔒 Teklifimi Kilitle</button>
-        `;
-      } else if (state.blind.phase === 'p2_wait') {
-        box.innerHTML = `
-          <h3 class="text-lg font-black text-white">📱 Telefonu ${p2.name} adlı oyuncuya ver</h3>
-          <button type="button" onclick="state.blind.phase='p2_input'; FX.play('click'); renderBlindPanel();" class="btn-ai px-6 py-3 rounded-xl font-black text-sm">Hazırım, Teklifimi Gireceğim</button>
-        `;
-      } else if (state.blind.phase === 'p2_input') {
-        const min = Math.min(state.blind.minBid, p2.money);
-        const val = Math.max(min, Math.min(p2.money, state.blind.p2Bid));
-        state.blind.p2Bid = val;
-        box.innerHTML = `
-          <div class="text-xs font-bold uppercase text-purple-400">${p2.name} GİZLİ TEKLİFİ • Bütçe: ${p2.money}💰</div>
-          <div class="text-5xl font-black text-amber-400 tabular-nums">${val}</div>
-          <input type="range" min="${min}" max="${p2.money}" value="${val}" oninput="state.blind.p2Bid=Number(this.value); renderBlindPanel();" class="w-full accent-purple-400" />
-          <button type="button" onclick="resolveBlindEnvelopes()" class="w-full btn-ai py-3 rounded-xl font-black text-sm">🔓 Kilitle ve Zarfları Aç!</button>
-        `;
-      } else if (state.blind.phase === 'tie') {
-        const tied = state.blind.p1Bid;
-        box.innerHTML = `
-          <div class="px-3 py-1 rounded-full bg-rose-500/20 border border-rose-500/50 text-rose-300 text-xs font-extrabold">⚔️ EŞİTLİK! (${tied}💰 vs ${tied}💰)</div>
-          <div class="flex gap-2">
-            <button type="button" onclick="startTieRebid()" class="btn-gold px-4 py-2 rounded-xl font-extrabold text-xs">⚔️ Tekrar Teklif</button>
-            <button type="button" onclick="resolveTieCoinFlip()" class="px-4 py-2 rounded-xl bg-purple-600 text-white font-extrabold text-xs">🪙 Yazı-Tura</button>
-          </div>
-        `;
-      }
-    }
-
-    function lockOnlineBlindBid(me) {
+    function adjustBlindDraft(num, delta) {
+      const maxM = state.players[num].money;
+      const minB = state.blind.minBid || 0;
+      const cur = Number(state.draftBids[num]) || 0;
+      state.draftBids[num] = Math.max(Math.min(maxM, minB), Math.min(maxM, cur + delta));
       FX.play('click');
-      const val = Number(state.draftBids[me]) || 0;
-      const updates = {};
-      updates[`blind/p${me}Bid`] = val;
-      updates[`blind/p${me}Locked`] = true;
-      fbDb.ref(`rooms/${state.roomCode}`).update(updates).then(() => {
-        // İki taraf da kilitlediyse Kurucu (1) sonucu işler
-        fbDb.ref(`rooms/${state.roomCode}/blind`).once('value', snap => {
-          const b = snap.val();
-          if (b && b.p1Locked && b.p2Locked && state.myPlayerNum === 1) {
-            state.blind = b;
-            resolveBlindEnvelopes();
-          }
-        });
-      });
+      renderBlindPanel();
     }
 
-    function resolveBlindEnvelopes() {
-      const b1 = state.blind.p1Bid, b2 = state.blind.p2Bid;
-      if (b1 > b2) {
-        pushHistory();
-        executeTransfer(1, b1, `(Gizli Zarf: ${b1} vs ${b2})`);
-      } else if (b2 > b1) {
-        pushHistory();
-        executeTransfer(2, b2, `(Gizli Zarf: ${b1} vs ${b2})`);
-      } else {
-        FX.play('burn');
-        state.blind.phase = 'tie';
+    function lockBlindBid(playerNum) {
+      if (!state.revealed || state.finished) return;
+      if (isOnline() && playerNum !== state.myPlayerNum) return;
+      const maxM = state.players[playerNum].money;
+      const amount = Math.max(0, Math.min(maxM, Math.floor(Number(state.draftBids[playerNum]) || 0)));
+
+      FX.play('bid');
+      if (isOnline()) {
+        if (playerNum === 1) {
+          state.blind.p1Bid = amount;
+          state.blind.p1Locked = true;
+        } else {
+          state.blind.p2Bid = amount;
+          state.blind.p2Locked = true;
+        }
         syncStateOut();
+        if (state.blind.p1Locked && state.blind.p2Locked && state.myPlayerNum === 1) {
+          setTimeout(resolveBlindBids, 450);
+        }
+      } else {
+        pushHistory();
+        if (playerNum === 1) {
+          state.blind.p1Bid = amount;
+          state.blind.p1Locked = true;
+          state.blind.phase = 'p2_wait';
+          state.draftBids[2] = Math.min(state.players[2].money, state.blind.minBid || 0);
+          renderArena();
+        } else {
+          state.blind.p2Bid = amount;
+          state.blind.p2Locked = true;
+          resolveBlindBids();
+        }
       }
     }
 
-    function startTieRebid() {
-      state.blind.minBid = state.blind.p1Bid;
-      state.blind.p1Locked = false; state.blind.p2Locked = false;
-      state.blind.phase = 'p1_input';
+    function openP2BlindInput() {
+      FX.play('click');
+      state.blind.phase = 'p2_input';
+      renderArena();
+    }
+
+    function resolveBlindBids() {
+      if (!state.revealed || state.finished) return;
+      const b1 = Number(state.blind.p1Bid) || 0;
+      const b2 = Number(state.blind.p2Bid) || 0;
+      if (b1 === b2) {
+        state.blind.phase = 'tie';
+        addLog(`⚖️ Gizli Zarf eşitliği! İki taraf da ${b1}💰 verdi.`);
+        syncStateOut();
+        return;
+      }
+      const winnerNum = b1 > b2 ? 1 : 2;
+      const winCost = b1 > b2 ? b1 : b2;
+      const lockKey = state.roundLockId;
+      if (resolvingRoundKey === lockKey) return;
+      resolvingRoundKey = lockKey;
+      executeTransfer(winnerNum, winCost, `(Gizli Zarf: ${b1}💰 vs ${b2}💰)`);
+    }
+
+    function restartBlindTie() {
+      FX.play('click');
+      const nextMin = (Number(state.blind.p1Bid) || 0) + 1;
+      state.blind = {
+        phase: isOnline() ? 'online_input' : 'p1_input',
+        p1Bid: 0, p2Bid: 0, p1Locked: false, p2Locked: false,
+        minBid: nextMin
+      };
+      state.draftBids[1] = Math.min(state.players[1].money, nextMin);
+      state.draftBids[2] = Math.min(state.players[2].money, nextMin);
       syncStateOut();
     }
 
     function resolveTieCoinFlip() {
       pushHistory();
       const w = Math.random() < 0.5 ? 1 : 2;
-      executeTransfer(w, state.blind.p1Bid, '(Eşitlik — Yazı-Tura)');
+      executeTransfer(w, Number(state.blind.p1Bid) || 0, '(Eşitlik — Yazı-Tura)');
+    }
+
+    function renderBlindPanel() {
+      const box = document.getElementById('blindStepContent');
+      if (!state.revealed) {
+        box.innerHTML = `<p class="text-xs text-slate-400">Gizli teklif vermek için önce yukarıdan kartı açın.</p>`;
+        return;
+      }
+
+      if (isOnline() && state.blind.p1Locked && state.blind.p2Locked && state.blind.phase !== 'tie' && state.myPlayerNum === 1) {
+        setTimeout(resolveBlindBids, 300);
+      }
+
+      const ph = state.blind.phase;
+      if (ph === 'tie') {
+        const canRaise = state.players[1].money > state.blind.p1Bid && state.players[2].money > state.blind.p2Bid;
+        box.innerHTML = `
+          <div class="text-amber-300 font-black text-base">⚖️ EŞİTLİK! (${state.blind.p1Bid}💰 vs ${state.blind.p2Bid}💰)</div>
+          <p class="text-xs text-slate-300">İki taraf da aynı teklifi kilitledi. Nasıl çözülsün?</p>
+          <div class="flex flex-wrap justify-center gap-2 w-full">
+            ${canRaise ? `<button type="button" onclick="restartBlindTie()" class="btn-gold px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm">📈 Tekrar Teklif (En Az ${state.blind.p1Bid + 1}💰)</button>` : ''}
+            <button type="button" onclick="resolveTieCoinFlip()" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs sm:text-sm">🪙 Yazı-Tura ile Karar Ver</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (isOnline()) {
+        const me = state.myPlayerNum;
+        const myLocked = me === 1 ? state.blind.p1Locked : state.blind.p2Locked;
+        const oppLocked = me === 1 ? state.blind.p2Locked : state.blind.p1Locked;
+        const p = state.players[me];
+        if (myLocked) {
+          box.innerHTML = `
+            <div class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-extrabold">🔒 Teklifin Kilitlendi!</div>
+            <p class="text-xs text-slate-300">${oppLocked ? 'İki taraf da kilitledi, zarflar açılıyor...' : 'Rakibin teklifini kilitlemesi bekleniyor...'}</p>
+          `;
+          return;
+        }
+        const val = Math.max(0, Math.min(p.money, Number(state.draftBids[me]) || 0));
+        state.draftBids[me] = val;
+        box.innerHTML = `
+          <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">✉️ ${p.name} — Gizli Teklifin (Bütçe: ${p.money}💰)</div>
+          <div class="flex items-center justify-center gap-3">
+            <button type="button" onclick="adjustBlindDraft(${me}, -1)" class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 font-black">-1</button>
+            <div class="text-4xl font-black text-amber-400 tabular-nums w-20">${val}</div>
+            <button type="button" onclick="adjustBlindDraft(${me}, 1)" class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 font-black">+1</button>
+          </div>
+          <div class="flex flex-wrap justify-center gap-1.5">
+            <button type="button" onclick="adjustBlindDraft(${me}, 2)" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold">+2</button>
+            <button type="button" onclick="adjustBlindDraft(${me}, 5)" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold">+5</button>
+            <button type="button" onclick="state.draftBids[${me}]=${p.money}; FX.play('click'); renderBlindPanel();" class="px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-extrabold">All-In</button>
+          </div>
+          <button type="button" onclick="lockBlindBid(${me})" class="w-full max-w-xs btn-gold py-3 rounded-xl font-black text-sm">🔒 Zarfı Kilitle (${val}💰)</button>
+        `;
+        return;
+      }
+
+      // Yerel Tek Telefon Gizli Zarf Akışı
+      if (ph === 'p2_wait') {
+        box.innerHTML = `
+          <div class="text-emerald-300 font-extrabold text-sm">🔒 ${state.players[1].name} zarfını kilitledi!</div>
+          <p class="text-xs text-slate-300">Şimdi telefonu <strong>${state.players[2].name}</strong> oyuncusuna ver.</p>
+          <button type="button" onclick="openP2BlindInput()" class="btn-gold px-6 py-3 rounded-xl font-black text-sm">📱 ${state.players[2].name} Hazır</button>
+        `;
+        return;
+      }
+
+      const activeNum = ph === 'p2_input' ? 2 : 1;
+      const p = state.players[activeNum];
+      const val = Math.max(0, Math.min(p.money, Number(state.draftBids[activeNum]) || 0));
+      state.draftBids[activeNum] = val;
+      box.innerHTML = `
+        <div class="text-xs font-extrabold uppercase tracking-wider ${activeNum === 1 ? 'text-emerald-400' : 'text-purple-400'}">✉️ ${p.name} — Gizli Teklifini Gir (Bütçe: ${p.money}💰)</div>
+        <div class="flex items-center justify-center gap-3">
+          <button type="button" onclick="adjustBlindDraft(${activeNum}, -1)" class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 font-black">-1</button>
+          <div class="text-4xl font-black text-amber-400 tabular-nums w-20">${val}</div>
+          <button type="button" onclick="adjustBlindDraft(${activeNum}, 1)" class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 font-black">+1</button>
+        </div>
+        <div class="flex flex-wrap justify-center gap-1.5">
+          <button type="button" onclick="adjustBlindDraft(${activeNum}, 2)" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold">+2</button>
+          <button type="button" onclick="adjustBlindDraft(${activeNum}, 5)" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold">+5</button>
+          <button type="button" onclick="state.draftBids[${activeNum}]=${p.money}; FX.play('click'); renderBlindPanel();" class="px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-extrabold">All-In</button>
+        </div>
+        <button type="button" onclick="lockBlindBid(${activeNum})" class="w-full max-w-xs btn-gold py-3 rounded-xl font-black text-sm">🔒 Zarfı Kilitle (${val}💰)</button>
+      `;
     }
 
     // ---------------------------------------------------------
-    // 16. MODERATÖRLÜ MASA & 3 SN ÇEKİÇ
+    // 15. MODERATÖRLÜ MASA & 3 SN ÇEKİÇ
     // ---------------------------------------------------------
     function adjustModBid(num, delta) {
       if (!state.revealed || state.finished) return;
@@ -2442,8 +2531,21 @@ KURALLAR:
     }
 
     // ---------------------------------------------------------
-    // 17. TRANSFER MOTORU + OTOMATİK 5-5 DOLDURMA
+    // 16. TRANSFER MOTORU + 5/5 SONRASI TEK TEK BEDAVA ALIM
     // ---------------------------------------------------------
+    function claimFreeItem(playerNum) {
+      const targetNum = (playerNum === 1 || playerNum === 2) ? playerNum : getFreeClaimTarget();
+      if (!targetNum || !state.revealed || state.finished) return;
+      if (isOnline() && targetNum !== state.myPlayerNum) return;
+      const lockKey = state.roundLockId;
+      if (resolvingRoundKey === lockKey) return;
+      resolvingRoundKey = lockKey;
+
+      pushHistory();
+      state.auctionType = 'normal';
+      executeTransfer(targetNum, 0, '(5/5 Bedava Alım)');
+    }
+
     function executeTransfer(payerNum, cost, note = '') {
       stopLiveTimer();
       FX.play('gavel');
@@ -2473,18 +2575,27 @@ KURALLAR:
 
       if ((p1Full && p2Full) || state.round >= state.maxRounds) {
         finishAuction();
-      } else {
-        state.round += 1;
-        state.roundLockId = `r${state.round}_${Date.now()}`;
-        resolvingRoundKey = null;
-        state.revealed = false;
-        state.auctionType = 'normal';
-        state.modBids = { 1: 0, 2: 0 };
-        state.live = { highestBid: 0, highestBidder: 0, deadline: 0 };
-        state.blind = { phase: 'idle', p1Bid: 0, p2Bid: 0, p1Locked: false, p2Locked: false, minBid: 0 };
-        resetDraftBids();
-        syncStateOut();
+        return;
       }
+
+      if ((p1Full && !p2Full) || (!p1Full && p2Full)) {
+        const fullP = p1Full ? state.players[1] : state.players[2];
+        const remP = p1Full ? state.players[2] : state.players[1];
+        if (fullP.items.length === 5 && remP.items.length < 5) {
+          showToast(`🎁 ${fullP.name} 5/5 oldu! Kalan kartları ${remP.name} tek tek bedavadan alacak.`, 'info');
+        }
+      }
+
+      state.round += 1;
+      state.roundLockId = `r${state.round}_${Date.now()}`;
+      resolvingRoundKey = null;
+      state.revealed = false;
+      state.auctionType = 'normal';
+      state.modBids = { 1: 0, 2: 0 };
+      state.live = { highestBid: 0, highestBidder: 0, deadline: 0 };
+      state.blind = { phase: 'idle', p1Bid: 0, p2Bid: 0, p1Locked: false, p2Locked: false, minBid: 0 };
+      resetDraftBids();
+      syncStateOut();
     }
 
     function finishAuction() {
@@ -2497,7 +2608,7 @@ KURALLAR:
     }
 
     // ---------------------------------------------------------
-    // 18. ARENA RENDER
+    // 17. ARENA RENDER
     // ---------------------------------------------------------
     function renderArena() {
       const online = isOnline();
@@ -2533,7 +2644,6 @@ KURALLAR:
       const freeTarget = getFreeClaimTarget();
       const fullPlayerNum = freeTarget ? (freeTarget === 1 ? 2 : 1) : 0;
 
-      // 5/5 dolu oyuncu bilgi şeridi
       const freeBanner = document.getElementById('freeClaimBanner');
       if (freeTarget && !state.finished) {
         freeBanner.textContent = `🏆 ${state.players[fullPlayerNum].name} 5/5 kadrosunu tamamladı! Kalan kartlar tek tek açılıp 0 Para (Bedava) ile ${state.players[freeTarget].name} oyuncusuna verilecek.`;
@@ -2546,6 +2656,7 @@ KURALLAR:
         const p = state.players[num];
         const opp = state.players[num === 1 ? 2 : 1];
         const isPlayerFull = p.items.length >= 5;
+
         document.getElementById(`arenaP${num}Name`).textContent = p.name;
         document.getElementById(`p${num}YouTag`).classList.toggle('hidden', !(online && state.myPlayerNum === num));
         document.getElementById(`p${num}FullTag`).classList.toggle('hidden', !isPlayerFull);
@@ -2568,7 +2679,6 @@ KURALLAR:
           ? `<span class="text-xs text-slate-500 italic">Henüz madde alınmadı...</span>`
           : p.items.map(it => `<span class="px-2 py-0.5 rounded-lg border text-[11px] font-semibold ${chipBg}">${it.name} <span class="text-amber-300">(${it.cost}💰)</span></span>`).join('');
 
-        // Moderatör paneli değerleri
         document.getElementById(`bidP${num}Label`).textContent = `${p.name} Teklifi`;
         document.getElementById(`bidP${num}Value`).textContent = state.modBids[num];
         const modLockBtn = document.getElementById(`p${num}ModLockShortcut`);
@@ -2600,21 +2710,18 @@ KURALLAR:
             : 'Teklifler açık — istediğin kadar artırabilir veya çekilebilirsin.');
       } else {
         flipInner.classList.remove('is-flipped');
-        flipBack.classList.remove('reverse-mode');
-        const revealBtn = document.getElementById('revealCardBtn');
-        const canReveal = !online || state.myPlayerNum === 1 || (freeTarget && state.myPlayerNum === freeTarget);
-        revealBtn.classList.toggle('hidden', !canReveal);
-        document.getElementById('closedCardHint').textContent = canReveal
-          ? 'Kimse sırada ne geldiğini bilmiyor. Açmak için butona dokunun.'
-          : 'Sıradaki maddenin açılması bekleniyor...';
+        document.getElementById('closedCardHint').textContent = freeTarget
+          ? `${state.players[freeTarget].name} için sıradaki bedava kart kapalı. Açmak için dokunun.`
+          : 'Kimse sırada ne geldiğini bilmiyor. Açmak için butona dokunun.';
       }
 
-      // Karşıya Kitle Anahtarı (5/5 dolu oyuncu varsa gizlenir)
+      // Karşıya Kitle Anahtarı
+      const isFreeClaimMode = freeTarget !== 0;
       const swBox = document.getElementById('auctionTypeSwitchBox');
-      const showSw = !freeTarget && state.activeSettings.reverse && state.revealed && (!online || state.myPlayerNum === 1);
+      const showSw = !isFreeClaimMode && state.activeSettings.reverse && state.revealed && (!online || state.myPlayerNum === 1);
       swBox.classList.toggle('hidden', !showSw);
       swBox.classList.toggle('flex', showSw);
-      document.getElementById('reverseBanner').classList.toggle('hidden', !isRev || !!freeTarget);
+      document.getElementById('reverseBanner').classList.toggle('hidden', !isRev || isFreeClaimMode);
 
       const tNorm = document.getElementById('typeNormalBtn');
       const tRev = document.getElementById('typeReverseBtn');
@@ -2632,21 +2739,17 @@ KURALLAR:
       blindPanel.classList.add('hidden'); blindPanel.classList.remove('flex');
       modPanel.classList.add('hidden'); modPanel.classList.remove('grid');
 
-      if (freeTarget) {
+      if (isFreeClaimMode) {
         if (state.revealed) {
           freePanel.classList.remove('hidden'); freePanel.classList.add('flex');
-          const targetName = state.players[freeTarget].name;
-          const canClickFree = !online || state.myPlayerNum === freeTarget || state.myPlayerNum === 1;
-          const hasVeto = state.activeSettings.veto && state.players[freeTarget].vetoLeft > 0 && state.reserveDeck.length > 0;
-          document.getElementById('freeClaimSubtext').textContent = hasVeto
-            ? `İstersen yukarıdaki 🔥 Yak butonunu kullanıp kartı değiştirebilir veya doğrudan bedavadan alabilirsin.`
-            : `${state.players[fullPlayerNum].name} 5/5 dolu olduğu için bu kart sadece ${targetName} oyuncusuna geçer.`;
-          const freeBtn = document.getElementById('freeClaimBtn');
-          const waitTxt = document.getElementById('freeClaimWaitText');
-          freeBtn.classList.toggle('hidden', !canClickFree);
-          waitTxt.classList.toggle('hidden', canClickFree);
-          document.getElementById('freeClaimBtnText').textContent = `${targetName} — Bedavadan Al (0 Para)`;
-          waitTxt.textContent = `⏳ ${targetName} kartı bedavadan alıyor...`;
+          const remP = state.players[freeTarget];
+          const canClick = !online || state.myPlayerNum === freeTarget;
+          const btn = document.getElementById('freeClaimBtn');
+          btn.disabled = !canClick;
+          btn.onclick = () => claimFreeItem(freeTarget);
+          document.getElementById('freeClaimBtnText').textContent = canClick
+            ? `${remP.name} — Bedavadan Al (0 Para)`
+            : `${remP.name} adlı oyuncunun alması bekleniyor...`;
         }
       } else if (state.activeSettings.tableType === 'moderator') {
         modPanel.classList.remove('hidden'); modPanel.classList.add('grid');
@@ -2662,6 +2765,102 @@ KURALLAR:
           renderLiveAuctionControls();
           startLiveTimerLoop();
         }
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 18. YAPAY ZEKA KATEGORİ / MADDE ÜRETİCİ
+    // ---------------------------------------------------------
+    function buildTrackPrompt(topic) {
+      return `Sen "Müzayede Arenası" 5v5 kör açık artırma oyunu için gerçekçi, eğlenceli ve Türkçe kulvar listesi hazırlayan bir içerik üreticisisin.
+KONU / KULVAR: "${topic}"
+
+Bu konuyla birebir ilgili, gerçek ve bilinen TAM 12 ADET madde üret (10 ana tur + 2 yedek kart):
+- 4 tanesi çok güçlü / efsane seçenek olsun (power: 88-98 arası)
+- 5 tanesi orta / iyi seçenek olsun (power: 62-84 arası)
+- 3 tanesi zayıf, riskli veya trol (Karşıya Kitle'ye uygun) seçenek olsun (power: 25-52 arası)
+- Maddeler tekrarsız, kısa ve net olsun.
+
+SADECE şu JSON formatında yanıt ver:
+{
+  "icon": "🎯",
+  "items": [
+    { "name": "Gerçek Madde 1", "power": 96 }
+  ]
+}`;
+    }
+
+    async function handleAIGenerateTrack() {
+      const topic = document.getElementById('customTopicInput').value.trim();
+      if (!topic) {
+        showToast('Önce bir kategori / kulvar başlığı yaz.', 'warn');
+        return;
+      }
+
+      FX.play('click');
+      const btn = document.getElementById('aiGenerateTrackBtn');
+      const btnText = document.getElementById('aiGenBtnText');
+      const fbBox = document.getElementById('aiTrackFallbackBox');
+      const errEl = document.getElementById('aiTrackErrorReason');
+
+      btn.disabled = true;
+      btnText.textContent = 'Üretiliyor...';
+      fbBox.classList.add('hidden');
+      fbBox.classList.remove('flex');
+
+      const schema = {
+        type: 'OBJECT',
+        properties: {
+          icon: { type: 'STRING' },
+          items: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                name: { type: 'STRING' },
+                power: { type: 'INTEGER' }
+              },
+              required: ['name', 'power']
+            }
+          }
+        },
+        required: ['items']
+      };
+
+      try {
+        const res = await callGeminiJSON(
+          buildTrackPrompt(topic),
+          schema,
+          'Sen 5v5 kör açık artırma oyunu için gerçekçi Türkçe madde listesi üreten bir asistansın. Sadece geçerli JSON döndür.'
+        );
+
+        const rawItems = Array.isArray(res && res.items) ? res.items : [];
+        const cleanItems = rawItems
+          .map(it => ({
+            name: String((it && it.name) || '').trim(),
+            power: Math.max(20, Math.min(99, Math.round(Number(it && it.power) || 70)))
+          }))
+          .filter(it => it.name.length > 0);
+
+        if (cleanItems.length < 10) {
+          throw new Error('Yapay zeka yeterli sayıda madde döndürmedi');
+        }
+
+        lastAiPowerMap = {};
+        cleanItems.forEach(it => { lastAiPowerMap[it.name.toLowerCase()] = it.power; });
+        lastAiTrackMeta = { icon: (res && res.icon) ? String(res.icon).slice(0, 4) : '🤖', isAi: true };
+
+        document.getElementById('customItemsTextarea').value = cleanItems.map(it => it.name).join(', ');
+        FX.play('fanfare');
+        showToast(`🤖 "${topic}" için ${cleanItems.length} madde üretildi! Kaydet butonuna basabilirsin.`, 'success');
+      } catch (err) {
+        errEl.textContent = `Canlı AI yanıt vermedi (${err.message}). Aşağıdaki promptu kopyalayıp Gemini'ye sorabilir veya maddeleri elle yazabilirsin.`;
+        fbBox.classList.remove('hidden');
+        fbBox.classList.add('flex');
+        showToast(`AI kategori hatası: ${err.message}`, 'warn');
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = 'Yapay Zeka ile 12 Madde Üret';
       }
     }
 
@@ -2704,7 +2903,9 @@ KESİN KURAL: KALAN PARANIN PUANLAMAYA HİÇBİR ETKİSİ YOKTUR. Yalnızca 5'li
 1. Oyuncu (${state.players[1].name}): ${p1List}
 2. Oyuncu (${state.players[2].name}): ${p2List}
 
-İki kadroyu 100 üzerinden puanla (p1Score, p2Score), persona üslubuyla Türkçe yorumla (p1Comment, p2Comment), kazananı (winner) ve tek cümlelik özet (shortSummary) yaz.`;
+SADECE şu JSON formatında yanıt ver:
+{ "p1Score": 85, "p2Score": 78, "winner": "1", "p1Comment": "...", "p2Comment": "...", "verdict": "Tek cümlelik özet" }
+("winner" değeri "1", "2" veya "draw" olsun.)`;
     }
 
     function buildLocalFallbackJury() {
@@ -2730,16 +2931,25 @@ KESİN KURAL: KALAN PARANIN PUANLAMAYA HİÇBİR ETKİSİ YOKTUR. Yalnızca 5'li
         type: 'OBJECT',
         properties: {
           p1Score: { type: 'INTEGER' }, p2Score: { type: 'INTEGER' }, winner: { type: 'STRING' },
-          p1Comment: { type: 'STRING' }, p2Comment: { type: 'STRING' }, shortSummary: { type: 'STRING' }
+          p1Comment: { type: 'STRING' }, p2Comment: { type: 'STRING' }, verdict: { type: 'STRING' }
         },
-        required: ['p1Score', 'p2Score', 'winner', 'p1Comment', 'p2Comment', 'shortSummary']
+        required: ['p1Score', 'p2Score', 'winner', 'p1Comment', 'p2Comment', 'verdict']
       };
 
       try {
-        const res = await callGeminiJSON(buildJuryPrompt(), schema);
-        state.lastJuryResult = res;
+        const res = await callGeminiJSON(buildJuryPrompt(), schema, 'Sen 5v5 kör açık artırma oyununun Türkçe Yapay Zeka Jürisisin. Sadece geçerli JSON döndür.');
+        const normalizedWinner = res.winner === '1' ? state.players[1].name : res.winner === '2' ? state.players[2].name : res.winner === 'draw' ? 'Berabere' : String(res.winner || 'Berabere');
+        const finalRes = {
+          p1Score: Number(res.p1Score) || 75,
+          p2Score: Number(res.p2Score) || 75,
+          winner: normalizedWinner,
+          p1Comment: res.p1Comment || '',
+          p2Comment: res.p2Comment || '',
+          shortSummary: res.verdict || res.shortSummary || ''
+        };
+        state.lastJuryResult = finalRes;
         syncStateOut();
-        renderJuryResult(res);
+        renderJuryResult(finalRes);
         FX.play('fanfare');
       } catch (err) {
         const fb = buildLocalFallbackJury();
@@ -2842,7 +3052,11 @@ KESİN KURAL: KALAN PARANIN PUANLAMAYA HİÇBİR ETKİSİ YOKTUR. Yalnızca 5'li
       const k = document.getElementById('apiKeyInput').value.trim();
       const p = document.getElementById('proxyUrlInput').value.trim();
       if (k) SafeStorage.set(STORAGE_API_KEY, k); else SafeStorage.remove(STORAGE_API_KEY);
-      if (p) SafeStorage.set(STORAGE_PROXY_KEY, p); else SafeStorage.remove(STORAGE_PROXY_KEY);
+      SafeStorage.set(STORAGE_PROXY_KEY, p);
+      const pill = document.getElementById('lobbyAiStatusPill');
+      if (pill) {
+        pill.textContent = p ? '🟢 AI Worker Hazır' : (k ? '🟢 Kişisel API Hazır' : '⚪ Yerel Mod');
+      }
       showToast('Ayarlar kaydedildi!', 'success');
       closeModal('settingsModal');
       renderLobby();
@@ -2878,7 +3092,6 @@ KESİN KURAL: KALAN PARANIN PUANLAMAYA HİÇBİR ETKİSİ YOKTUR. Yalnızca 5'li
     document.getElementById('endBackLobbyBtn').addEventListener('click', () => { FX.play('click'); switchScreen('lobby'); });
     document.getElementById('undoBtn').addEventListener('click', undoLastAction);
     document.getElementById('revealCardBtn').addEventListener('click', revealCard);
-    document.getElementById('freeClaimBtn').addEventListener('click', claimFreeItem);
 
     document.getElementById('aiGenerateTrackBtn').addEventListener('click', handleAIGenerateTrack);
     document.getElementById('saveManualTrackBtn').addEventListener('click', handleSaveManualTrack);
