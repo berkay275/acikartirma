@@ -157,6 +157,14 @@
       animation: gavelDrop 0.4s ease;
     }
 
+    @keyframes drawerSlideUp {
+      0% { opacity: 0; transform: translateY(28px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .anim-drawer {
+      animation: drawerSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     /* Kaydırma çubuğu inceltme */
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
@@ -174,8 +182,8 @@
        ========================================================= -->
   <div class="max-w-6xl mx-auto px-3 sm:px-5 py-3 sm:py-5 flex flex-col gap-4 min-h-screen">
 
-    <!-- ÜST BAŞLIK (HEADER) -->
-    <header class="panel-card rounded-2xl px-3.5 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2.5">
+    <!-- ÜST BAŞLIK (HEADER) — Mobilde oyun başlayınca yer açmak için gizlenir -->
+    <header id="mainHeader" class="panel-card rounded-2xl px-3.5 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" onclick="confirmReturnLobby()">
         <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 flex items-center justify-center text-xl sm:text-2xl shadow-lg shadow-amber-500/25 shrink-0">
           🔨
@@ -329,37 +337,74 @@
     <!-- =========================================================
          EKRAN 2: MÜZAYEDE ARENASI
          ========================================================= -->
-    <main id="arenaScreen" class="hidden flex-col gap-3.5 pb-10">
+    <main id="arenaScreen" class="hidden flex-col gap-2 sm:gap-3.5 pb-6 sm:pb-10">
 
-      <!-- Arena Bilgi Barı -->
-      <section class="panel-card rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5 sm:gap-2">
-          <button type="button" onclick="confirmReturnLobby()" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 text-xs font-bold text-slate-200 transition">
-            ⬅️ Lobi
+      <!-- Arena Bilgi Barı (Mobilde tek ekrana sığması için kompakt) -->
+      <section class="panel-card rounded-2xl px-2.5 sm:px-3.5 py-2 sm:py-2.5 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
+        <div class="flex items-center gap-1 sm:gap-2">
+          <button type="button" onclick="confirmReturnLobby()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 text-[11px] sm:text-xs font-bold text-slate-200 transition">
+            ⬅️ <span class="hidden sm:inline">Lobi</span>
           </button>
-          <button id="undoBtn" type="button" onclick="undoLastAction()" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-sky-400 text-xs font-bold text-slate-200 disabled:opacity-35 transition" disabled>
-            ↩️ Geri Al
+          <button id="undoBtn" type="button" onclick="undoLastAction()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-sky-400 text-[11px] sm:text-xs font-bold text-slate-200 disabled:opacity-35 transition" disabled>
+            ↩️ <span class="hidden sm:inline">Geri Al</span>
           </button>
-          <button type="button" onclick="openNextMatchModal()" class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 hover:bg-amber-500/25 text-xs font-extrabold text-amber-300 transition">
-            🎯 Kulvar
+          <button type="button" onclick="openNextMatchModal()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 hover:bg-amber-500/25 text-[11px] sm:text-xs font-extrabold text-amber-300 transition">
+            🎯 <span class="hidden sm:inline">Kulvar</span>
+          </button>
+          <button type="button" onclick="openSettingsModal()" class="lg:hidden px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 text-[11px] font-bold text-slate-200 transition" title="Ayarlar">
+            ⚙️
           </button>
         </div>
 
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <button id="arenaSeriesBtn" type="button" class="px-3 py-1.5 rounded-full bg-purple-500/15 border border-purple-500/45 hover:bg-purple-500/25 text-purple-200 text-xs font-extrabold flex items-center gap-1.5 transition">
+        <div class="flex flex-wrap items-center gap-1 sm:gap-2">
+          <button id="arenaSeriesBtn" type="button" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-purple-500/15 border border-purple-500/45 hover:bg-purple-500/25 text-purple-200 text-[11px] sm:text-xs font-extrabold flex items-center gap-1 transition">
             <span>🏆</span>
             <span id="arenaSeriesText">0 - 0</span>
           </button>
-          <span id="onlineRoomPill" class="hidden px-3 py-1.5 rounded-full bg-sky-500/15 border border-sky-500/45 text-sky-300 text-xs font-extrabold cursor-pointer" onclick="copyRoomLink()">
+          <span id="onlineRoomPill" class="hidden px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-sky-500/15 border border-sky-500/45 text-sky-300 text-[11px] sm:text-xs font-extrabold cursor-pointer" onclick="copyRoomLink()">
             🌐 Oda: ----
           </span>
-          <span id="roundBadge" class="px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-extrabold">
+          <span id="roundBadge" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[11px] sm:text-xs font-extrabold">
             Tur 1 / 10
           </span>
-          <span id="activeTrackBadge" class="px-3 py-1.5 rounded-full bg-slate-900 border border-slate-700 text-slate-200 text-xs font-bold max-w-[180px] sm:max-w-xs truncate">
+          <span id="activeTrackBadge" class="hidden sm:inline-block px-3 py-1.5 rounded-full bg-slate-900 border border-slate-700 text-slate-200 text-xs font-bold max-w-[180px] sm:max-w-xs truncate">
             Rastgele Kulvar
           </span>
         </div>
+      </section>
+
+      <!-- MOBİL CANLI BÜTÇE ŞERİDİ (Sadece telefonda görünür — dokununca Kadrolar & Akış çekmecesini açar) -->
+      <section id="mobilePlayersBar" class="lg:hidden">
+        <button type="button" onclick="openMobileDrawer('squads')" class="w-full panel-card rounded-2xl p-2 flex flex-col gap-1.5 active:scale-[0.99] transition text-left">
+          <div class="grid grid-cols-2 gap-2">
+            <!-- Mobil P1 Özet -->
+            <div id="mobP1Chip" class="rounded-xl px-2.5 py-1.5 bg-slate-950/85 border border-emerald-500/35 flex items-center justify-between gap-1.5 transition">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                  <span id="mobP1Name" class="text-[11px] font-black text-emerald-300 truncate">1. Oyuncu</span>
+                </div>
+                <div id="mobP1Meta" class="text-[10px] font-bold text-slate-400 mt-0.5">0/5 • 🔍1 🔥1 💣1</div>
+              </div>
+              <div id="mobP1Money" class="text-sm font-black text-amber-300 tabular-nums shrink-0">20💰</div>
+            </div>
+            <!-- Mobil P2 Özet -->
+            <div id="mobP2Chip" class="rounded-xl px-2.5 py-1.5 bg-slate-950/85 border border-purple-500/35 flex items-center justify-between gap-1.5 transition">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1">
+                  <span class="w-2 h-2 rounded-full bg-purple-400 shrink-0"></span>
+                  <span id="mobP2Name" class="text-[11px] font-black text-purple-300 truncate">2. Oyuncu</span>
+                </div>
+                <div id="mobP2Meta" class="text-[10px] font-bold text-slate-400 mt-0.5">0/5 • 🔍1 🔥1 💣1</div>
+              </div>
+              <div id="mobP2Money" class="text-sm font-black text-amber-300 tabular-nums shrink-0">20💰</div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between px-1 text-[10px] font-bold text-slate-400">
+            <span id="mobTrackMini" class="truncate max-w-[56%] text-slate-300">🎲 Rastgele Kulvar</span>
+            <span class="text-amber-300 font-extrabold shrink-0">👥 Kadrolar &amp; Akış ▲</span>
+          </div>
+        </button>
       </section>
 
       <!-- Online Bekleme Paneli -->
@@ -381,8 +426,8 @@
       <!-- Aktif Oyun Sahnesi -->
       <div id="activeArenaGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
 
-        <!-- 1. OYUNCU PANELİ (SOL) -->
-        <section id="p1CardPanel" class="lg:col-span-3 panel-card rounded-2xl p-3.5 sm:p-4 flex flex-col gap-3 border-emerald-500/35 order-2 lg:order-1 transition">
+        <!-- 1. OYUNCU PANELİ (SOL — Mobilde oyun sürerken çekmecede açılır, bitince görünür) -->
+        <section id="p1CardPanel" class="hidden lg:flex lg:col-span-3 panel-card rounded-2xl p-3.5 sm:p-4 flex-col gap-3 border-emerald-500/35 order-2 lg:order-1 transition">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
@@ -417,104 +462,104 @@
         </section>
 
         <!-- ORTA MÜZAYEDE SAHNESİ -->
-        <section class="lg:col-span-6 flex flex-col gap-3.5 order-1 lg:order-2">
+        <section class="lg:col-span-6 flex flex-col gap-2.5 sm:gap-3.5 order-1 lg:order-2">
 
           <!-- Şu Anki Kart / Sahne -->
-          <div id="auctionStageCard" class="hero-stage rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span id="stageModeBadge" class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/45 text-amber-200 text-[10px] font-black uppercase tracking-wider">
+          <div id="auctionStageCard" class="hero-stage rounded-2xl p-3 sm:p-5 flex flex-col gap-2 sm:gap-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <span id="stageModeBadge" class="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-amber-500/20 border border-amber-400/45 text-amber-200 text-[10px] font-black uppercase tracking-wider">
                   Sıralı Açık Artırma
                 </span>
-                <span id="stageStarterBadge" class="px-2.5 py-1 rounded-full bg-slate-900/90 border border-slate-700 text-slate-300 text-[10px] font-bold">
+                <span id="stageStarterBadge" class="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-slate-900/90 border border-slate-700 text-slate-300 text-[10px] font-bold">
                   Açılış: 1. Oyuncu
                 </span>
               </div>
-              <div class="flex items-center gap-2">
-                <span id="reserveCountBadge" class="text-[11px] font-bold text-slate-400">Yedek: 2</span>
-                <span id="liveTimerBadge" class="hidden px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-500/50 text-rose-200 text-xs font-black tabular-nums">
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <span id="reserveCountBadge" class="text-[10px] sm:text-[11px] font-bold text-slate-400">Yedek: 2</span>
+                <span id="liveTimerBadge" class="hidden px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-rose-500/20 border border-rose-500/50 text-rose-200 text-[11px] sm:text-xs font-black tabular-nums">
                   ⏱️ 20s
                 </span>
               </div>
             </div>
 
             <!-- Kart Görseli / Gizli Kart -->
-            <div id="lotRevealBox" class="rounded-2xl p-4 sm:p-5 bg-slate-950/75 border border-slate-700/80 text-center flex flex-col items-center gap-2">
-              <div id="gavelIcon" class="text-3xl sm:text-4xl">💎</div>
-              <div id="lotCategoryTag" class="text-[11px] font-extrabold uppercase tracking-widest text-amber-400">Kategori</div>
-              <h2 id="lotTitleText" class="text-xl sm:text-3xl font-black text-white tracking-tight">Müzayede Başlıyor</h2>
-              <p id="lotSubtitleText" class="text-xs sm:text-sm text-slate-300 max-w-md"></p>
+            <div id="lotRevealBox" class="rounded-2xl p-3 sm:p-5 bg-slate-950/75 border border-slate-700/80 text-center flex flex-col items-center gap-1 sm:gap-2">
+              <div id="gavelIcon" class="text-2xl sm:text-4xl leading-none">💎</div>
+              <div id="lotCategoryTag" class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-widest text-amber-400">Kategori</div>
+              <h2 id="lotTitleText" class="text-lg sm:text-3xl font-black text-white tracking-tight leading-tight">Müzayede Başlıyor</h2>
+              <p id="lotSubtitleText" class="text-[11px] sm:text-sm text-slate-300 max-w-md leading-snug"></p>
 
               <!-- X-Ray İpucu Alanı -->
-              <div id="xrayRevealBox" class="hidden mt-1.5 px-3.5 py-2 rounded-xl bg-sky-950/60 border border-sky-400/50 text-sky-200 text-xs font-bold"></div>
+              <div id="xrayRevealBox" class="hidden mt-1 px-3 py-1.5 rounded-xl bg-sky-950/60 border border-sky-400/50 text-sky-200 text-[11px] sm:text-xs font-bold"></div>
             </div>
 
             <!-- Canlı Teklif Durumu (Açık Artırma Modu) -->
-            <div id="liveStatusBar" class="rounded-xl p-3 bg-slate-900/85 border border-slate-700/80 grid grid-cols-3 gap-2 text-center items-center">
+            <div id="liveStatusBar" class="rounded-xl p-2 sm:p-3 bg-slate-900/85 border border-slate-700/80 grid grid-cols-3 gap-1.5 sm:gap-2 text-center items-center">
               <div>
-                <div id="highestBidLabel" class="text-[10px] font-bold uppercase text-slate-400">En Yüksek Teklif</div>
-                <div id="highestBidText" class="text-lg sm:text-xl font-black text-amber-300 tabular-nums">—</div>
+                <div id="highestBidLabel" class="text-[9px] sm:text-[10px] font-bold uppercase text-slate-400">En Yüksek</div>
+                <div id="highestBidText" class="text-base sm:text-xl font-black text-amber-300 tabular-nums">—</div>
               </div>
               <div class="border-x border-slate-700/80 px-1">
-                <div id="highestBidderLabel" class="text-[10px] font-bold uppercase text-slate-400">Lider</div>
-                <div id="highestBidderText" class="text-xs sm:text-sm font-extrabold text-white truncate">Henüz Yok</div>
+                <div id="highestBidderLabel" class="text-[9px] sm:text-[10px] font-bold uppercase text-slate-400">Lider</div>
+                <div id="highestBidderText" class="text-[11px] sm:text-sm font-extrabold text-white truncate">Henüz Yok</div>
               </div>
               <div>
-                <div class="text-[10px] font-bold uppercase text-slate-400">Hamle Sırası</div>
-                <div id="currentTurnText" class="text-xs sm:text-sm font-black text-emerald-300 truncate">1. Oyuncu</div>
+                <div class="text-[9px] sm:text-[10px] font-bold uppercase text-slate-400">Hamle Sırası</div>
+                <div id="currentTurnText" class="text-[11px] sm:text-sm font-black text-emerald-300 truncate">1. Oyuncu</div>
               </div>
             </div>
 
             <!-- AKSİYON ALANI: SIRALI / CANLI MOD -->
-            <div id="liveActionPanel" class="flex flex-col gap-2.5">
+            <div id="liveActionPanel" class="flex flex-col gap-2">
               <!-- Açık Kart Değilse Aç Butonu -->
-              <button id="revealCardBtn" type="button" onclick="revealCurrentCard()" class="hidden btn-gold w-full py-3.5 rounded-xl font-black text-sm sm:text-base">
+              <button id="revealCardBtn" type="button" onclick="revealCurrentCard()" class="hidden btn-gold w-full py-3 rounded-xl font-black text-sm sm:text-base">
                 🃏 Yeni Kartı Aç
               </button>
 
               <!-- Zorunlu Bilgi Bandı -->
-              <div id="turnRuleNotice" class="rounded-xl px-3 py-2 bg-amber-500/10 border border-amber-500/35 text-[11px] sm:text-xs font-bold text-amber-200 text-center"></div>
+              <div id="turnRuleNotice" class="rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 bg-amber-500/10 border border-amber-500/35 text-[10px] sm:text-xs font-bold text-amber-200 text-center leading-snug"></div>
 
               <!-- Teklif Seçici -->
-              <div id="liveBidControls" class="flex flex-col gap-2.5">
+              <div id="liveBidControls" class="flex flex-col gap-2">
                 <div class="flex items-center gap-2">
-                  <button type="button" onclick="adjustLiveDraft(-1)" class="w-11 h-11 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 text-lg font-black text-white shrink-0">−</button>
-                  <div class="flex-1 rounded-xl bg-slate-950 border border-amber-500/45 py-2 text-center">
-                    <div id="liveDraftLabel" class="text-[10px] text-slate-400 font-bold uppercase">Teklif / Kitleme Miktarı</div>
-                    <div id="liveDraftValue" class="text-xl font-black text-amber-300 tabular-nums">1💰</div>
+                  <button type="button" onclick="adjustLiveDraft(-1)" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 text-lg font-black text-white shrink-0">−</button>
+                  <div class="flex-1 rounded-xl bg-slate-950 border border-amber-500/45 py-1.5 sm:py-2 text-center">
+                    <div id="liveDraftLabel" class="text-[9px] sm:text-[10px] text-slate-400 font-bold uppercase">Teklif / Kitleme Miktarı</div>
+                    <div id="liveDraftValue" class="text-lg sm:text-xl font-black text-amber-300 tabular-nums leading-tight">1💰</div>
                   </div>
-                  <button type="button" onclick="adjustLiveDraft(1)" class="w-11 h-11 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 text-lg font-black text-white shrink-0">+</button>
+                  <button type="button" onclick="adjustLiveDraft(1)" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 text-lg font-black text-white shrink-0">+</button>
                 </div>
 
                 <!-- Hızlı Artırma Butonları -->
                 <div id="quickBidRow" class="grid grid-cols-4 gap-1.5">
-                  <button type="button" onclick="setLiveDraftQuick('min')" class="py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-400 text-xs font-extrabold text-amber-200">Min</button>
-                  <button type="button" onclick="adjustLiveDraft(2)" class="py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-400 text-xs font-extrabold text-slate-200">+2</button>
-                  <button type="button" onclick="adjustLiveDraft(4)" class="py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-400 text-xs font-extrabold text-slate-200">+4</button>
-                  <button type="button" onclick="setLiveDraftQuick('max')" class="py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-400 text-xs font-extrabold text-rose-300">All-in</button>
+                  <button type="button" onclick="setLiveDraftQuick('min')" class="py-1.5 sm:py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-400 text-[11px] sm:text-xs font-extrabold text-amber-200">Min</button>
+                  <button type="button" onclick="adjustLiveDraft(2)" class="py-1.5 sm:py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-400 text-[11px] sm:text-xs font-extrabold text-slate-200">+2</button>
+                  <button type="button" onclick="adjustLiveDraft(4)" class="py-1.5 sm:py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-400 text-[11px] sm:text-xs font-extrabold text-slate-200">+4</button>
+                  <button type="button" onclick="setLiveDraftQuick('max')" class="py-1.5 sm:py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-400 text-[11px] sm:text-xs font-extrabold text-rose-300">All-in</button>
                 </div>
 
-                <!-- Ana Teklif ve Pas Butonları -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <button id="submitLiveBidBtn" type="button" onclick="submitLiveBid()" class="btn-gold py-3 rounded-xl font-black text-sm flex items-center justify-center gap-1.5">
+                <!-- Ana Teklif ve Pas Butonları (Mobilde de yan yana tek satır!) -->
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="submitLiveBidBtn" type="button" onclick="submitLiveBid()" class="btn-gold py-2.5 sm:py-3 px-2 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-1">
                     <span>💰</span> Teklif Ver
                   </button>
-                  <button id="livePassBtn" type="button" onclick="submitLivePass()" class="py-3 rounded-xl bg-slate-800 border border-slate-600 hover:border-rose-400 hover:bg-slate-700 text-white font-extrabold text-sm disabled:opacity-35 disabled:cursor-not-allowed transition">
-                    🏳️ Pas Geç (Satılsın)
+                  <button id="livePassBtn" type="button" onclick="submitLivePass()" class="py-2.5 sm:py-3 px-2 rounded-xl bg-slate-800 border border-slate-600 hover:border-rose-400 hover:bg-slate-700 text-white font-extrabold text-xs sm:text-sm disabled:opacity-35 disabled:cursor-not-allowed transition">
+                    🏳️ Pas Geç
                   </button>
                 </div>
               </div>
 
-              <!-- Özel Kart Güçleri (X-Ray, Yak [5/5 olsa bile!], Rakibe Kitle [Serbest Tutar & Düello]) -->
-              <div id="liveSpecialRow" class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-                <button id="btnUseXray" type="button" onclick="useXray()" class="py-2.5 px-3 rounded-xl bg-sky-500/15 border border-sky-500/45 hover:bg-sky-500/25 text-sky-200 text-xs font-extrabold disabled:opacity-35 disabled:cursor-not-allowed transition">
-                  🔍 X-Ray Kullan
+              <!-- Özel Kart Güçleri (Mobilde de yan yana 3'lü tek satır!) -->
+              <div id="liveSpecialRow" class="grid grid-cols-3 gap-1.5 sm:gap-2 pt-0.5">
+                <button id="btnUseXray" type="button" onclick="useXray()" class="py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl bg-sky-500/15 border border-sky-500/45 hover:bg-sky-500/25 text-sky-200 text-[11px] sm:text-xs font-extrabold disabled:opacity-35 disabled:cursor-not-allowed transition truncate">
+                  🔍 X-Ray
                 </button>
-                <button id="btnUseVeto" type="button" onclick="useVeto(null)" class="py-2.5 px-3 rounded-xl bg-rose-500/15 border border-rose-500/45 hover:bg-rose-500/25 text-rose-200 text-xs font-extrabold disabled:opacity-35 disabled:cursor-not-allowed transition">
-                  🔥 Kartı Yak
+                <button id="btnUseVeto" type="button" onclick="useVeto(null)" class="py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl bg-rose-500/15 border border-rose-500/45 hover:bg-rose-500/25 text-rose-200 text-[11px] sm:text-xs font-extrabold disabled:opacity-35 disabled:cursor-not-allowed transition truncate">
+                  🔥 Yak
                 </button>
-                <button id="btnUseLock" type="button" onclick="useLockToOpponent()" class="py-2.5 px-3 rounded-xl bg-orange-500/15 border border-orange-500/45 hover:bg-orange-500/25 text-orange-200 text-xs font-extrabold disabled:opacity-35 disabled:cursor-not-allowed transition">
-                  💣 Rakibe Kitle (1💰)
+                <button id="btnUseLock" type="button" onclick="useLockToOpponent()" class="py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl bg-orange-500/15 border border-orange-500/45 hover:bg-orange-500/25 text-orange-200 text-[11px] sm:text-xs font-extrabold disabled:opacity-35 disabled:cursor-not-allowed transition truncate">
+                  💣 Kitle (1💰)
                 </button>
               </div>
 
@@ -622,8 +667,8 @@
             </div>
           </section>
 
-          <!-- Olay Akışı / Günlük -->
-          <section class="panel-card rounded-2xl p-3.5 sm:p-4 flex flex-col gap-2">
+          <!-- Olay Akışı / Günlük (Mobilde oyun sırasında çekmeceden açılır, masaüstünde hep görünür) -->
+          <section id="eventLogSection" class="hidden lg:flex panel-card rounded-2xl p-3.5 sm:p-4 flex-col gap-2">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">📜 Müzayede Akışı</span>
               <span id="logCountBadge" class="text-[10px] font-bold text-slate-500">0 kayıt</span>
@@ -632,8 +677,8 @@
           </section>
         </section>
 
-        <!-- 2. OYUNCU PANELİ (SAĞ) -->
-        <section id="p2CardPanel" class="lg:col-span-3 panel-card rounded-2xl p-3.5 sm:p-4 flex flex-col gap-3 border-purple-500/35 order-3 transition">
+        <!-- 2. OYUNCU PANELİ (SAĞ — Mobilde oyun sürerken çekmecede açılır, bitince görünür) -->
+        <section id="p2CardPanel" class="hidden lg:flex lg:col-span-3 panel-card rounded-2xl p-3.5 sm:p-4 flex-col gap-3 border-purple-500/35 order-3 transition">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
@@ -950,6 +995,37 @@
         <button type="button" onclick="closeModal('confirmLobbyModal')" class="flex-1 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 text-xs font-bold">Kal</button>
         <button type="button" onclick="executeReturnLobby()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black">Lobiye Dön</button>
       </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MOBİL ÇEKMECE (BOTTOM SHEET): KADROLAR & MÜZAYEDE AKIŞI
+       ========================================================= -->
+  <div id="mobileSquadDrawer" class="fixed inset-0 z-50 hidden items-end justify-center bg-slate-950/80 backdrop-blur-sm lg:hidden" onclick="if(event.target===this) closeMobileDrawer()">
+    <div class="anim-drawer panel-card w-full max-w-xl rounded-t-3xl border-t border-amber-500/45 p-4 pb-6 flex flex-col gap-3 max-h-[82vh]">
+      <!-- Çekmece tutamacı ve başlık -->
+      <div class="flex flex-col items-center gap-2">
+        <div class="w-11 h-1.5 rounded-full bg-slate-600/80"></div>
+        <div class="w-full flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 bg-slate-950/90 p-1 rounded-xl border border-slate-800">
+            <button id="drawerTabSquads" type="button" onclick="switchMobileDrawerTab('squads')" class="px-3 py-1.5 rounded-lg text-xs font-black bg-amber-500 text-slate-950 transition">
+              👥 Kadrolar
+            </button>
+            <button id="drawerTabLogs" type="button" onclick="switchMobileDrawerTab('logs')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 transition">
+              📜 Akış (<span id="drawerLogCount">0</span>)
+            </button>
+          </div>
+          <button type="button" onclick="closeMobileDrawer()" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-extrabold text-slate-200">
+            Kapat ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Sekme 1: İki Oyuncunun 5'li Kadrosu Yan Yana -->
+      <div id="drawerSquadsBody" class="overflow-y-auto grid grid-cols-2 gap-2.5 pr-0.5"></div>
+
+      <!-- Sekme 2: Müzayede Olay Akışı -->
+      <div id="drawerLogsBody" class="hidden overflow-y-auto flex-col gap-1.5 text-xs text-slate-300 pr-0.5"></div>
     </div>
   </div>
 
@@ -1295,6 +1371,7 @@
     let fbDb = null;
     let roomRef = null;
     let resolvingRoundKey = null;
+    let mobileDrawerTab = 'squads';
 
     // ---------------------------------------------------------
     // 5. TOAST, MODAL VE KOPYALAMA YARDIMCILARI
@@ -1331,6 +1408,102 @@
       if (!m) return;
       m.classList.add('hidden');
       m.classList.remove('flex');
+    }
+
+    function openMobileDrawer(tab = 'squads') {
+      FX.play('click');
+      mobileDrawerTab = tab;
+      renderMobileDrawer();
+      const drawer = document.getElementById('mobileSquadDrawer');
+      if (drawer) {
+        drawer.classList.remove('hidden');
+        drawer.classList.add('flex');
+      }
+    }
+
+    function closeMobileDrawer() {
+      const drawer = document.getElementById('mobileSquadDrawer');
+      if (drawer) {
+        drawer.classList.add('hidden');
+        drawer.classList.remove('flex');
+      }
+    }
+
+    function switchMobileDrawerTab(tab) {
+      FX.play('click');
+      mobileDrawerTab = tab;
+      renderMobileDrawer();
+    }
+
+    function renderMobileDrawer() {
+      const tabSquadsBtn = document.getElementById('drawerTabSquads');
+      const tabLogsBtn = document.getElementById('drawerTabLogs');
+      const squadsBody = document.getElementById('drawerSquadsBody');
+      const logsBody = document.getElementById('drawerLogsBody');
+      const logCountEl = document.getElementById('drawerLogCount');
+      if (!squadsBody || !logsBody) return;
+
+      if (logCountEl) logCountEl.textContent = String(state.logs.length);
+
+      const isSquads = mobileDrawerTab === 'squads';
+      if (tabSquadsBtn && tabLogsBtn) {
+        tabSquadsBtn.className = isSquads
+          ? 'px-3 py-1.5 rounded-lg text-xs font-black bg-amber-500 text-slate-950 transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 transition';
+        tabLogsBtn.className = !isSquads
+          ? 'px-3 py-1.5 rounded-lg text-xs font-black bg-amber-500 text-slate-950 transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 transition';
+      }
+
+      squadsBody.classList.toggle('hidden', !isSquads);
+      logsBody.classList.toggle('hidden', isSquads);
+      logsBody.classList.toggle('flex', !isSquads);
+
+      // İki oyuncunun 5'li kadrosu
+      squadsBody.innerHTML = [1, 2].map(pNum => {
+        const p = state.players[pNum];
+        const borderCol = pNum === 1 ? 'border-emerald-500/35' : 'border-purple-500/35';
+        const nameCol = pNum === 1 ? 'text-emerald-300' : 'text-purple-300';
+        const slots = [];
+        for (let i = 0; i < 5; i++) {
+          const item = p.items[i];
+          if (item) {
+            slots.push(`
+              <div class="rounded-lg p-2 bg-slate-950/90 border ${item.locked ? 'border-orange-500/50' : borderCol} flex items-center justify-between gap-1">
+                <div class="min-w-0">
+                  <div class="text-[11px] font-extrabold text-white truncate">${escapeHtml(item.name)}</div>
+                  ${item.locked ? '<div class="text-[9px] text-orange-300 font-bold">💣 Kitlendi</div>' : ''}
+                </div>
+                <span class="text-[10px] font-black text-amber-300 shrink-0">${item.cost}💰</span>
+              </div>
+            `);
+          } else {
+            slots.push(`
+              <div class="rounded-lg p-2 bg-slate-900/40 border border-dashed border-slate-700/70 text-[10px] font-semibold text-slate-500 text-center">
+                ${i + 1}. Boş
+              </div>
+            `);
+          }
+        }
+        return `
+          <div class="rounded-2xl p-2.5 bg-slate-900/70 border ${borderCol} flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-black ${nameCol} truncate">${escapeHtml(p.name)}</span>
+              <span class="text-xs font-black text-amber-300 shrink-0">${p.money}💰</span>
+            </div>
+            <div class="flex items-center justify-between text-[10px] font-bold text-slate-400 pb-1 border-b border-slate-800">
+              <span>${p.items.length}/5 Kart</span>
+              <span>🔍${p.xrayLeft} 🔥${p.vetoLeft} 💣${p.lockLeft}</span>
+            </div>
+            <div class="flex flex-col gap-1.5">${slots.join('')}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Olay akışı
+      logsBody.innerHTML = state.logs.length
+        ? state.logs.map(l => `<div class="px-2.5 py-1.5 rounded-lg bg-slate-950/75 border border-slate-800">${escapeHtml(l)}</div>`).join('')
+        : '<div class="text-center text-slate-400 py-4">Henüz hamle yok.</div>';
     }
 
     function copyTextSafe(text, successMsg = 'Panoya kopyalandı!') {
@@ -1899,14 +2072,25 @@
       state.screen = screenName;
       const lobby = document.getElementById('lobbyScreen');
       const arena = document.getElementById('arenaScreen');
+      const mainHeader = document.getElementById('mainHeader');
       if (screenName === 'arena') {
         lobby.classList.add('hidden');
         arena.classList.remove('hidden');
         arena.classList.add('flex');
+        // Mobilde tek ekrana sığmak için arena modunda büyük başlığı gizle, masaüstünde koru
+        if (mainHeader) {
+          mainHeader.classList.add('hidden', 'lg:flex');
+          mainHeader.classList.remove('flex');
+        }
       } else {
+        closeMobileDrawer();
         arena.classList.add('hidden');
         arena.classList.remove('flex');
         lobby.classList.remove('hidden');
+        if (mainHeader) {
+          mainHeader.classList.remove('hidden', 'lg:flex');
+          mainHeader.classList.add('flex');
+        }
       }
       updateSeriesBadges();
     }
@@ -2484,9 +2668,9 @@
       if (state.live.lockActive) {
         if (submitBtn) submitBtn.innerHTML = `<span>💣</span> Geri Kitle (${liveDraftBid}💰)`;
       } else {
-        if (submitBtn) submitBtn.innerHTML = `<span>💰</span> Teklif Ver (${liveDraftBid}💰)`;
+        if (submitBtn) submitBtn.innerHTML = `<span>💰</span> Teklif (${liveDraftBid}💰)`;
         if (lockBtn && p && p.lockLeft > 0) {
-          lockBtn.textContent = `💣 Rakibe Kitle (${liveDraftBid}💰)`;
+          lockBtn.textContent = `💣 Kitle (${liveDraftBid}💰)`;
         }
       }
     }
@@ -2972,6 +3156,19 @@
       document.getElementById(`${prefix}VetoPill`).textContent = `🔥 ${p.vetoLeft}`;
       document.getElementById(`${prefix}LockPill`).textContent = `💣 ${p.lockLeft}`;
 
+      // Mobil üst canlı bütçe şeridini güncelle
+      const mobChip = document.getElementById(`mobP${pNum}Chip`);
+      const mobName = document.getElementById(`mobP${pNum}Name`);
+      const mobMoney = document.getElementById(`mobP${pNum}Money`);
+      const mobMeta = document.getElementById(`mobP${pNum}Meta`);
+      if (mobChip && mobName && mobMoney && mobMeta) {
+        mobChip.classList.toggle('turn-glow-p1', pNum === 1 && isTurn);
+        mobChip.classList.toggle('turn-glow-p2', pNum === 2 && isTurn);
+        mobName.textContent = p.name;
+        mobMoney.textContent = `${p.money}💰`;
+        mobMeta.textContent = `${p.items.length}/5 • 🔍${p.xrayLeft} 🔥${p.vetoLeft} 💣${p.lockLeft}`;
+      }
+
       const list = document.getElementById(`${prefix}SquadList`);
       const slots = [];
       for (let i = 0; i < 5; i++) {
@@ -3000,6 +3197,8 @@
     function renderArena() {
       document.getElementById('roundBadge').textContent = state.finished ? 'Müzayede Bitti' : `Tur ${state.round} / ${state.maxRounds}`;
       document.getElementById('activeTrackBadge').textContent = state.trackLabel;
+      const mobTrack = document.getElementById('mobTrackMini');
+      if (mobTrack) mobTrack.textContent = state.trackLabel;
       updateSeriesBadges();
 
       const onlinePill = document.getElementById('onlineRoomPill');
@@ -3012,20 +3211,36 @@
 
       const waitPanel = document.getElementById('onlineWaitingPanel');
       const arenaGrid = document.getElementById('activeArenaGrid');
+      const mobBar = document.getElementById('mobilePlayersBar');
       if (isOnline() && state.roomStatus === 'waiting') {
         waitPanel.classList.remove('hidden');
         waitPanel.classList.add('flex');
         document.getElementById('waitingRoomCodeBig').textContent = state.roomCode;
         arenaGrid.classList.add('hidden');
+        if (mobBar) mobBar.classList.add('hidden');
         return;
       } else {
         waitPanel.classList.add('hidden');
         waitPanel.classList.remove('flex');
         arenaGrid.classList.remove('hidden');
+        if (mobBar) mobBar.classList.remove('hidden');
       }
 
       renderSquadColumn(1);
       renderSquadColumn(2);
+
+      // Mobilde oyun sürerken alt panelleri gizle (tek ekran), oyun bitince sonuç ekranıyla beraber göster
+      ['p1CardPanel', 'p2CardPanel', 'eventLogSection'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (state.finished) {
+          el.classList.remove('hidden', 'lg:flex');
+          el.classList.add('flex');
+        } else {
+          el.classList.add('hidden', 'lg:flex');
+          el.classList.remove('flex');
+        }
+      });
 
       const stage = document.getElementById('auctionStageCard');
       const endSec = document.getElementById('endGameSection');
@@ -3116,11 +3331,11 @@
           if (isLockDuel) {
             const minCounter = state.live.lockBid + step;
             submitBtn.disabled = !isMyTurn || p.lockLeft <= 0 || oppObj.items.length >= 5 || p.money < minCounter;
-            passBtn.textContent = '🏳️ Kabul Et (Kartı 0💰 Al)';
+            passBtn.textContent = '🏳️ Kabul (0💰)';
             passBtn.disabled = !isMyTurn;
           } else {
             submitBtn.disabled = !isMyTurn || p.items.length >= 5 || p.money < getMinRequiredBid(turn);
-            passBtn.textContent = '🏳️ Pas Geç (Satılsın)';
+            passBtn.textContent = '🏳️ Pas Geç';
             passBtn.disabled = !isMyTurn || state.live.highestBidder === 0;
           }
 
@@ -3128,13 +3343,13 @@
           document.getElementById('btnUseVeto').disabled = !isMyTurn || p.vetoLeft <= 0 || state.reserveDeck.length === 0;
           const lockBtn = document.getElementById('btnUseLock');
           if (isLockDuel) {
-            lockBtn.textContent = '💣 Düello Sürüyor';
+            lockBtn.textContent = '💣 Düelloda';
             lockBtn.disabled = true;
           } else if (p.lockLeft <= 0) {
-            lockBtn.textContent = '💣 Kitleme Kullanıldı';
+            lockBtn.textContent = '💣 Bitti';
             lockBtn.disabled = true;
           } else {
-            lockBtn.textContent = `💣 Rakibe Kitle (${liveDraftBid}💰)`;
+            lockBtn.textContent = `💣 Kitle (${liveDraftBid}💰)`;
             lockBtn.disabled = !isMyTurn || oppObj.items.length >= 5 || p.money < 1 || state.live.highestBidder !== 0;
           }
 
@@ -3155,6 +3370,12 @@
       const logList = document.getElementById('eventLogList');
       document.getElementById('logCountBadge').textContent = `${state.logs.length} kayıt`;
       logList.innerHTML = state.logs.map(l => `<div class="px-2.5 py-1.5 rounded-lg bg-slate-950/65 border border-slate-800/80">${escapeHtml(l)}</div>`).join('');
+
+      // Mobil çekmece açıksa anlık güncelle
+      const drawer = document.getElementById('mobileSquadDrawer');
+      if (drawer && !drawer.classList.contains('hidden')) {
+        renderMobileDrawer();
+      }
     }
 
     // ---------------------------------------------------------
