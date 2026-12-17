@@ -129,6 +129,26 @@
       box-shadow: 0 0 26px rgba(168, 85, 247, 0.28), inset 0 1px 0 rgba(233, 213, 255, 0.2);
     }
 
+    .turn-glow-p3 {
+      border-color: rgba(56, 189, 248, 0.85) !important;
+      box-shadow: 0 0 26px rgba(14, 165, 233, 0.28), inset 0 1px 0 rgba(186, 230, 253, 0.2);
+    }
+
+    .turn-glow-p4 {
+      border-color: rgba(251, 113, 133, 0.85) !important;
+      box-shadow: 0 0 26px rgba(244, 63, 94, 0.28), inset 0 1px 0 rgba(254, 205, 211, 0.2);
+    }
+
+    .turn-glow-p5 {
+      border-color: rgba(251, 191, 36, 0.85) !important;
+      box-shadow: 0 0 26px rgba(245, 158, 11, 0.28), inset 0 1px 0 rgba(253, 230, 138, 0.2);
+    }
+
+    .turn-glow-p6 {
+      border-color: rgba(45, 212, 191, 0.85) !important;
+      box-shadow: 0 0 26px rgba(20, 184, 166, 0.28), inset 0 1px 0 rgba(153, 246, 228, 0.2);
+    }
+
     @keyframes popIn {
       0% { opacity: 0; transform: scale(0.95) translateY(8px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
@@ -244,19 +264,23 @@
           </div>
         </div>
 
-        <!-- İsim Girişleri -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="flex flex-col gap-1.5">
-            <label for="p1NameInput" class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">1. Oyuncu Adı</label>
-            <input id="p1NameInput" type="text" maxlength="18" value="1. Oyuncu"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-emerald-500/40 focus:border-emerald-400 focus:outline-none text-sm font-bold text-white" />
+        <!-- Oyuncu Sayısı Seçici (2 - 6 Kişi) -->
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Oyuncu Sayısı</span>
+            <span id="playerCountHint" class="text-[11px] font-bold text-amber-300">2 Kişi • 5'er Kart (10 Tur)</span>
           </div>
-          <div id="p2NameGroup" class="flex flex-col gap-1.5">
-            <label for="p2NameInput" class="text-[11px] font-bold uppercase tracking-wider text-purple-300">2. Oyuncu Adı</label>
-            <input id="p2NameInput" type="text" maxlength="18" value="2. Oyuncu"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-purple-500/40 focus:border-purple-400 focus:outline-none text-sm font-bold text-white" />
+          <div id="playerCountSelector" class="grid grid-cols-5 gap-1.5 sm:gap-2">
+            <button type="button" data-pcount="2" onclick="setPlayerCount(2)" class="select-tile py-2 rounded-xl text-xs sm:text-sm font-black text-white active">2 Kişi</button>
+            <button type="button" data-pcount="3" onclick="setPlayerCount(3)" class="select-tile py-2 rounded-xl text-xs sm:text-sm font-black text-white">3 Kişi</button>
+            <button type="button" data-pcount="4" onclick="setPlayerCount(4)" class="select-tile py-2 rounded-xl text-xs sm:text-sm font-black text-white">4 Kişi</button>
+            <button type="button" data-pcount="5" onclick="setPlayerCount(5)" class="select-tile py-2 rounded-xl text-xs sm:text-sm font-black text-white">5 Kişi</button>
+            <button type="button" data-pcount="6" onclick="setPlayerCount(6)" class="select-tile py-2 rounded-xl text-xs sm:text-sm font-black text-white">6 Kişi</button>
           </div>
         </div>
+
+        <!-- Dinamik İsim Girişleri (2 - 6 Oyuncu) -->
+        <div id="playerNamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
 
         <!-- Masa Tipi & Açık Artırma Modu Özeti -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -376,30 +400,7 @@
       <!-- MOBİL CANLI BÜTÇE ŞERİDİ (Sadece telefonda görünür — dokununca Kadrolar & Akış çekmecesini açar) -->
       <section id="mobilePlayersBar" class="lg:hidden">
         <button type="button" onclick="openMobileDrawer('squads')" class="w-full panel-card rounded-2xl p-2 flex flex-col gap-1.5 active:scale-[0.99] transition text-left">
-          <div class="grid grid-cols-2 gap-2">
-            <!-- Mobil P1 Özet -->
-            <div id="mobP1Chip" class="rounded-xl px-2.5 py-1.5 bg-slate-950/85 border border-emerald-500/35 flex items-center justify-between gap-1.5 transition">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1">
-                  <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-                  <span id="mobP1Name" class="text-[11px] font-black text-emerald-300 truncate">1. Oyuncu</span>
-                </div>
-                <div id="mobP1Meta" class="text-[10px] font-bold text-slate-400 mt-0.5">0/5 • 🔍1 🔥1 💣1</div>
-              </div>
-              <div id="mobP1Money" class="text-sm font-black text-amber-300 tabular-nums shrink-0">20💰</div>
-            </div>
-            <!-- Mobil P2 Özet -->
-            <div id="mobP2Chip" class="rounded-xl px-2.5 py-1.5 bg-slate-950/85 border border-purple-500/35 flex items-center justify-between gap-1.5 transition">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1">
-                  <span class="w-2 h-2 rounded-full bg-purple-400 shrink-0"></span>
-                  <span id="mobP2Name" class="text-[11px] font-black text-purple-300 truncate">2. Oyuncu</span>
-                </div>
-                <div id="mobP2Meta" class="text-[10px] font-bold text-slate-400 mt-0.5">0/5 • 🔍1 🔥1 💣1</div>
-              </div>
-              <div id="mobP2Money" class="text-sm font-black text-amber-300 tabular-nums shrink-0">20💰</div>
-            </div>
-          </div>
+          <div id="mobilePlayersGrid" class="grid grid-cols-2 gap-1.5"></div>
           <div class="flex items-center justify-between px-1 text-[10px] font-bold text-slate-400">
             <span id="mobTrackMini" class="truncate max-w-[56%] text-slate-300">🎲 Rastgele Kulvar</span>
             <span class="text-amber-300 font-extrabold shrink-0">👥 Kadrolar &amp; Akış ▲</span>
@@ -410,14 +411,18 @@
       <!-- Online Bekleme Paneli -->
       <section id="onlineWaitingPanel" class="hidden panel-card rounded-2xl p-6 text-center flex-col items-center gap-3 border-sky-500/45">
         <div class="text-4xl animate-pulse">🌐</div>
-        <h3 class="text-lg font-black text-white">Arkadaşının Katılması Bekleniyor...</h3>
+        <h3 id="waitingRoomTitle" class="text-lg font-black text-white">Oyuncuların Katılması Bekleniyor...</h3>
         <p class="text-xs sm:text-sm text-slate-300 max-w-md">
-          Aşağıdaki 4 haneli oda kodunu veya linki arkadaşına gönder. O katıldığında müzayede otomatik başlayacak.
+          Aşağıdaki 4 haneli oda kodunu veya linki arkadaşlarına gönder. Herkes katıldığında müzayede otomatik başlayacak.
         </p>
         <div id="waitingRoomCodeBig" class="px-6 py-3 rounded-2xl bg-slate-950 border-2 border-sky-500/50 text-3xl font-black tracking-[0.28em] text-sky-300">
           ----
         </div>
+        <div id="waitingPlayersList" class="w-full max-w-md flex flex-wrap justify-center gap-2"></div>
         <div class="flex flex-wrap justify-center gap-2">
+          <button id="hostStartNowBtn" type="button" onclick="startOnlineNow()" class="hidden px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm transition">
+            ▶ Mevcut Kişilerle Başlat
+          </button>
           <button type="button" onclick="copyRoomLink()" class="btn-gold px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm">📋 Davet Linkini Kopyala</button>
           <button type="button" onclick="confirmReturnLobby()" class="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 font-bold text-xs sm:text-sm">Vazgeç</button>
         </div>
@@ -426,7 +431,7 @@
       <!-- Aktif Oyun Sahnesi -->
       <div id="activeArenaGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
 
-        <!-- 1. OYUNCU PANELİ (SOL — Mobilde oyun sürerken çekmecede açılır, bitince görünür) -->
+        <!-- 1. OYUNCU PANELİ (SOL — Sadece 2 Kişilik Modda) -->
         <section id="p1CardPanel" class="hidden lg:flex lg:col-span-3 panel-card rounded-2xl p-3.5 sm:p-4 flex-col gap-3 border-emerald-500/35 order-2 lg:order-1 transition">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
@@ -462,7 +467,7 @@
         </section>
 
         <!-- ORTA MÜZAYEDE SAHNESİ -->
-        <section class="lg:col-span-6 flex flex-col gap-2.5 sm:gap-3.5 order-1 lg:order-2">
+        <section id="centerStageColumn" class="lg:col-span-6 flex flex-col gap-2.5 sm:gap-3.5 order-1 lg:order-2">
 
           <!-- Şu Anki Kart / Sahne -->
           <div id="auctionStageCard" class="hero-stage rounded-2xl p-3 sm:p-5 flex flex-col gap-2 sm:gap-3.5">
@@ -565,10 +570,8 @@
 
               <!-- 5/5 Dolu Oyuncunun Ekstra Yakma Şeridi -->
               <div id="extraFullBurnBar" class="hidden rounded-xl p-2.5 bg-rose-950/40 border border-rose-500/45 flex flex-wrap items-center justify-between gap-2">
-                <span id="extraFullBurnText" class="text-[11px] font-bold text-rose-200">Kadron 5/5 dolu ama çok iyi kart geldi! İstersen yakabilirsin:</span>
-                <button id="extraFullBurnBtn" type="button" onclick="useExtraFullPlayerBurn()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-black transition">
-                  🔥 Kartı Yak
-                </button>
+                <span id="extraFullBurnText" class="text-[11px] font-bold text-rose-200">Kadron dolu ama çok iyi kart geldi! İstersen yakabilirsin:</span>
+                <div id="extraFullBurnButtons" class="flex flex-wrap items-center gap-1.5"></div>
               </div>
             </div>
 
@@ -580,18 +583,14 @@
                   ⚡ Zarfları Aç &amp; Kazananı Gör
                 </button>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <button id="blindXrayBtn" type="button" onclick="useXray()" class="py-2 px-3 rounded-xl bg-sky-500/15 border border-sky-500/45 text-sky-200 text-xs font-extrabold disabled:opacity-35">🔍 X-Ray</button>
-                <button id="blindVetoP1Btn" type="button" onclick="useVeto(1)" class="py-2 px-3 rounded-xl bg-rose-500/15 border border-rose-500/45 text-rose-200 text-xs font-extrabold disabled:opacity-35">🔥 P1 Yak</button>
-                <button id="blindVetoP2Btn" type="button" onclick="useVeto(2)" class="py-2 px-3 rounded-xl bg-rose-500/15 border border-rose-500/45 text-rose-200 text-xs font-extrabold disabled:opacity-35">🔥 P2 Yak</button>
-              </div>
+              <div id="blindSpecialBtns" class="flex flex-wrap gap-2"></div>
             </div>
           </div>
 
           <!-- OYUN SONU VE YAPAY ZEKA JÜRİSİ -->
           <section id="endGameSection" class="hidden panel-card rounded-2xl p-4 sm:p-5 flex-col gap-4 border-amber-500/45">
             <div class="text-center flex flex-col gap-1">
-              <span class="text-xs font-extrabold uppercase tracking-widest text-amber-400">🏁 10 Tur Tamamlandı!</span>
+              <span id="endGameRoundsTag" class="text-xs font-extrabold uppercase tracking-widest text-amber-400">🏁 Müzayede Tamamlandı!</span>
               <h2 class="text-xl sm:text-2xl font-black text-white">Kadrolar Hazır — Jüri Zamanı</h2>
               <p class="text-xs text-slate-400">Bir jüri kişiliği seç ve yapay zekaya kadroları yorumlat.</p>
             </div>
@@ -627,17 +626,8 @@
                 <span id="jurySourceBadge" class="px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-300 text-[10px] font-bold"></span>
               </div>
 
-              <!-- Skorlar -->
-              <div class="grid grid-cols-2 gap-3 text-center">
-                <div class="rounded-xl p-3 bg-emerald-950/30 border border-emerald-500/35">
-                  <div id="juryP1Label" class="text-xs font-extrabold text-emerald-300 truncate">1. Oyuncu</div>
-                  <div id="juryP1Score" class="text-3xl font-black text-white tabular-nums mt-0.5">—</div>
-                </div>
-                <div class="rounded-xl p-3 bg-purple-950/30 border border-purple-500/35">
-                  <div id="juryP2Label" class="text-xs font-extrabold text-purple-300 truncate">2. Oyuncu</div>
-                  <div id="juryP2Score" class="text-3xl font-black text-white tabular-nums mt-0.5">—</div>
-                </div>
-              </div>
+              <!-- Dinamik Skorlar (2 - 6 Oyuncu) -->
+              <div id="juryScoresGrid" class="grid grid-cols-2 gap-2.5 text-center"></div>
 
               <!-- Karar & Detay -->
               <div id="juryVerdictBox" class="rounded-xl p-4 bg-amber-500/15 border border-amber-500/45 text-amber-200 font-extrabold text-sm sm:text-base text-center"></div>
@@ -677,7 +667,7 @@
           </section>
         </section>
 
-        <!-- 2. OYUNCU PANELİ (SAĞ — Mobilde oyun sürerken çekmecede açılır, bitince görünür) -->
+        <!-- 2. OYUNCU PANELİ (SAĞ — Sadece 2 Kişilik Modda) -->
         <section id="p2CardPanel" class="hidden lg:flex lg:col-span-3 panel-card rounded-2xl p-3.5 sm:p-4 flex-col gap-3 border-purple-500/35 order-3 transition">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
@@ -710,6 +700,11 @@
             </div>
             <div id="p2SquadList" class="flex flex-col gap-1.5"></div>
           </div>
+        </section>
+
+        <!-- 3-6 OYUNCULU MASA PANELİ (Sadece 3-6 Kişilik Modda) -->
+        <section id="multiPlayersPanel" class="hidden lg:col-span-6 order-2 flex-col gap-2.5">
+          <div id="multiPlayersGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </section>
 
       </div>
@@ -745,6 +740,15 @@
           </select>
         </div>
         <div class="flex flex-col gap-1">
+          <label for="setCardsPerPlayer" class="text-xs font-bold text-slate-300">Kişi Başı Kart Sayısı</label>
+          <select id="setCardsPerPlayer" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white focus:border-amber-400 focus:outline-none">
+            <option value="0" selected>Otomatik (2K:5, 3-4K:4, 5-6K:3)</option>
+            <option value="3">3 Kart (Hızlı Masa)</option>
+            <option value="4">4 Kart (Dengeli)</option>
+            <option value="5">5 Kart (Klasik Uzun)</option>
+          </select>
+        </div>
+        <div class="flex flex-col gap-1">
           <label for="setTimer" class="text-xs font-bold text-slate-300">Tur Süresi (Sıralı Mod)</label>
           <select id="setTimer" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white focus:border-amber-400 focus:outline-none">
             <option value="0" selected>Süre Sınırı Yok</option>
@@ -753,7 +757,7 @@
             <option value="30">30 Saniye</option>
           </select>
         </div>
-        <div class="flex flex-col gap-1">
+        <div class="flex flex-col gap-1 sm:col-span-2">
           <label for="setLockStep" class="text-xs font-bold text-slate-300">💣 Karşı Kitleme Min. Artışı</label>
           <select id="setLockStep" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white focus:border-amber-400 focus:outline-none">
             <option value="1">+1💰</option>
@@ -948,25 +952,27 @@
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <div>
           <h3 class="text-lg font-black text-purple-300">🏆 Seri Skoru &amp; Maç Özeti</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Oynanan maçların skorları, 5'li kadroları ve jüri özetleri.</p>
+          <p class="text-xs text-slate-400 mt-0.5">Oynanan maçların skorları, kadroları ve jüri özetleri.</p>
         </div>
         <button type="button" onclick="closeModal('historyModal')" class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 font-bold">✕</button>
       </div>
-
-      <div class="rounded-2xl p-4 bg-gradient-to-r from-emerald-950/45 via-slate-900/90 to-purple-950/45 border border-slate-700/80 grid grid-cols-3 items-center text-center gap-2">
-        <div class="min-w-0">
-          <div id="histP1Name" class="text-xs sm:text-sm font-extrabold text-emerald-300 truncate">1. Oyuncu</div>
-          <div id="histP1Wins" class="text-3xl sm:text-4xl font-black text-white mt-0.5 tabular-nums">0</div>
+      <div class="rounded-2xl p-4 bg-gradient-to-r from-emerald-950/45 via-slate-900/90 to-purple-950/45 border border-slate-700/80">
+        <div id="histScoreboard2P" class="grid grid-cols-3 items-center text-center gap-2">
+          <div class="min-w-0">
+            <div id="histP1Name" class="text-xs sm:text-sm font-extrabold text-emerald-300 truncate">1. Oyuncu</div>
+            <div id="histP1Wins" class="text-3xl sm:text-4xl font-black text-white mt-0.5 tabular-nums">0</div>
+          </div>
+          <div class="flex flex-col items-center">
+            <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400">SERİ SKORU</span>
+            <span class="text-xl font-black text-slate-400">VS</span>
+            <span id="histDrawsLabel" class="text-[11px] font-semibold text-slate-400 mt-0.5">0 Berabere</span>
+          </div>
+          <div class="min-w-0">
+            <div id="histP2Name" class="text-xs sm:text-sm font-extrabold text-purple-300 truncate">2. Oyuncu</div>
+            <div id="histP2Wins" class="text-3xl sm:text-4xl font-black text-white mt-0.5 tabular-nums">0</div>
+          </div>
         </div>
-        <div class="flex flex-col items-center">
-          <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400">SERİ SKORU</span>
-          <span class="text-xl font-black text-slate-400">VS</span>
-          <span id="histDrawsLabel" class="text-[11px] font-semibold text-slate-400 mt-0.5">0 Berabere</span>
-        </div>
-        <div class="min-w-0">
-          <div id="histP2Name" class="text-xs sm:text-sm font-extrabold text-purple-300 truncate">2. Oyuncu</div>
-          <div id="histP2Wins" class="text-3xl sm:text-4xl font-black text-white mt-0.5 tabular-nums">0</div>
-        </div>
+        <div id="histLeaderboardMulti" class="hidden flex-col gap-2"></div>
       </div>
 
       <div id="historyListContainer" class="flex flex-col gap-3"></div>
@@ -982,19 +988,31 @@
   </div>
 
   <!-- =========================================================
-       MODAL 7: LOBİYE DÖNÜŞ ONAYI (alert/confirm yerine özel modal)
+       MODAL 7: LOBİYE DÖNÜŞ ONAYI
        ========================================================= -->
   <div id="confirmLobbyModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-950/85 backdrop-blur-sm">
-    <div class="panel-card rounded-2xl max-w-sm w-full p-5 flex flex-col gap-4 border-amber-500/45 text-center">
+    <div class="panel-card rounded-2xl max-w-sm w-full p-5 flex flex-col gap-3.5 border-amber-500/45 text-center">
       <div class="text-3xl">⬅️</div>
-      <div>
-        <h3 class="text-base font-black text-white">Lobiye dönmek istiyor musun?</h3>
-        <p class="text-xs text-slate-400 mt-1">Aktif tur ilerlemesi kapanacak (Seri skoru korunur).</p>
+      <h3 class="text-base font-black text-white">Lobiye Dönmek İstiyor musun?</h3>
+      <p class="text-xs text-slate-400">Aktif müzayede sonlanacak (seri skorun ve geçmişin korunur).</p>
+      <div class="flex justify-center gap-2 pt-1">
+        <button type="button" onclick="closeModal('confirmLobbyModal')" class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-bold">İptal</button>
+        <button type="button" onclick="executeReturnLobby()" class="btn-gold px-5 py-2 rounded-xl text-xs font-black">Evet, Lobiye Dön</button>
       </div>
-      <div class="flex items-center justify-center gap-2">
-        <button type="button" onclick="closeModal('confirmLobbyModal')" class="flex-1 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 text-xs font-bold">Kal</button>
-        <button type="button" onclick="executeReturnLobby()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black">Lobiye Dön</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 8: KİTLEME HEDEF SEÇİCİ (3-6 OYUNCULU MASADA)
+       ========================================================= -->
+  <div id="lockTargetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-950/85 backdrop-blur-sm">
+    <div class="panel-card rounded-2xl max-w-sm w-full p-5 flex flex-col gap-3.5 border-orange-500/50">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <h3 class="text-base font-black text-orange-300">💣 Kime Kitlemek İstiyorsun?</h3>
+        <button type="button" onclick="closeModal('lockTargetModal')" class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 font-bold">✕</button>
       </div>
+      <p id="lockTargetHint" class="text-xs text-slate-300">Seçtiğin rakip kartı kabul edebilir veya artırarak sana geri kitleyebilir.</p>
+      <div id="lockTargetList" class="flex flex-col gap-2"></div>
     </div>
   </div>
 
@@ -1034,49 +1052,95 @@
        ========================================================= -->
   <script>
     // ---------------------------------------------------------
-    // 1. GÜVENLİ DEPOLAMA (Iframe/WebView Hata Korumalı)
+    // 1. SABİTLER, GÜVENLİ DEPOLAMA VE SES EFEKTLERİ
     // ---------------------------------------------------------
-    const memoryStorageFallback = {};
-    const SafeStorage = {
-      get(key) {
-        try {
-          const store = window['local' + 'Storage'];
-          return store ? store.getItem(key) : (memoryStorageFallback[key] || null);
-        } catch (e) {
-          return memoryStorageFallback[key] || null;
-        }
-      },
-      set(key, val) {
-        memoryStorageFallback[key] = val;
-        try {
-          const store = window['local' + 'Storage'];
-          if (store) store.setItem(key, val);
-        } catch (e) {
-          // Iframe veya gizli sekmede sadece bellek kullanılır
-        }
-      },
-      remove(key) {
-        delete memoryStorageFallback[key];
-        try {
-          const store = window['local' + 'Storage'];
-          if (store) store.removeItem(key);
-        } catch (e) {}
-      }
-    };
-
     const STORAGE_SETTINGS_KEY = 'muzayede_settings_v4';
     const STORAGE_CUSTOM_KEY = 'muzayede_custom_tracks_v4';
     const STORAGE_API_KEY = 'muzayede_gemini_api_key';
     const STORAGE_PROXY_KEY = 'muzayede_proxy_url';
-    const STORAGE_FIREBASE_KEY = 'muzayede_firebase_config';
+    const STORAGE_FIREBASE_KEY = 'muzayede_firebase_url';
     const STORAGE_LAST_ROOM_KEY = 'muzayede_last_room';
     const STORAGE_SERIES_KEY = 'muzayede_series_history_v1';
-    const DEFAULT_FIREBASE_URL = 'https://acikartirma-e9d51-default-rtdb.europe-west1.firebasedatabase.app';
-    const DEFAULT_PROXY_URL = 'https://acikartirma-ai.omertokgoz2005.workers.dev';
 
-    // XSS Koruması
+    const DEFAULT_PROXY_URL = 'https://acikartirma-ai.omertokgoz2005.workers.dev';
+    const DEFAULT_FIREBASE_URL = 'https://acikartirma-e9d51-default-rtdb.europe-west1.firebasedatabase.app';
+
+    const SafeStorage = {
+      mem: {},
+      get(k) {
+        try { return localStorage.getItem(k); } catch (e) { return this.mem[k] ?? null; }
+      },
+      set(k, v) {
+        try { localStorage.setItem(k, v); } catch (e) { this.mem[k] = String(v); }
+      }
+    };
+
+    const FX = {
+      enabled: true,
+      ctx: null,
+      ensure() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      tone(freq, dur, type = 'sine', vol = 0.08, delay = 0) {
+        if (!this.enabled) return;
+        try {
+          this.ensure();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur);
+        } catch (e) {}
+      },
+      play(kind) {
+        if (!this.enabled) return;
+        if (kind === 'click') this.tone(540, 0.06, 'triangle', 0.05);
+        else if (kind === 'bid') { this.tone(440, 0.07, 'sine', 0.07); this.tone(660, 0.09, 'sine', 0.07, 0.06); }
+        else if (kind === 'sold') { this.tone(523, 0.1, 'triangle', 0.09); this.tone(659, 0.1, 'triangle', 0.09, 0.08); this.tone(784, 0.16, 'triangle', 0.1, 0.16); }
+        else if (kind === 'burn') { this.tone(240, 0.12, 'sawtooth', 0.07); this.tone(150, 0.18, 'sawtooth', 0.06, 0.08); }
+        else if (kind === 'lock') { this.tone(330, 0.09, 'square', 0.06); this.tone(220, 0.15, 'square', 0.06, 0.08); }
+        else if (kind === 'xray') { this.tone(780, 0.08, 'sine', 0.06); this.tone(1040, 0.14, 'sine', 0.06, 0.07); }
+        else if (kind === 'fanfare') {
+          this.tone(523, 0.1, 'triangle', 0.08, 0);
+          this.tone(659, 0.1, 'triangle', 0.08, 0.09);
+          this.tone(784, 0.12, 'triangle', 0.09, 0.18);
+          this.tone(1046, 0.22, 'triangle', 0.1, 0.28);
+        }
+      }
+    };
+
+    // ---------------------------------------------------------
+    // 2. ÇALIŞMA ZAMANI DEĞİŞKENLERİ VE YARDIMCILAR
+    // ---------------------------------------------------------
+    let fbApp = null;
+    let fbDb = null;
+    let roomRef = null;
+    let historyStack = [];
+    let liveTimerInterval = null;
+    let liveDraftBid = 1;
+    let lastDraftContextKey = '';
+    let selectedPersona = 'spiker';
+    let nextMatchSelection = { mode: 'random_track', trackKey: 'football_narrow' };
+    let returnToNextMatchAfterCustom = false;
+    let resetSeriesArmed = false;
+    let resetSeriesTimer = null;
+    let mobileDrawerTab = 'squads';
+
     function escapeHtml(str) {
-      return String(str == null ? '' : str)
+      return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -1084,55 +1148,44 @@
         .replace(/'/g, '&#39;');
     }
 
-    // ---------------------------------------------------------
-    // 2. WEB AUDIO SES EFEKTLERİ
-    // ---------------------------------------------------------
-    const FX = {
-      enabled: true,
-      ctx: null,
-      ensureCtx() {
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) this.ctx = new AudioCtx();
-        }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume().catch(() => {});
-        }
-      },
-      tone(freq, dur, type = 'triangle', gainVal = 0.08, delay = 0) {
-        if (!this.enabled) return;
-        try {
-          this.ensureCtx();
-          if (!this.ctx) return;
-          const t = this.ctx.currentTime + delay;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, t);
-          gain.gain.setValueAtTime(0.001, t);
-          gain.gain.linearRampToValueAtTime(gainVal, t + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(t);
-          osc.stop(t + dur + 0.02);
-        } catch (e) {}
-      },
-      play(kind) {
-        if (!this.enabled) return;
-        if (kind === 'click') this.tone(520, 0.06, 'sine', 0.05);
-        else if (kind === 'bid') { this.tone(440, 0.09, 'triangle', 0.07); this.tone(660, 0.1, 'triangle', 0.06, 0.05); }
-        else if (kind === 'sold') { this.tone(180, 0.14, 'square', 0.08); this.tone(523, 0.12, 'triangle', 0.09, 0.08); this.tone(784, 0.25, 'triangle', 0.09, 0.16); }
-        else if (kind === 'burn') { this.tone(240, 0.16, 'sawtooth', 0.06); this.tone(160, 0.22, 'sawtooth', 0.05, 0.07); }
-        else if (kind === 'lock') { this.tone(300, 0.09, 'sawtooth', 0.08); this.tone(190, 0.22, 'square', 0.08, 0.09); }
-        else if (kind === 'xray') { this.tone(880, 0.12, 'sine', 0.06); this.tone(1320, 0.18, 'sine', 0.05, 0.08); }
-        else if (kind === 'fanfare') { this.tone(523, 0.12, 'triangle', 0.07, 0); this.tone(659, 0.12, 'triangle', 0.07, 0.1); this.tone(784, 0.14, 'triangle', 0.08, 0.2); this.tone(1046, 0.28, 'triangle', 0.08, 0.32); }
-      }
-    };
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const styles = {
+        success: 'bg-emerald-950/95 border-emerald-400/60 text-emerald-100',
+        warn: 'bg-amber-950/95 border-amber-400/60 text-amber-100',
+        error: 'bg-rose-950/95 border-rose-400/60 text-rose-100',
+        info: 'bg-slate-900/95 border-sky-400/50 text-slate-100'
+      };
+      const el = document.createElement('div');
+      el.className = `anim-pop pointer-events-auto px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-bold shadow-xl ${styles[type] || styles.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    function addLog(text) {
+      if (!Array.isArray(state.logs)) state.logs = [];
+      state.logs.unshift(`[Tur ${state.round}] ${text}`);
+      if (state.logs.length > 60) state.logs.pop();
+    }
 
     // ---------------------------------------------------------
-    // 3. HAZIR KULVAR HAVUZU (POPÜLER KATEGORİLER)
+    // 3. HAZIR KULVAR HAVUZU (POPÜLER KATEGORİLER — HER BİRİ 20 MADDE)
     // ---------------------------------------------------------
+    const PLAYER_THEMES = {
+      1: { dot: 'bg-emerald-400', text: 'text-emerald-300', border: 'border-emerald-500/35', cardBg: 'bg-emerald-950/25', badge: 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200', glow: 'turn-glow-p1', hex: '#34d399', inputBorder: 'border-emerald-500/40 focus:border-emerald-400' },
+      2: { dot: 'bg-purple-400', text: 'text-purple-300', border: 'border-purple-500/35', cardBg: 'bg-purple-950/25', badge: 'bg-purple-500/20 border-purple-400/50 text-purple-200', glow: 'turn-glow-p2', hex: '#c084fc', inputBorder: 'border-purple-500/40 focus:border-purple-400' },
+      3: { dot: 'bg-sky-400', text: 'text-sky-300', border: 'border-sky-500/35', cardBg: 'bg-sky-950/25', badge: 'bg-sky-500/20 border-sky-400/50 text-sky-200', glow: 'turn-glow-p3', hex: '#38bdf8', inputBorder: 'border-sky-500/40 focus:border-sky-400' },
+      4: { dot: 'bg-rose-400', text: 'text-rose-300', border: 'border-rose-500/35', cardBg: 'bg-rose-950/25', badge: 'bg-rose-500/20 border-rose-400/50 text-rose-200', glow: 'turn-glow-p4', hex: '#fb7185', inputBorder: 'border-rose-500/40 focus:border-rose-400' },
+      5: { dot: 'bg-amber-400', text: 'text-amber-300', border: 'border-amber-500/35', cardBg: 'bg-amber-950/25', badge: 'bg-amber-500/20 border-amber-400/50 text-amber-200', glow: 'turn-glow-p5', hex: '#fbbf24', inputBorder: 'border-amber-500/40 focus:border-amber-400' },
+      6: { dot: 'bg-teal-400', text: 'text-teal-300', border: 'border-teal-500/35', cardBg: 'bg-teal-950/25', badge: 'bg-teal-500/20 border-teal-400/50 text-teal-200', glow: 'turn-glow-p6', hex: '#2dd4bf', inputBorder: 'border-teal-500/40 focus:border-teal-400' }
+    };
+
     const BASE_TRACKS = {
       football_narrow: {
         name: 'Futbol Efsaneleri',
@@ -1148,7 +1201,13 @@
           { name: 'Sergio Ramos', power: 88, hint: '90+ dakika kritik kafa golü ve liderlik.' },
           { name: 'Manuel Neuer', power: 89, hint: 'Libero kaleci devrimini başlatan isim.' },
           { name: 'Didier Drogba', power: 87, hint: 'Finallerin korkusuz golcüsü.' },
+          { name: 'Thierry Henry', power: 93, hint: 'Premier Lig tarihinin zarif katili.' },
+          { name: 'Andrés Iniesta', power: 91, hint: 'Baskı altında top kaybetmeyen dâhi.' },
+          { name: 'Neymar Jr', power: 88, hint: 'Büyüleyici çalımlar ama sakatlık riski.' },
+          { name: 'Erling Haaland', power: 90, hint: 'Ceza sahasında durdurulamaz gol robotu.' },
+          { name: 'Kevin De Bruyne', power: 91, hint: 'Milimetrik asistlerin kralı.' },
           { name: 'Arda Güler', power: 79, hint: 'Yüksek potansiyelli genç sol ayak.' },
+          { name: 'Zlatan Ibrahimović', power: 88, hint: 'Akrobatik goller ve dev ego.' },
           { name: 'Mario Balotelli', power: 71, hint: 'Büyük yetenek ama tam bir saatli bomba.' },
           { name: 'Harry Maguire', power: 68, hint: 'Kafa toplarında iyi, dönüşlerde riskli.' },
           { name: 'Daniel Güiza', power: 60, hint: 'Bir maçta 5 kaçırıp sonra zor golü atabilir.' },
@@ -1169,11 +1228,17 @@
           { name: 'Sergen Yalçın', power: 88, hint: 'İstediği gün maçı tek başına çözer.' },
           { name: 'Edin Višća', power: 84, hint: 'Süper Lig istikrar makinesi.' },
           { name: 'Mario Gómez', power: 85, hint: 'Tek sezonda lige damga vuran golcü.' },
+          { name: 'Hakan Şükür', power: 91, hint: 'Süper Lig tarihinin gol rekoru.' },
+          { name: 'Atiba Hutchinson', power: 87, hint: 'Bitmeyen ciğer ve kusursuz profesyonellik.' },
+          { name: 'Didier Drogba (GS)', power: 88, hint: 'Kısa sürede lige ağırlığını koydu.' },
+          { name: 'Roberto Carlos (FB)', power: 87, hint: 'Frikik korkusu ve dünya yıldızı prestiji.' },
+          { name: 'Talisca', power: 86, hint: 'Sol ayakla şapka çıkartan şutlar.' },
+          { name: 'Felipe Melo', power: 87, hint: 'Agresif oyun ve üstün derbi motivasyonu.' },
+          { name: 'Burak Yılmaz', power: 85, hint: 'Ofsayt sınırında gezen gol kralı.' },
           { name: 'Sabri Sarıoğlu', power: 67, hint: 'Sürpriz ortalar ve bitmeyen enerji.' },
-          { name: 'Guiza', power: 62, hint: 'Taraftarın saçını başını yolduran forvet.' },
           { name: 'Emmanuel Emenike', power: 69, hint: 'Güçlü fizik, dalgalı form.' },
-          { name: 'Slimani', power: 54, hint: 'Süper Lig tarihinin şanssız dönem golcüsü.' },
-          { name: 'Felipe Melo', power: 87, hint: 'Agresif oyun ve üstün derbi motivasyonu.' }
+          { name: 'Daniel Güiza', power: 62, hint: 'Taraftarın saçını başını yolduran forvet.' },
+          { name: 'Islam Slimani', power: 54, hint: 'Süper Lig tarihinin şanssız dönem golcüsü.' }
         ]
       },
       cars: {
@@ -1183,18 +1248,24 @@
         items: [
           { name: 'Porsche 911 GT3', power: 96, hint: 'Pist ve günlük kullanım dengesinin zirvesi.' },
           { name: 'Ferrari F40', power: 97, hint: 'Safkan mekanik efsane.' },
+          { name: 'Bugatti Chiron', power: 98, hint: 'Hız rekorlarının lüks canavarı.' },
+          { name: 'Lamborghini Aventador', power: 94, hint: 'V12 çığlığı ve agresif tasarım.' },
+          { name: 'Nissan GT-R R35', power: 92, hint: 'Godzilla lakaplı süper spor avcısı.' },
           { name: 'Mercedes-AMG G63', power: 90, hint: 'Prestij, güç ve tank gibi duruş.' },
           { name: 'BMW M3 E46', power: 91, hint: 'Sürüş keyfi ikonu.' },
           { name: 'Toyota Supra MK4', power: 89, hint: 'Modifiye dünyasının kült yıldızı.' },
           { name: 'Audi RS6 Avant', power: 92, hint: 'Aile arabası kılığında süper spor.' },
+          { name: 'Rolls-Royce Phantom', power: 93, hint: 'Yürüyen saray konforu.' },
+          { name: 'Ford Mustang Shelby', power: 88, hint: 'Amerikan kas arabalarının sesi.' },
           { name: 'Volvo XC90', power: 86, hint: 'Güvenlikte kale gibi sağlam.' },
           { name: 'Honda Civic Type R', power: 83, hint: 'Yüksek devir ve viraj ustası.' },
           { name: 'Volkswagen Golf GTI', power: 81, hint: 'Her dönem iş gören sıcak hatchback.' },
+          { name: 'Tesla Model S Plaid', power: 87, hint: 'Elektrikli ışık hızı kalkışı.' },
           { name: 'Renault Clio', power: 72, hint: 'Az yakar, her yere park eder.' },
           { name: 'Tofaş Şahin', power: 58, hint: 'Düğün konvoylarının nostaljik kralı.' },
           { name: 'Murat 131', power: 55, hint: 'Sanayide ustasıyla yakın dost yapar.' },
-          { name: 'Fiat Multipla', power: 42, hint: 'Tasarımı tartışmalı ama içi geniş.' },
-          { name: 'Lada Samara', power: 48, hint: 'Soğukta inatçı ama tam bir hayatta kalma aracı.' }
+          { name: 'Lada Samara', power: 48, hint: 'Soğukta inatçı ama tam bir hayatta kalma aracı.' },
+          { name: 'Fiat Multipla', power: 42, hint: 'Tasarımı tartışmalı ama içi geniş.' }
         ]
       },
       turkish_food: {
@@ -1207,15 +1278,21 @@
           { name: 'Adana Kebap', power: 93, hint: 'Zırh kıyma ve köz biber şöleni.' },
           { name: 'Lahmacun', power: 92, hint: 'Fiyat/performans ve limonuyla efsane.' },
           { name: 'Mantı', power: 90, hint: 'Sarımsaklı yoğurtla vazgeçilmez.' },
+          { name: 'Cağ Kebabı', power: 91, hint: 'Erzurum’un yatık ateş efsanesi.' },
+          { name: 'Beyti Sarma', power: 89, hint: 'Lavaş, sos ve yoğurt üçlüsü.' },
+          { name: 'Künefe', power: 89, hint: 'Sıcak sıcak uzayan peynir mucizesi.' },
+          { name: 'Kuru Fasulye & Pilav', power: 88, hint: 'Milli klasik, turşusuyla kusursuz.' },
+          { name: 'Tantuni', power: 86, hint: 'Mersin usulü bol limonlu lezzet.' },
           { name: 'Döner (Hatay Usulü)', power: 86, hint: 'Sos ve sarımsakla gece kurtarıcısı.' },
           { name: 'Kokoreç', power: 85, hint: 'Seveni aşık, sevmeyeni kaçar.' },
-          { name: 'Künefe', power: 89, hint: 'Sıcak sıcak uzayan peynir mucizesi.' },
           { name: 'Simit & Çay', power: 84, hint: 'Sabahların ekonomik ama kral ikilisi.' },
-          { name: 'Kuru Fasulye & Pilav', power: 88, hint: 'Milli klasik, turşusuyla kusursuz.' },
+          { name: 'Çiğ Köfte Dürüm', power: 83, hint: 'Nar ekşisi ve acıyla her saat yenir.' },
+          { name: 'Su Böreği', power: 87, hint: 'Bayram sabahlarının altın yıldızı.' },
+          { name: 'Islak Hamburger', power: 80, hint: 'Gece dönüşü Taksim klasiği.' },
           { name: 'Midye Dolma', power: 76, hint: '1 tane yiyeyim dersin 25 tane biter.' },
-          { name: 'Bamyalı Türlü', power: 45, hint: 'Jürinin yarısını direkt kaçırabilir.' },
           { name: 'Kelle Paça', power: 72, hint: 'Şifa deposu ama cesaret ister.' },
-          { name: 'Sade Makarna', power: 52, hint: 'Ay sonu öğrencisinin zorunlu dostu.' }
+          { name: 'Sade Makarna', power: 52, hint: 'Ay sonu öğrencisinin zorunlu dostu.' },
+          { name: 'Bamyalı Türlü', power: 45, hint: 'Jürinin yarısını direkt kaçırabilir.' }
         ]
       },
       series_movies: {
@@ -1226,13 +1303,19 @@
           { name: 'Breaking Bad', power: 98, hint: 'Senaryo ve oyunculuk ders kitabı.' },
           { name: 'The Godfather', power: 97, hint: 'Reddedilemeyecek bir teklif.' },
           { name: 'Yüzüklerin Efendisi', power: 96, hint: 'Fantastik sinemanın zirvesi.' },
-          { name: 'Kurtlar Vadisi (İlk 97)', power: 93, hint: 'Türk televizyon tarihinin kült olayı.' },
-          { name: 'Interstellar', power: 94, hint: 'Görsel şölen ve unutulmaz müzikler.' },
-          { name: 'Ezel', power: 92, hint: 'Ters köşeler ve Dayı replikleri.' },
-          { name: 'Gibi', power: 89, hint: 'Absürt mizahın modern başyapıtı.' },
           { name: 'The Dark Knight', power: 95, hint: 'Joker performansıyla ölümsüz.' },
-          { name: 'Leyla ile Mecnun', power: 87, hint: 'Sıcak mahalle havası ve hüzünlü kahkaha.' },
+          { name: 'Interstellar', power: 94, hint: 'Görsel şölen ve unutulmaz müzikler.' },
+          { name: 'Kurtlar Vadisi (İlk 97)', power: 93, hint: 'Türk televizyon tarihinin kült olayı.' },
+          { name: 'Inception', power: 93, hint: 'Rüya içinde rüya beyin yakıcı klasik.' },
+          { name: 'Ezel', power: 92, hint: 'Ters köşeler ve Dayı replikleri.' },
+          { name: 'Fight Club', power: 92, hint: 'İlk kural: hakkında konuşmamak.' },
           { name: 'Game of Thrones (1-6)', power: 91, hint: 'Taht oyunları ve sürpriz ölümler.' },
+          { name: 'Prison Break', power: 90, hint: 'İlk sezonuyla nefes kesen kaçış.' },
+          { name: 'Gibi', power: 89, hint: 'Absürt mizahın modern başyapıtı.' },
+          { name: 'Behzat Ç.', power: 89, hint: 'Ankara soğuğu ve efsane cinayet büro.' },
+          { name: 'Leyla ile Mecnun', power: 87, hint: 'Sıcak mahalle havası ve hüzünlü kahkaha.' },
+          { name: 'G.O.R.A.', power: 90, hint: 'Türk komedisinin replik fabrikası.' },
+          { name: 'Hababam Sınıfı', power: 91, hint: 'Kuşaklar boyu eskimeyen nostalji.' },
           { name: 'Recep İvedik 1', power: 68, hint: 'Gişe rekoru kırdı ama jüriyi böler.' },
           { name: 'Süper Babaanne', power: 58, hint: 'Nostaljik ama rekabette hafif kalır.' },
           { name: 'Twilight', power: 56, hint: 'Parlayan vampirler ve tartışmalı oyunculuk.' },
@@ -1244,16 +1327,22 @@
         icon: '🦸',
         desc: 'Evren kurtaranlar ve ezeli düşmanlar',
         items: [
-          { name: 'Batman', power: 95, hint: 'Hazırlık süresi varsa kimse duramaz.' },
           { name: 'Superman', power: 96, hint: 'Saf güçte zirvede ama kriptonit riskli.' },
+          { name: 'Batman', power: 95, hint: 'Hazırlık süresi varsa kimse duramaz.' },
           { name: 'Spider-Man', power: 94, hint: 'Halkın kahramanı ve çeviklik ustası.' },
           { name: 'Iron Man', power: 93, hint: 'Dahi, milyarder ve yüksek teknoloji zırh.' },
-          { name: 'Doctor Strange', power: 90, hint: 'Zaman ve boyut bükme gücü.' },
           { name: 'Thor', power: 91, hint: 'Şimşek tanrısı, ağır hasar garantisi.' },
-          { name: 'Wolverine', power: 89, hint: 'İyileşme faktörü ve keskin öfke.' },
-          { name: 'Deadpool', power: 86, hint: 'Ölümsüz ama takıma uymak istemez.' },
+          { name: 'Doctor Strange', power: 90, hint: 'Zaman ve boyut bükme gücü.' },
           { name: 'Flash', power: 90, hint: 'Işık hızında ama zaman çizgisini bozabilir.' },
+          { name: 'Wolverine', power: 89, hint: 'İyileşme faktörü ve keskin öfke.' },
           { name: 'Hulk', power: 88, hint: 'Çok güçlü ama kontrolü kaybetme riski var.' },
+          { name: 'Scarlet Witch', power: 92, hint: 'Gerçekliği bükebilen kaos büyüsü.' },
+          { name: 'Kaptan Amerika', power: 87, hint: 'Liderlik, kalkan ve sarsılmaz irade.' },
+          { name: 'Wonder Woman', power: 89, hint: 'Amazon savaşçısı ve tanrısal güç.' },
+          { name: 'Deadpool', power: 86, hint: 'Ölümsüz ama takıma uymak istemez.' },
+          { name: 'Black Panther', power: 86, hint: 'Vibranyum zırh ve Wakanda teknolojisi.' },
+          { name: 'Venom', power: 85, hint: 'Simbiyot gücü ama kontrolden çıkabilir.' },
+          { name: 'Ant-Man', power: 78, hint: 'Kuantum alemi sürprizleri.' },
           { name: 'Aquaman', power: 72, hint: 'Okyanus dışında esprilere hedef olur.' },
           { name: 'Hawkeye', power: 68, hint: 'Ok bitene kadar faydalı.' },
           { name: 'Robin', power: 62, hint: 'Hep ikinci planda kalan yancı.' },
@@ -1270,15 +1359,21 @@
           { name: 'The Witcher 3', power: 95, hint: 'Yan görevleri bile ana oyun kalitesinde.' },
           { name: 'Counter-Strike', power: 94, hint: 'İnternet kafe kültürünün ölümsüz kralı.' },
           { name: 'Minecraft', power: 93, hint: 'Yaratıcılıkta sınır tanımayan blok dünyası.' },
-          { name: 'Elden Ring', power: 92, hint: 'Zorlu ama zaferi en tatlı deneyim.' },
           { name: 'God of War', power: 93, hint: 'Sinematik aksiyon ve baba-oğul hikayesi.' },
+          { name: 'GTA V', power: 94, hint: 'Üç karakter ve bitmeyen Los Santos kaosu.' },
+          { name: 'Elden Ring', power: 92, hint: 'Zorlu ama zaferi en tatlı deneyim.' },
+          { name: 'The Last of Us', power: 94, hint: 'Oyun tarihinin en vurucu hikâyelerinden.' },
+          { name: 'Skyrim', power: 92, hint: 'Modlarla ölümsüzleşen RPG efsanesi.' },
+          { name: 'Half-Life 2', power: 91, hint: 'FPS türünü sonsuza dek değiştiren yapım.' },
           { name: 'PES 2013', power: 89, hint: 'Sabahlara kadar oynanan efsane sürüm.' },
-          { name: 'Metin2', power: 80, hint: '+9 Dolunay için harcanan gençlik yılları.' },
+          { name: 'Valorant', power: 84, hint: 'Taktiksel FPS ve yetenek komboları.' },
+          { name: 'FIFA / EA FC', power: 85, hint: 'Kumanda kırdıran arkadaşlık testi.' },
           { name: 'League of Legends', power: 82, hint: 'Bağımlılık yapar, sinir krizi riski yüksek.' },
+          { name: 'Metin2', power: 80, hint: '+9 Dolunay için harcanan gençlik yılları.' },
           { name: 'Among Us', power: 70, hint: 'Arkadaş bozma makinesi.' },
+          { name: 'Mayın Tarlası', power: 63, hint: 'İnternet kesilince tek gerçek dost.' },
           { name: 'Flappy Bird', power: 58, hint: 'Basit ama telefon kırdırır.' },
-          { name: 'Gollum (2023)', power: 34, hint: 'Eleştirmenlerin yerden yere vurduğu oyun.' },
-          { name: 'Mayın Tarlası', power: 63, hint: 'İnternet kesilince tek gerçek dost.' }
+          { name: 'Gollum (2023)', power: 34, hint: 'Eleştirmenlerin yerden yere vurduğu oyun.' }
         ]
       },
       tech_gadgets: {
@@ -1287,19 +1382,25 @@
         desc: 'Hayatımızı değiştiren icatlar ve cihazlar',
         items: [
           { name: 'Akıllı Telefon', power: 98, hint: 'Cebindeki tüm dünya.' },
+          { name: 'YouTube', power: 95, hint: 'Eğitimden eğlenceye sonsuz kütüphane.' },
           { name: 'Yapay Zeka Asistanları', power: 94, hint: 'Ödev, kod ve sohbet ortağı.' },
+          { name: 'GPS / Navigasyon', power: 92, hint: 'Artık kimse yol sormuyor.' },
+          { name: 'Wi-Fi', power: 96, hint: 'Olmadığı yerde hayat durur.' },
+          { name: 'WhatsApp', power: 93, hint: 'Aile grubundan acil habere her şey.' },
           { name: 'Gürültü Engelleyici Kulaklık', power: 90, hint: 'Toplu taşımanın hayat kurtarıcısı.' },
           { name: 'SSD Disk', power: 89, hint: 'Bilgisayarı saniyeler içinde açar.' },
-          { name: 'GPS / Navigasyon', power: 92, hint: 'Artık kimse yol sormuyor.' },
-          { name: 'YouTube', power: 95, hint: 'Eğitimden eğlenceye sonsuz kütüphane.' },
           { name: 'Spotify', power: 88, hint: 'Her ruh haline bir çalma listesi.' },
-          { name: 'Robot Süpürge', power: 83, hint: 'Ev işlerinde sessiz kahraman.' },
+          { name: 'Hızlı Şarj', power: 91, hint: '15 dakikada günü kurtaran mucize.' },
+          { name: 'Temassız Ödeme', power: 89, hint: 'Cüzdan taşımayı unutturdu.' },
           { name: 'Powerbank', power: 85, hint: 'Şarj %3 iken kahraman olur.' },
+          { name: 'Robot Süpürge', power: 83, hint: 'Ev işlerinde sessiz kahraman.' },
+          { name: 'Drone', power: 81, hint: 'Sinematik hava çekimleri ve teknoloji şovu.' },
           { name: 'Akıllı Saat', power: 76, hint: 'Adım sayar, bazen de gereksiz titrer.' },
           { name: 'Bluetooth Hoparlör', power: 74, hint: 'Pikniklerin vazgeçilmezi.' },
-          { name: 'Faks Makinesi', power: 40, hint: 'Sadece resmi kurumlarda yaşıyor.' },
+          { name: 'VR Gözlük', power: 75, hint: 'Etkileyici ama 20 dakikada baş döndürür.' },
+          { name: 'Tüplü Televizyon', power: 55, hint: 'Taşımak için 2 kişi gerekir.' },
           { name: 'CD / DVD Çalar', power: 50, hint: 'Çizilince donan nostalji.' },
-          { name: 'Tüplü Televizyon', power: 55, hint: 'Taşımak için 2 kişi gerekir.' }
+          { name: 'Faks Makinesi', power: 40, hint: 'Sadece resmi kurumlarda yaşıyor.' }
         ]
       }
     };
@@ -1320,12 +1421,23 @@
     let settings = {
       tableType: 'local', // 'local' | 'online'
       auctionMode: 'live', // 'live' | 'blind'
+      playerCount: 2, // 2..6
+      cardsPerPlayer: 0, // 0 = Otomatik (2K:5, 3-4K:4, 5-6K:3)
       budget: 20,
       timerSec: 0,
       lockStep: 2, // Karşı kitleme minimum artışı (örn: 5 -> min 7)
       xray: true,
       veto: true,
       reverse: true
+    };
+
+    let lobbyPlayerNames = {
+      1: '1. Oyuncu',
+      2: '2. Oyuncu',
+      3: '3. Oyuncu',
+      4: '4. Oyuncu',
+      5: '5. Oyuncu',
+      6: '6. Oyuncu'
     };
 
     let state = {
@@ -1335,11 +1447,14 @@
       roomCode: null,
       roomStatus: 'playing',
       myPlayerNum: 1,
+      playerCount: 2,
+      cardsPerPlayer: 5,
       activeSettings: Object.assign({}, settings),
       trackLabel: '🎲 Rastgele Kulvar',
       round: 1,
       maxRounds: 10,
-      roundStarter: 1, // Tur açılışını kim yapıyor (1 <-> 2 döner)
+      matchStarter: 1,
+      roundStarter: 1, // Tur açılışını kim yapıyor (1..N döner)
       roundLockId: 'r1_0',
       revealed: true,
       finished: false,
@@ -1347,55 +1462,34 @@
       deck: [],
       reserveDeck: [],
       players: {
-        1: { name: '1. Oyuncu', money: 20, items: [], xrayLeft: 1, vetoLeft: 1, lockLeft: 1 },
-        2: { name: '2. Oyuncu', money: 20, items: [], xrayLeft: 1, vetoLeft: 1, lockLeft: 1 }
+        1: { name: '1. Oyuncu', money: 20, items: [], xrayLeft: 1, vetoLeft: 1, lockLeft: 1, joined: true },
+        2: { name: '2. Oyuncu', money: 20, items: [], xrayLeft: 1, vetoLeft: 1, lockLeft: 1, joined: true }
       },
-      live: { highestBid: 0, highestBidder: 0, currentTurn: 1, deadline: 0, lockActive: false, lockBid: 0, lockBidder: 0 },
-      blind: { phase: 'idle', p1Bid: 1, p2Bid: 1, p1Locked: false, p2Locked: false, minBid: 1 },
+      live: { highestBid: 0, highestBidder: 0, currentTurn: 1, deadline: 0, passedPlayers: [], lockActive: false, lockBid: 0, lockBidder: 0, lockTarget: 0 },
+      blind: { phase: 'idle', bids: { 1: 1, 2: 1 }, locked: { 1: false, 2: false }, minBid: 1 },
       xrayShownForRound: null,
       xrayOwner: 0,
       logs: [],
       lastJuryResult: null,
       matchRecorded: false,
-      series: { p1Name: '1. Oyuncu', p2Name: '2. Oyuncu', p1Wins: 0, p2Wins: 0, draws: 0, history: [] }
+      series: { p1Name: '1. Oyuncu', p2Name: '2. Oyuncu', p1Wins: 0, p2Wins: 0, draws: 0, winsByName: {}, history: [] }
     };
 
-    let selectedPersona = 'spiker';
-    let liveDraftBid = 1;
-    let lastDraftContextKey = '';
-    let nextMatchSelection = { mode: 'random_track', trackKey: 'football_narrow' };
-    let returnToNextMatchAfterCustom = false;
-    let resetSeriesArmed = false;
-    let resetSeriesTimer = null;
-    let historyStack = [];
-    let liveTimerInterval = null;
-    let fbApp = null;
-    let fbDb = null;
-    let roomRef = null;
-    let resolvingRoundKey = null;
-    let mobileDrawerTab = 'squads';
+    function getPlayerIds(count = state.playerCount) {
+      const n = Math.max(2, Math.min(6, Number(count) || 2));
+      return Array.from({ length: n }, (_, i) => i + 1);
+    }
 
-    // ---------------------------------------------------------
-    // 5. TOAST, MODAL VE KOPYALAMA YARDIMCILARI
-    // ---------------------------------------------------------
-    function showToast(msg, type = 'info') {
-      const wrap = document.getElementById('toastContainer');
-      if (!wrap) return;
-      const styles = {
-        info: 'bg-slate-900/95 border-slate-600 text-slate-100',
-        success: 'bg-emerald-950/95 border-emerald-500/70 text-emerald-200',
-        warn: 'bg-amber-950/95 border-amber-500/70 text-amber-200',
-        error: 'bg-rose-950/95 border-rose-500/70 text-rose-200'
-      };
-      const el = document.createElement('div');
-      el.className = `pointer-events-auto anim-pop px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-bold shadow-2xl ${styles[type] || styles.info}`;
-      el.textContent = msg;
-      wrap.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => el.remove(), 260);
-      }, 3200);
+    function getRecommendedCardsPerPlayer(count, overrideVal = 0) {
+      const ov = Number(overrideVal) || 0;
+      if (ov >= 3 && ov <= 5) return ov;
+      if (count <= 2) return 5;
+      if (count <= 4) return 4;
+      return 3;
+    }
+
+    function getPlayerTheme(pNum) {
+      return PLAYER_THEMES[pNum] || PLAYER_THEMES[1];
     }
 
     function openModal(id) {
@@ -1459,19 +1553,19 @@
 
       squadsBody.classList.toggle('hidden', !isSquads);
       logsBody.classList.toggle('hidden', isSquads);
-      logsBody.classList.toggle('flex', !isSquads);
-
-      // İki oyuncunun 5'li kadrosu
-      squadsBody.innerHTML = [1, 2].map(pNum => {
+      // İki veya daha fazla oyuncunun kadrosu
+      const ids = getPlayerIds();
+      const maxSlots = state.cardsPerPlayer || 5;
+      squadsBody.className = `overflow-y-auto grid ${ids.length >= 3 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2'} gap-2.5 pr-0.5`;
+      squadsBody.innerHTML = ids.map(pNum => {
         const p = state.players[pNum];
-        const borderCol = pNum === 1 ? 'border-emerald-500/35' : 'border-purple-500/35';
-        const nameCol = pNum === 1 ? 'text-emerald-300' : 'text-purple-300';
+        const th = getPlayerTheme(pNum);
         const slots = [];
-        for (let i = 0; i < 5; i++) {
+        for (let i = 0; i < maxSlots; i++) {
           const item = p.items[i];
           if (item) {
             slots.push(`
-              <div class="rounded-lg p-2 bg-slate-950/90 border ${item.locked ? 'border-orange-500/50' : borderCol} flex items-center justify-between gap-1">
+              <div class="rounded-lg p-2 bg-slate-950/90 border ${item.locked ? 'border-orange-500/50' : th.border} flex items-center justify-between gap-1">
                 <div class="min-w-0">
                   <div class="text-[11px] font-extrabold text-white truncate">${escapeHtml(item.name)}</div>
                   ${item.locked ? '<div class="text-[9px] text-orange-300 font-bold">💣 Kitlendi</div>' : ''}
@@ -1488,13 +1582,13 @@
           }
         }
         return `
-          <div class="rounded-2xl p-2.5 bg-slate-900/70 border ${borderCol} flex flex-col gap-1.5">
+          <div class="rounded-2xl p-2.5 bg-slate-900/70 border ${th.border} flex flex-col gap-1.5">
             <div class="flex items-center justify-between gap-1">
-              <span class="text-xs font-black ${nameCol} truncate">${escapeHtml(p.name)}</span>
+              <span class="text-xs font-black ${th.text} truncate">${escapeHtml(p.name)}</span>
               <span class="text-xs font-black text-amber-300 shrink-0">${p.money}💰</span>
             </div>
             <div class="flex items-center justify-between text-[10px] font-bold text-slate-400 pb-1 border-b border-slate-800">
-              <span>${p.items.length}/5 Kart</span>
+              <span>${p.items.length}/${maxSlots} Kart</span>
               <span>🔍${p.xrayLeft} 🔥${p.vetoLeft} 💣${p.lockLeft}</span>
             </div>
             <div class="flex flex-col gap-1.5">${slots.join('')}</div>
@@ -1579,6 +1673,7 @@
             p1Wins: Number(parsed.p1Wins) || 0,
             p2Wins: Number(parsed.p2Wins) || 0,
             draws: Number(parsed.draws) || 0,
+            winsByName: parsed.winsByName && typeof parsed.winsByName === 'object' ? parsed.winsByName : {},
             history: Array.isArray(parsed.history) ? parsed.history : []
           };
         }
@@ -1625,6 +1720,7 @@
       FX.play('click');
       document.getElementById('setAuctionMode').value = settings.auctionMode;
       document.getElementById('setBudget').value = String(settings.budget);
+      document.getElementById('setCardsPerPlayer').value = String(settings.cardsPerPlayer || 0);
       document.getElementById('setTimer').value = String(settings.timerSec);
       document.getElementById('setLockStep').value = String(settings.lockStep || 2);
       document.getElementById('setXray').checked = !!settings.xray;
@@ -1639,6 +1735,7 @@
     function saveSettingsFromModal() {
       settings.auctionMode = document.getElementById('setAuctionMode').value;
       settings.budget = Number(document.getElementById('setBudget').value) || 20;
+      settings.cardsPerPlayer = Number(document.getElementById('setCardsPerPlayer').value) || 0;
       settings.timerSec = Number(document.getElementById('setTimer').value) || 0;
       settings.lockStep = Number(document.getElementById('setLockStep').value) || 2;
       settings.xray = document.getElementById('setXray').checked;
@@ -1660,6 +1757,13 @@
     // ---------------------------------------------------------
     // 7. LOBİ GÖRÜNÜMÜ & SERİ ROZETLERİ
     // ---------------------------------------------------------
+    function setPlayerCount(count) {
+      FX.play('click');
+      settings.playerCount = Math.max(2, Math.min(6, Number(count) || 2));
+      saveSettingsToStorage();
+      applySettingsToLobbyUI();
+    }
+
     function setTableType(type) {
       FX.play('click');
       settings.tableType = type;
@@ -1667,24 +1771,69 @@
       applySettingsToLobbyUI();
     }
 
+    function renderPlayerNameInputs() {
+      const grid = document.getElementById('playerNamesGrid');
+      if (!grid) return;
+      const isOnl = settings.tableType === 'online';
+      const count = settings.playerCount || 2;
+
+      if (isOnl) {
+        grid.className = 'grid grid-cols-1 gap-2.5';
+        const th = getPlayerTheme(1);
+        grid.innerHTML = `
+          <div class="flex flex-col gap-1.5">
+            <label for="p1NameInput" class="text-[11px] font-bold uppercase tracking-wider ${th.text}">Senin Oyuncu Adın (${count} Kişilik Online Masa)</label>
+            <input id="p1NameInput" type="text" maxlength="18" value="${escapeHtml(lobbyPlayerNames[1] || '1. Oyuncu')}"
+              oninput="lobbyPlayerNames[1] = this.value; updateSeriesBadges();"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border ${th.inputBorder} focus:outline-none text-sm font-bold text-white" />
+          </div>
+        `;
+        return;
+      }
+
+      grid.className = `grid grid-cols-1 sm:grid-cols-2 ${count >= 3 ? 'lg:grid-cols-3' : ''} gap-2.5`;
+      grid.innerHTML = getPlayerIds(count).map(i => {
+        const th = getPlayerTheme(i);
+        return `
+          <div class="flex flex-col gap-1">
+            <label for="p${i}NameInput" class="text-[11px] font-bold uppercase tracking-wider ${th.text}">${i}. Oyuncu Adı</label>
+            <input id="p${i}NameInput" type="text" maxlength="18" value="${escapeHtml(lobbyPlayerNames[i] || `${i}. Oyuncu`)}"
+              oninput="lobbyPlayerNames[${i}] = this.value; updateSeriesBadges();"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-950/90 border ${th.inputBorder} focus:outline-none text-sm font-bold text-white" />
+          </div>
+        `;
+      }).join('');
+    }
+
     function applySettingsToLobbyUI() {
       const isOnl = settings.tableType === 'online';
+      const pCount = Math.max(2, Math.min(6, Number(settings.playerCount) || 2));
+      const cardsEach = getRecommendedCardsPerPlayer(pCount, settings.cardsPerPlayer);
+      const totalRounds = pCount * cardsEach;
+
+      document.querySelectorAll('#playerCountSelector [data-pcount]').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.getAttribute('data-pcount')) === pCount);
+      });
+      const hintEl = document.getElementById('playerCountHint');
+      if (hintEl) hintEl.textContent = `${pCount} Kişi • ${cardsEach}'er Kart (${totalRounds} Tur)`;
+
+      renderPlayerNameInputs();
+
       document.getElementById('tableLocalBtn').classList.toggle('active', !isOnl);
       document.getElementById('tableOnlineBtn').classList.toggle('active', isOnl);
       document.getElementById('onlineJoinBox').classList.toggle('hidden', !isOnl);
-      document.getElementById('p2NameGroup').classList.toggle('opacity-40', isOnl);
-      document.getElementById('p2NameInput').disabled = isOnl;
 
       document.getElementById('startBtnIcon').textContent = isOnl ? '🌐' : '▶';
-      document.getElementById('startBtnText').textContent = isOnl ? 'ONLINE ODA KUR' : 'MÜZAYEDEYİ BAŞLAT';
-      document.getElementById('lobbyBudgetBadge').textContent = `Her Oyuncu: ${settings.budget}💰 • Maks 5 Madde`;
+      document.getElementById('startBtnText').textContent = isOnl ? `ONLINE ODA KUR (${pCount} KİŞİ)` : `MÜZAYEDEYİ BAŞLAT (${pCount} KİŞİ)`;
+      document.getElementById('lobbyBudgetBadge').textContent = `${pCount} Oyuncu • ${settings.budget}💰 • ${cardsEach} Kart`;
 
       const badges = [
+        `<span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-sky-300">👥 ${pCount} Kişi • ${cardsEach} Kart</span>`,
         `<span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-amber-300">${settings.auctionMode === 'blind' ? '✉️ Kör Teklif' : '🔨 Sıralı Açık Artırma'}</span>`,
         `<span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-emerald-300">Min 1💰 Zorunlu</span>`,
         settings.xray ? `<span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-sky-300">🔍 X-Ray 1x</span>` : '',
-        settings.veto ? `<span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-rose-300">🔥 Yak 1x (5/5'te de)</span>` : '',
-        settings.reverse ? `<span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-orange-300">💣 Kitle 1x (Serbest / +${settings.lockStep || 2}💰)</span>` : '',
+        settings.veto ? `<span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-rose-300">🔥 Yak 1x</span>` : '',
+        settings.reverse ? `<span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-orange-300">💣 Kitle 1x (+${settings.lockStep || 2}💰)</span>` : '',
         settings.timerSec > 0 && settings.auctionMode === 'live' ? `<span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-purple-300">⏱️ ${settings.timerSec}s</span>` : ''
       ].filter(Boolean);
       document.getElementById('lobbyActiveRulesBadges').innerHTML = badges.join('');
@@ -1692,26 +1841,33 @@
     }
 
     function updateSeriesBadges() {
-      const s = state.series || { p1Wins: 0, p2Wins: 0, draws: 0, history: [] };
-      const total = (s.p1Wins || 0) + (s.p2Wins || 0) + (s.draws || 0);
-      const p1Label = state.screen === 'arena' ? state.players[1].name : (s.p1Name || document.getElementById('p1NameInput')?.value.trim() || '1. Oyuncu');
-      const p2Label = state.screen === 'arena' ? state.players[2].name : (s.p2Name || document.getElementById('p2NameInput')?.value.trim() || '2. Oyuncu');
+      const s = state.series || { p1Wins: 0, p2Wins: 0, draws: 0, winsByName: {}, history: [] };
+      const total = Array.isArray(s.history) ? s.history.length : ((s.p1Wins || 0) + (s.p2Wins || 0) + (s.draws || 0));
+      const isMulti = state.screen === 'arena' ? state.playerCount > 2 : (settings.playerCount || 2) > 2;
+      const p1Label = state.screen === 'arena' ? state.players[1].name : (lobbyPlayerNames[1] || s.p1Name || '1. Oyuncu');
+      const p2Label = state.screen === 'arena' ? (state.players[2]?.name || '2. Oyuncu') : (lobbyPlayerNames[2] || s.p2Name || '2. Oyuncu');
 
       const headerLbl = document.getElementById('headerSeriesLabel');
-      if (headerLbl) headerLbl.textContent = total > 0 ? `${s.p1Wins} - ${s.p2Wins}` : 'Seri';
+      if (headerLbl) headerLbl.textContent = total > 0 ? (isMulti ? `${total} Maç` : `${s.p1Wins} - ${s.p2Wins}`) : 'Seri';
 
       const arenaTxt = document.getElementById('arenaSeriesText');
       if (arenaTxt) {
-        const p1Short = p1Label.length > 9 ? p1Label.slice(0, 8) + '…' : p1Label;
-        const p2Short = p2Label.length > 9 ? p2Label.slice(0, 8) + '…' : p2Label;
-        arenaTxt.textContent = `${p1Short} ${s.p1Wins} - ${s.p2Wins} ${p2Short}`;
+        if (state.playerCount > 2) {
+          arenaTxt.textContent = total > 0 ? `Liderlik (${total})` : 'Liderlik';
+        } else {
+          const p1Short = p1Label.length > 9 ? p1Label.slice(0, 8) + '…' : p1Label;
+          const p2Short = p2Label.length > 9 ? p2Label.slice(0, 8) + '…' : p2Label;
+          arenaTxt.textContent = `${p1Short} ${s.p1Wins} - ${s.p2Wins} ${p2Short}`;
+        }
       }
 
       const lobbyPill = document.getElementById('lobbySeriesPill');
       if (lobbyPill) {
         if (total > 0) {
           lobbyPill.classList.remove('hidden');
-          lobbyPill.textContent = `🏆 Seri: ${p1Label} ${s.p1Wins} - ${s.p2Wins} ${p2Label} (${total} Maç)`;
+          lobbyPill.textContent = isMulti
+            ? `🏆 Liderlik Tablosu (${total} Maç)`
+            : `🏆 Seri: ${p1Label} ${s.p1Wins} - ${s.p2Wins} ${p2Label} (${total} Maç)`;
         } else {
           lobbyPill.classList.add('hidden');
         }
@@ -1782,8 +1938,9 @@
 
     function copyCustomCategoryPrompt() {
       const title = document.getElementById('customTitleInput').value.trim() || 'Özel Kategori';
-      const prompt = `"${title}" konusu için açık artırma oyununda kullanılmak üzere 12 adet gerçekçi ve eğlenceli madde öner (3 çok güçlü efsane, 6 iyi/orta seviye, 3 sürpriz veya zayıf trol madde). Sadece aralarında virgül olan tek satır liste yaz.`;
-      copyTextSafe(prompt, 'Kategori promptu kopyalandı! Gemini\'ye yapıştırabilirsin.');
+      const needed = Math.max(12, (settings.playerCount || 2) * getRecommendedCardsPerPlayer(settings.playerCount || 2, settings.cardsPerPlayer) + 2);
+      const prompt = `"${title}" konusu için açık artırma oyununda kullanılmak üzere ${needed} adet gerçekçi ve eğlenceli madde öner (çok güçlü efsaneler, iyi/orta seviye maddeler ve birkaç sürpriz/trol madde). Sadece aralarında virgül olan tek satır liste yaz.`;
+      copyTextSafe(prompt, `${needed} maddelik kategori promptu kopyalandı!`);
     }
 
     // Tüm olası Gemini (düşünce blokları dahil) ve özel Proxy yanıt formatlarından metni güvenle çıkarır
@@ -1902,12 +2059,14 @@
         showToast('Önce bir kategori başlığı yazmalısın.', 'warn');
         return;
       }
+      const pCount = settings.playerCount || 2;
+      const targetCount = Math.min(24, Math.max(12, pCount * getRecommendedCardsPerPlayer(pCount, settings.cardsPerPlayer) + 2));
       statusBox.classList.remove('hidden');
-      statusBox.textContent = '🤖 Yapay zeka 12 madde hazırlıyor...';
+      statusBox.textContent = `🤖 Yapay zeka ${targetCount} madde hazırlıyor...`;
       btn.disabled = true;
 
       try {
-        const promptText = `"${title}" konusu için 5v5 açık artırma oyununda oynanacak tam 12 adet gerçekçi ve eğlenceli Türkçe madde üret (3 çok güçlü efsane, 6 iyi/orta seviye, 3 sürpriz veya zayıf trol madde). Sadece geçerli bir JSON dizisi döndür. Format: [{"name":"Madde Adı","power":85,"hint":"Kısa esprili ipucu"}]`;
+        const promptText = `"${title}" konusu için açık artırma oyununda oynanacak tam ${targetCount} adet gerçekçi ve eğlenceli Türkçe madde üret (güçlü efsaneler, orta seviye isimler ve birkaç sürpriz/zayıf trol madde). Sadece geçerli bir JSON dizisi döndür. Format: [{"name":"Madde Adı","power":85,"hint":"Kısa esprili ipucu"}]`;
         const payload = {
           contents: [{ parts: [{ text: promptText }] }],
           generationConfig: {
@@ -1942,9 +2101,9 @@
         let meta = [];
 
         if (Array.isArray(arr) && arr.length >= 10) {
-          meta = arr.slice(0, 12).map((x, idx) => ({
+          meta = arr.slice(0, targetCount).map((x, idx) => ({
             name: typeof x === 'string' ? x.trim() : String(x?.name || '').trim(),
-            power: Number(x?.power) || Math.max(45, 94 - idx * 3),
+            power: Number(x?.power) || Math.max(45, 94 - idx * 2),
             hint: String(x?.hint || `${title} kulvarından madde.`).trim()
           })).filter(x => x.name);
           names = meta.map(x => x.name);
@@ -1954,7 +2113,7 @@
             .split(/[\n,;]+/)
             .map(s => s.replace(/^\s*[\d\-\*\•]+[\.\)\-:]?\s*/, '').replace(/^["']|["']$/g, '').trim())
             .filter(s => s.length > 1 && s.length < 60);
-          names = [...new Set(names)].slice(0, 12);
+          names = [...new Set(names)].slice(0, targetCount);
         }
 
         if (names.length < 10) throw new Error('Yeterli madde ayrıştırılamadı.');
@@ -1972,13 +2131,18 @@
 
     function saveCustomTrackFromModal() {
       const title = document.getElementById('customTitleInput').value.trim();
-      const rawItems = document.getElementById('customItemsInput').value.trim();
-      if (!title) { showToast('Kategori başlığı gerekli.', 'warn'); return; }
-
-      const parts = rawItems.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
-      const unique = [...new Set(parts)];
+      const rawItems = document.getElementById('customItemsInput').value || '';
+      if (!title) {
+        showToast('Önce bir kategori başlığı yazmalısın.', 'warn');
+        return;
+      }
+      const parsed = rawItems
+        .split(/[\n,;]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+      const unique = [...new Set(parsed)];
       if (unique.length < 10) {
-        showToast('En az 10 farklı madde girmelisin (10 ana + yedek için).', 'warn');
+        showToast(`En az 10 farklı madde girmelisin (şu an ${unique.length} adet).`, 'warn');
         return;
       }
 
@@ -2036,11 +2200,11 @@
       return candidates[Math.floor(Math.random() * candidates.length)];
     }
 
-    function buildDecks(resolvedTrackKey) {
+    function buildDecks(resolvedTrackKey, totalRounds = 10) {
       const t = TRACKS[resolvedTrackKey] || TRACKS.football_narrow;
       const pool = shuffleArray(t.items).map(item => Object.assign({}, item, { category: `${t.icon || '🎯'} ${t.name}` }));
-      const mainDeck = pool.slice(0, 10);
-      const reserve = pool.slice(10, 14);
+      const mainDeck = pool.slice(0, totalRounds);
+      const reserve = pool.slice(totalRounds, totalRounds + 4);
       while (reserve.length < 2 && pool.length > 0) {
         reserve.push(Object.assign({}, pool[reserve.length % pool.length]));
       }
@@ -2079,25 +2243,16 @@
         lobby.classList.add('hidden');
         arena.classList.remove('hidden');
         arena.classList.add('flex');
-        // Mobilde tek ekrana sığmak için arena modunda büyük başlığı gizle, masaüstünde koru
-        if (mainHeader) {
-          mainHeader.classList.add('hidden', 'lg:flex');
-          mainHeader.classList.remove('flex');
-        }
+        if (mainHeader) mainHeader.classList.add('hidden', 'lg:flex');
       } else {
-        closeMobileDrawer();
         arena.classList.add('hidden');
         arena.classList.remove('flex');
         lobby.classList.remove('hidden');
-        if (mainHeader) {
-          mainHeader.classList.remove('hidden', 'lg:flex');
-          mainHeader.classList.add('flex');
-        }
+        if (mainHeader) mainHeader.classList.remove('hidden', 'lg:flex');
       }
-      updateSeriesBadges();
     }
 
-    function applyFreshMatchToState(mode, trackKey, p1Name, p2Name, starterNum, cfg) {
+    function applyFreshMatchToState(mode, trackKey, playerNamesMap, starterNum, cfg, onlineWaitMode = false) {
       let resolvedKey = trackKey;
       let labelPrefix = '';
       if (mode === 'random_track') {
@@ -2106,18 +2261,29 @@
       }
       if (!TRACKS[resolvedKey]) resolvedKey = Object.keys(TRACKS)[0] || 'football_narrow';
 
+      const pCount = Math.max(2, Math.min(6, Number(cfg.playerCount) || 2));
+      const trackObj = TRACKS[resolvedKey];
+      let cardsEach = getRecommendedCardsPerPlayer(pCount, cfg.cardsPerPlayer);
+      const maxFit = Math.max(2, Math.floor((trackObj.items.length) / pCount));
+      if (cardsEach > maxFit) {
+        cardsEach = maxFit;
+        showToast(`Bu kulvarda ${trackObj.items.length} madde olduğu için kişi başı kart sayısı ${cardsEach} olarak ayarlandı.`, 'info');
+      }
+      const totalRounds = pCount * cardsEach;
+
       state.mode = mode;
       state.selectedTrackKey = resolvedKey;
-      const trackObj = TRACKS[resolvedKey];
+      state.playerCount = pCount;
+      state.cardsPerPlayer = cardsEach;
       state.trackLabel = `${labelPrefix}${trackObj.icon || '🎯'} ${trackObj.name}`;
 
-      const { mainDeck, reserve } = buildDecks(resolvedKey);
+      const { mainDeck, reserve } = buildDecks(resolvedKey, totalRounds);
       const budget = Number(cfg.budget) || 20;
-      const firstStarter = starterNum === 2 ? 2 : 1;
+      const firstStarter = ((Number(starterNum) - 1) % pCount + pCount) % pCount + 1;
 
-      state.activeSettings = Object.assign({}, cfg);
+      state.activeSettings = Object.assign({}, cfg, { playerCount: pCount, cardsPerPlayer: cardsEach });
       state.round = 1;
-      state.maxRounds = 10;
+      state.maxRounds = totalRounds;
       state.matchStarter = firstStarter;
       state.roundStarter = firstStarter;
       state.roundLockId = `r1_${Date.now()}`;
@@ -2126,58 +2292,67 @@
       state.auctionType = 'normal';
       state.deck = mainDeck;
       state.reserveDeck = reserve;
-      state.players = {
-        1: {
-          name: p1Name || '1. Oyuncu',
+
+      const playersObj = {};
+      const blindBids = {};
+      const blindLocked = {};
+      getPlayerIds(pCount).forEach(i => {
+        const nm = (playerNamesMap && playerNamesMap[i]) ? playerNamesMap[i] : (onlineWaitMode && i > 1 ? `${i}. Oyuncu Bekleniyor...` : `${i}. Oyuncu`);
+        playersObj[i] = {
+          name: nm,
           money: budget,
           items: [],
           xrayLeft: cfg.xray ? 1 : 0,
           vetoLeft: cfg.veto ? 1 : 0,
-          lockLeft: cfg.reverse ? 1 : 0
-        },
-        2: {
-          name: p2Name || '2. Oyuncu',
-          money: budget,
-          items: [],
-          xrayLeft: cfg.xray ? 1 : 0,
-          vetoLeft: cfg.veto ? 1 : 0,
-          lockLeft: cfg.reverse ? 1 : 0
-        }
-      };
+          lockLeft: cfg.reverse ? 1 : 0,
+          joined: onlineWaitMode ? (i === 1) : true
+        };
+        blindBids[i] = 1;
+        blindLocked[i] = false;
+      });
+      state.players = playersObj;
+
       state.live = {
         highestBid: 0,
         highestBidder: 0,
         currentTurn: firstStarter,
         deadline: cfg.timerSec > 0 && cfg.auctionMode === 'live' ? Date.now() + cfg.timerSec * 1000 : 0,
+        passedPlayers: [],
         lockActive: false,
         lockBid: 0,
-        lockBidder: 0
+        lockBidder: 0,
+        lockTarget: 0
       };
       state.blind = {
         phase: 'idle',
-        p1Bid: 1,
-        p2Bid: 1,
-        p1Locked: false,
-        p2Locked: false,
+        bids: blindBids,
+        locked: blindLocked,
         minBid: 1
       };
       state.xrayShownForRound = null;
       state.xrayOwner = 0;
       state.logs = [
-        `[Tur 1] Müzayede başladı! Kulvar: ${state.trackLabel}. Açılış sırası: ${state.players[firstStarter].name} (En az 1💰)`
+        `[Tur 1] ${pCount} kişilik müzayede başladı! (${cardsEach}'er kart) Kulvar: ${state.trackLabel}. Açılış: ${state.players[firstStarter].name}`
       ];
       state.series.p1Name = state.players[1].name;
-      state.series.p2Name = state.players[2].name;
+      state.series.p2Name = state.players[2] ? state.players[2].name : '2. Oyuncu';
       resetJuryUI();
       lastDraftContextKey = '';
       liveDraftBid = getMinRequiredBid(firstStarter);
     }
 
     function startOrCreateGame() {
-      const p1Name = (document.getElementById('p1NameInput').value || '').trim() || '1. Oyuncu';
-      const p2Name = (document.getElementById('p2NameInput').value || '').trim() || '2. Oyuncu';
-      const totalPlayed = (state.series.p1Wins || 0) + (state.series.p2Wins || 0) + (state.series.draws || 0);
-      const starterNum = (totalPlayed % 2) === 0 ? 1 : 2;
+      const pCount = Math.max(2, Math.min(6, Number(settings.playerCount) || 2));
+      const namesMap = {};
+      getPlayerIds(pCount).forEach(i => {
+        const inp = document.getElementById(`p${i}NameInput`);
+        const val = inp ? inp.value.trim() : (lobbyPlayerNames[i] || '').trim();
+        namesMap[i] = val || `${i}. Oyuncu`;
+        lobbyPlayerNames[i] = namesMap[i];
+      });
+
+      const totalPlayed = Array.isArray(state.series.history) ? state.series.history.length : 0;
+      const starterNum = (totalPlayed % pCount) + 1;
 
       if (settings.tableType === 'online') {
         if (!fbDb) {
@@ -2192,21 +2367,21 @@
         state.roomStatus = 'waiting';
         SafeStorage.set(STORAGE_LAST_ROOM_KEY, code);
 
-        applyFreshMatchToState(state.mode, state.selectedTrackKey, p1Name, '2. Oyuncu Bekleniyor...', starterNum, settings);
+        applyFreshMatchToState(state.mode, state.selectedTrackKey, namesMap, starterNum, settings, true);
         historyStack = [];
         updateUndoButton();
         switchScreen('arena');
         syncStateOut();
         listenToOnlineRoom(code);
         FX.play('fanfare');
-        showToast(`Oda ${code} kuruldu! Kodu arkadaşına gönder.`, 'success');
+        showToast(`${pCount} kişilik Oda ${code} kuruldu! Kodu arkadaşlarına gönder.`, 'success');
       } else {
         detachRoomListener();
         state.roomCode = null;
         state.myPlayerNum = 1;
         state.roomStatus = 'playing';
 
-        applyFreshMatchToState(state.mode, state.selectedTrackKey, p1Name, p2Name, starterNum, settings);
+        applyFreshMatchToState(state.mode, state.selectedTrackKey, namesMap, starterNum, settings, false);
         historyStack = [];
         updateUndoButton();
         switchScreen('arena');
@@ -2292,12 +2467,13 @@
     function startNextMatchInPlace(sameTrack = false) {
       const targetMode = sameTrack ? state.mode : nextMatchSelection.mode;
       const targetKey = sameTrack ? state.selectedTrackKey : nextMatchSelection.trackKey;
-      const prevStarter = state.matchStarter === 2 ? 2 : 1;
-      const nextStarter = prevStarter === 1 ? 2 : 1;
-      const p1Name = state.players[1].name;
-      const p2Name = state.players[2].name;
+      const pCount = state.playerCount || 2;
+      const nextStarter = (state.matchStarter % pCount) + 1;
+      const namesMap = {};
+      getPlayerIds(pCount).forEach(i => { namesMap[i] = state.players[i]?.name || `${i}. Oyuncu`; });
 
-      applyFreshMatchToState(targetMode, targetKey, p1Name, p2Name, nextStarter, state.activeSettings);
+      const nextCfg = Object.assign({}, state.activeSettings, { playerCount: pCount, cardsPerPlayer: settings.cardsPerPlayer || 0 });
+      applyFreshMatchToState(targetMode, targetKey, namesMap, nextStarter, nextCfg, false);
       historyStack = [];
       updateUndoButton();
       closeModal('nextMatchModal');
@@ -2311,8 +2487,9 @@
     // ---------------------------------------------------------
     function computeMicroAwards() {
       const all = [];
-      [1, 2].forEach(pNum => {
+      getPlayerIds().forEach(pNum => {
         const p = state.players[pNum];
+        if (!p) return;
         (p.items || []).forEach(it => {
           all.push(Object.assign({}, it, { owner: p.name }));
         });
@@ -2334,26 +2511,49 @@
     function recordMatchToSeries(res) {
       if (state.matchRecorded || !res) return;
       state.matchRecorded = true;
-      state.series.p1Name = state.players[1].name;
-      state.series.p2Name = state.players[2].name;
+      if (!state.series.winsByName || typeof state.series.winsByName !== 'object') state.series.winsByName = {};
 
-      if (res.p1Score > res.p2Score) state.series.p1Wins = (state.series.p1Wins || 0) + 1;
-      else if (res.p2Score > res.p1Score) state.series.p2Wins = (state.series.p2Wins || 0) + 1;
-      else state.series.draws = (state.series.draws || 0) + 1;
+      if (state.playerCount === 2) {
+        state.series.p1Name = state.players[1].name;
+        state.series.p2Name = state.players[2].name;
+        if (res.p1Score > res.p2Score) state.series.p1Wins = (state.series.p1Wins || 0) + 1;
+        else if (res.p2Score > res.p1Score) state.series.p2Wins = (state.series.p2Wins || 0) + 1;
+        else state.series.draws = (state.series.draws || 0) + 1;
+      }
+
+      if (res.winner && res.winner !== 'Berabere') {
+        state.series.winsByName[res.winner] = (state.series.winsByName[res.winner] || 0) + 1;
+      }
 
       const { steal, overpay } = computeMicroAwards();
+      const scoresList = Array.isArray(res.scores) && res.scores.length
+        ? res.scores
+        : getPlayerIds().map(i => ({
+            playerNum: i,
+            name: state.players[i].name,
+            score: i === 1 ? res.p1Score : res.p2Score
+          }));
+
+      const squads = getPlayerIds().map(i => ({
+        name: state.players[i].name,
+        items: state.players[i].items.map(it => `${it.name} (${it.cost}💰)`)
+      }));
+
       const entry = {
         id: Date.now(),
         time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+        playerCount: state.playerCount,
         trackLabel: state.trackLabel,
         p1Name: state.players[1].name,
-        p2Name: state.players[2].name,
+        p2Name: state.players[2] ? state.players[2].name : '2. Oyuncu',
         p1Score: res.p1Score,
         p2Score: res.p2Score,
+        scores: scoresList,
+        squads,
         winner: res.winner,
         shortSummary: res.shortSummary || '',
         p1Items: state.players[1].items.map(i => `${i.name} (${i.cost}💰)`),
-        p2Items: state.players[2].items.map(i => `${i.name} (${i.cost}💰)`),
+        p2Items: state.players[2] ? state.players[2].items.map(i => `${i.name} (${i.cost}💰)`) : [],
         steal: steal ? `${steal.name} (${steal.cost}💰 — ${steal.owner})` : null,
         overpay: overpay ? `${overpay.name} (${overpay.cost}💰 — ${overpay.owner})` : null
       };
@@ -2373,11 +2573,36 @@
       if (resetBtn) resetBtn.textContent = '🗑️ Seriyi Sıfırla';
 
       const s = state.series;
-      document.getElementById('histP1Name').textContent = state.screen === 'arena' ? state.players[1].name : (s.p1Name || '1. Oyuncu');
-      document.getElementById('histP2Name').textContent = state.screen === 'arena' ? state.players[2].name : (s.p2Name || '2. Oyuncu');
-      document.getElementById('histP1Wins').textContent = String(s.p1Wins || 0);
-      document.getElementById('histP2Wins').textContent = String(s.p2Wins || 0);
-      document.getElementById('histDrawsLabel').textContent = `${s.draws || 0} Berabere`;
+      const isMulti = state.screen === 'arena' ? state.playerCount > 2 : (settings.playerCount || 2) > 2;
+      const board2P = document.getElementById('histScoreboard2P');
+      const boardMulti = document.getElementById('histLeaderboardMulti');
+
+      if (isMulti) {
+        board2P.classList.add('hidden');
+        boardMulti.classList.remove('hidden');
+        boardMulti.classList.add('flex');
+        const entries = Object.entries(s.winsByName || {}).sort((a, b) => b[1] - a[1]);
+        boardMulti.innerHTML = entries.length
+          ? `<div class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400 text-center">🏆 GENEL LİDERLİK TABLOSU</div>
+             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+               ${entries.map(([name, wins], idx) => `
+                 <div class="rounded-xl px-3 py-2 bg-slate-950/75 border border-slate-700/80 flex items-center justify-between gap-2">
+                   <span class="text-xs font-extrabold text-white truncate">${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : '•'} ${escapeHtml(name)}</span>
+                   <span class="text-sm font-black text-amber-300 shrink-0">${wins} 🏆</span>
+                 </div>
+               `).join('')}
+             </div>`
+          : `<div class="text-center text-xs text-slate-300 font-bold py-2">Henüz çok oyunculu galibiyet kaydı yok.</div>`;
+      } else {
+        board2P.classList.remove('hidden');
+        boardMulti.classList.add('hidden');
+        boardMulti.classList.remove('flex');
+        document.getElementById('histP1Name').textContent = state.screen === 'arena' ? state.players[1].name : (s.p1Name || '1. Oyuncu');
+        document.getElementById('histP2Name').textContent = state.screen === 'arena' ? (state.players[2]?.name || '2. Oyuncu') : (s.p2Name || '2. Oyuncu');
+        document.getElementById('histP1Wins').textContent = String(s.p1Wins || 0);
+        document.getElementById('histP2Wins').textContent = String(s.p2Wins || 0);
+        document.getElementById('histDrawsLabel').textContent = `${s.draws || 0} Berabere`;
+      }
 
       const list = document.getElementById('historyListContainer');
       const items = Array.isArray(s.history) ? s.history : [];
@@ -2386,36 +2611,51 @@
           Henüz tamamlanmış ve jüri tarafından puanlanmış bir maç yok. İlk maçı bitirip Yapay Zeka Jürisine sor!
         </div>`;
       } else {
-        list.innerHTML = items.map((m, idx) => `
-          <div class="rounded-2xl p-3.5 bg-slate-950/80 border border-slate-800 flex flex-col gap-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-amber-300">#${items.length - idx} • ${escapeHtml(m.trackLabel)}</span>
-              <span class="text-[11px] font-bold text-slate-400">${escapeHtml(m.time || '')}</span>
-            </div>
-            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/70 text-xs sm:text-sm font-black">
-              <span class="text-emerald-300 truncate">${escapeHtml(m.p1Name)}: ${m.p1Score}</span>
-              <span class="text-amber-300 text-xs shrink-0">🏆 ${escapeHtml(m.winner)}</span>
-              <span class="text-purple-300 truncate">${escapeHtml(m.p2Name)}: ${m.p2Score}</span>
-            </div>
-            ${m.shortSummary ? `<p class="text-xs text-slate-300 italic">"${escapeHtml(m.shortSummary)}"</p>` : ''}
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-              <div class="p-2 rounded-lg bg-emerald-950/20 border border-emerald-500/25 text-slate-300">
-                <div class="font-extrabold text-emerald-300 mb-0.5">${escapeHtml(m.p1Name)} Kadrosu</div>
-                ${escapeHtml((m.p1Items || []).join(', '))}
+        list.innerHTML = items.map((m, idx) => {
+          const scoresLine = Array.isArray(m.scores) && m.scores.length > 2
+            ? m.scores.map(sc => `<span class="px-2 py-0.5 rounded-md bg-slate-950 border border-slate-700 text-[11px] font-extrabold text-slate-200">${escapeHtml(sc.name)}: <strong class="text-amber-300">${sc.score}</strong></span>`).join(' ')
+            : `<span class="text-emerald-300 truncate">${escapeHtml(m.p1Name)}: ${m.p1Score}</span>
+               <span class="text-amber-300 text-xs shrink-0">🏆 ${escapeHtml(m.winner)}</span>
+               <span class="text-purple-300 truncate">${escapeHtml(m.p2Name)}: ${m.p2Score}</span>`;
+          const squadsHtml = Array.isArray(m.squads) && m.squads.length > 2
+            ? m.squads.map((sq, si) => {
+                const th = getPlayerTheme(si + 1);
+                return `<div class="p-2 rounded-lg ${th.cardBg} border ${th.border} text-slate-300">
+                  <div class="font-extrabold ${th.text} mb-0.5">${escapeHtml(sq.name)}</div>
+                  ${escapeHtml((sq.items || []).join(', '))}
+                </div>`;
+              }).join('')
+            : `<div class="p-2 rounded-lg bg-emerald-950/20 border border-emerald-500/25 text-slate-300">
+                 <div class="font-extrabold text-emerald-300 mb-0.5">${escapeHtml(m.p1Name)} Kadrosu</div>
+                 ${escapeHtml((m.p1Items || []).join(', '))}
+               </div>
+               <div class="p-2 rounded-lg bg-purple-950/20 border border-purple-500/25 text-slate-300">
+                 <div class="font-extrabold text-purple-300 mb-0.5">${escapeHtml(m.p2Name)} Kadrosu</div>
+                 ${escapeHtml((m.p2Items || []).join(', '))}
+               </div>`;
+
+          return `
+            <div class="rounded-2xl p-3.5 bg-slate-950/80 border border-slate-800 flex flex-col gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-amber-300">#${items.length - idx} • ${m.playerCount ? `${m.playerCount}K • ` : ''}${escapeHtml(m.trackLabel)}</span>
+                <span class="text-[11px] font-bold text-slate-400">${escapeHtml(m.time || '')}</span>
               </div>
-              <div class="p-2 rounded-lg bg-purple-950/20 border border-purple-500/25 text-slate-300">
-                <div class="font-extrabold text-purple-300 mb-0.5">${escapeHtml(m.p2Name)} Kadrosu</div>
-                ${escapeHtml((m.p2Items || []).join(', '))}
+              <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/70 text-xs sm:text-sm font-black">
+                ${scoresLine}
               </div>
+              ${m.shortSummary ? `<p class="text-xs text-slate-300 italic">"${escapeHtml(m.shortSummary)}"</p>` : ''}
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                ${squadsHtml}
+              </div>
+              ${(m.steal || m.overpay) ? `
+                <div class="flex flex-wrap gap-2 text-[10px] font-bold">
+                  ${m.steal ? `<span class="px-2 py-1 rounded-md bg-emerald-950/40 border border-emerald-500/30 text-emerald-200">💎 Vurgun: ${escapeHtml(m.steal)}</span>` : ''}
+                  ${m.overpay ? `<span class="px-2 py-1 rounded-md bg-rose-950/40 border border-rose-500/30 text-rose-200">💸 Kazık: ${escapeHtml(m.overpay)}</span>` : ''}
+                </div>
+              ` : ''}
             </div>
-            ${(m.steal || m.overpay) ? `
-              <div class="flex flex-wrap gap-2 text-[10px] font-bold">
-                ${m.steal ? `<span class="px-2 py-1 rounded-md bg-emerald-950/40 border border-emerald-500/30 text-emerald-200">💎 Vurgun: ${escapeHtml(m.steal)}</span>` : ''}
-                ${m.overpay ? `<span class="px-2 py-1 rounded-md bg-rose-950/40 border border-rose-500/30 text-rose-200">💸 Kazık: ${escapeHtml(m.overpay)}</span>` : ''}
-              </div>
-            ` : ''}
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
       openModal('historyModal');
     }
@@ -2436,10 +2676,11 @@
       resetSeriesArmed = false;
       state.series = {
         p1Name: state.players[1].name,
-        p2Name: state.players[2].name,
+        p2Name: state.players[2] ? state.players[2].name : '2. Oyuncu',
         p1Wins: 0,
         p2Wins: 0,
         draws: 0,
+        winsByName: {},
         history: []
       };
       saveSeriesToStorage();
@@ -2486,7 +2727,7 @@
         showToast('4 haneli oda kodunu gir.', 'warn');
         return;
       }
-      const myName = (document.getElementById('p1NameInput').value || '').trim() || '2. Oyuncu';
+      const myName = (document.getElementById('p1NameInput')?.value || lobbyPlayerNames[1] || '').trim() || 'Oyuncu';
       try {
         const snap = await fbDb.ref(`rooms/${code}`).once('value');
         const data = snap.val();
@@ -2494,26 +2735,61 @@
           showToast(`Oda ${code} bulunamadı.`, 'error');
           return;
         }
+        const pCount = Math.max(2, Math.min(6, Number(data.playerCount) || 2));
+        const roomPlayers = data.players || {};
+        let assignedSlot = 0;
+        for (let i = 2; i <= pCount; i++) {
+          if (!roomPlayers[i] || roomPlayers[i].joined !== true) {
+            assignedSlot = i;
+            break;
+          }
+        }
+        if (!assignedSlot) {
+          showToast(`Oda ${code} dolu (${pCount}/${pCount})!`, 'warn');
+          return;
+        }
+
         state.roomCode = code;
-        state.myPlayerNum = 2;
+        state.myPlayerNum = assignedSlot;
         SafeStorage.set(STORAGE_LAST_ROOM_KEY, code);
 
-        await fbDb.ref(`rooms/${code}`).update({
-          status: 'playing',
-          'players/2/name': myName,
-          'series/p2Name': myName
-        });
+        const allJoinedAfter = getPlayerIds(pCount).every(i => i === assignedSlot || (roomPlayers[i] && roomPlayers[i].joined === true));
+        const updates = {};
+        updates[`players/${assignedSlot}/name`] = myName;
+        updates[`players/${assignedSlot}/joined`] = true;
+        if (assignedSlot === 2) updates['series/p2Name'] = myName;
+        if (allJoinedAfter) updates['status'] = 'playing';
+
+        await fbDb.ref(`rooms/${code}`).update(updates);
 
         applyRoomDataToState(data);
-        state.roomStatus = 'playing';
-        state.players[2].name = myName;
+        if (allJoinedAfter) state.roomStatus = 'playing';
+        state.players[assignedSlot].name = myName;
+        state.players[assignedSlot].joined = true;
         switchScreen('arena');
         listenToOnlineRoom(code);
         FX.play('fanfare');
-        showToast(`Oda ${code} bağlantısı kuruldu!`, 'success');
+        showToast(`Oda ${code} bağlantısı kuruldu! (${assignedSlot}. Oyuncu)`, 'success');
       } catch (err) {
         showToast(`Odaya katılınamadı: ${err.message}`, 'error');
       }
+    }
+
+    function startOnlineNow() {
+      if (!isOnline() || state.myPlayerNum !== 1) return;
+      const joinedIds = getPlayerIds().filter(i => state.players[i] && state.players[i].joined);
+      if (joinedIds.length < 2) {
+        showToast('Başlatmak için en az 2 oyuncu gerekli!', 'warn');
+        return;
+      }
+      const namesMap = {};
+      joinedIds.forEach((oldId, idx) => { namesMap[idx + 1] = state.players[oldId].name; });
+      const newCfg = Object.assign({}, state.activeSettings, { playerCount: joinedIds.length, cardsPerPlayer: settings.cardsPerPlayer || 0 });
+      state.roomStatus = 'playing';
+      applyFreshMatchToState(state.mode, state.selectedTrackKey, namesMap, 1, newCfg, false);
+      syncStateOut();
+      FX.play('fanfare');
+      showToast(`${joinedIds.length} kişiyle müzayede başlatıldı!`, 'success');
     }
 
     function copyRoomLink() {
@@ -2525,28 +2801,47 @@
 
     function applyRoomDataToState(data) {
       state.roomStatus = data.status || 'playing';
+      state.playerCount = Math.max(2, Math.min(6, Number(data.playerCount) || 2));
+      state.cardsPerPlayer = Number(data.cardsPerPlayer) || getRecommendedCardsPerPlayer(state.playerCount, 0);
       state.activeSettings = Object.assign({}, settings, data.activeSettings || {});
       state.trackLabel = data.trackLabel || '🎲 Rastgele Kulvar';
       state.round = Number(data.round) || 1;
-      state.maxRounds = Number(data.maxRounds) || 10;
-      state.roundStarter = Number(data.roundStarter) === 2 ? 2 : 1;
+      state.maxRounds = Number(data.maxRounds) || (state.playerCount * state.cardsPerPlayer);
+      state.matchStarter = Number(data.matchStarter) || 1;
+      state.roundStarter = Number(data.roundStarter) || 1;
       state.roundLockId = data.roundLockId || `r${state.round}_0`;
       state.revealed = data.revealed !== false;
       state.finished = !!data.finished;
       state.auctionType = data.auctionType || 'normal';
       state.deck = Array.isArray(data.deck) ? data.deck : [];
       state.reserveDeck = Array.isArray(data.reserveDeck) ? data.reserveDeck : [];
-      state.players = {
-        1: Object.assign({ name: '1. Oyuncu', money: 20, items: [], xrayLeft: 0, vetoLeft: 0, lockLeft: 0 }, data.players && data.players[1]),
-        2: Object.assign({ name: '2. Oyuncu', money: 20, items: [], xrayLeft: 0, vetoLeft: 0, lockLeft: 0 }, data.players && data.players[2])
-      };
-      if (!Array.isArray(state.players[1].items)) state.players[1].items = [];
-      if (!Array.isArray(state.players[2].items)) state.players[2].items = [];
+
+      const nextPlayers = {};
+      getPlayerIds(state.playerCount).forEach(i => {
+        const rawP = data.players && data.players[i];
+        nextPlayers[i] = Object.assign(
+          { name: `${i}. Oyuncu`, money: 20, items: [], xrayLeft: 0, vetoLeft: 0, lockLeft: 0, joined: i === 1 },
+          rawP || {}
+        );
+        if (!Array.isArray(nextPlayers[i].items)) nextPlayers[i].items = [];
+      });
+      state.players = nextPlayers;
+
       state.live = Object.assign(
-        { highestBid: 0, highestBidder: 0, currentTurn: state.roundStarter, deadline: 0, lockActive: false, lockBid: 0, lockBidder: 0 },
+        { highestBid: 0, highestBidder: 0, currentTurn: state.roundStarter, deadline: 0, passedPlayers: [], lockActive: false, lockBid: 0, lockBidder: 0, lockTarget: 0 },
         data.live || {}
       );
-      state.blind = Object.assign({ phase: 'idle', p1Bid: 1, p2Bid: 1, p1Locked: false, p2Locked: false, minBid: 1 }, data.blind || {});
+      if (!Array.isArray(state.live.passedPlayers)) state.live.passedPlayers = [];
+
+      const rawBlind = data.blind || {};
+      const bids = {};
+      const locked = {};
+      getPlayerIds(state.playerCount).forEach(i => {
+        bids[i] = rawBlind.bids && rawBlind.bids[i] != null ? Number(rawBlind.bids[i]) : 1;
+        locked[i] = !!(rawBlind.locked && rawBlind.locked[i]);
+      });
+      state.blind = { phase: rawBlind.phase || 'idle', bids, locked, minBid: Number(rawBlind.minBid) || 1 };
+
       state.xrayShownForRound = data.xrayShownForRound || null;
       state.xrayOwner = Number(data.xrayOwner) || 0;
       state.logs = Array.isArray(data.logs) ? data.logs : [];
@@ -2555,10 +2850,11 @@
       if (data.series && typeof data.series === 'object') {
         state.series = {
           p1Name: data.series.p1Name || state.players[1].name,
-          p2Name: data.series.p2Name || state.players[2].name,
+          p2Name: data.series.p2Name || (state.players[2]?.name || '2. Oyuncu'),
           p1Wins: Number(data.series.p1Wins) || 0,
           p2Wins: Number(data.series.p2Wins) || 0,
           draws: Number(data.series.draws) || 0,
+          winsByName: data.series.winsByName && typeof data.series.winsByName === 'object' ? data.series.winsByName : {},
           history: Array.isArray(data.series.history) ? data.series.history : []
         };
       }
@@ -2568,10 +2864,13 @@
       if (isOnline()) {
         fbDb.ref(`rooms/${state.roomCode}`).set({
           status: state.roomStatus,
+          playerCount: state.playerCount,
+          cardsPerPlayer: state.cardsPerPlayer,
           activeSettings: state.activeSettings,
           trackLabel: state.trackLabel,
           round: state.round,
           maxRounds: state.maxRounds,
+          matchStarter: state.matchStarter,
           roundStarter: state.roundStarter,
           roundLockId: state.roundLockId,
           revealed: state.revealed,
@@ -2595,51 +2894,51 @@
     }
 
     // ---------------------------------------------------------
-    // 13. GERİ AL (UNDO) & LOG YARDIMCILARI
+    // 13. GERİ AL (UNDO) YÖNETİMİ
     // ---------------------------------------------------------
     function pushUndoSnapshot() {
       if (isOnline()) return;
-      historyStack.push(JSON.stringify({
-        round: state.round,
-        roundStarter: state.roundStarter,
-        finished: state.finished,
-        deck: state.deck,
-        reserveDeck: state.reserveDeck,
-        players: state.players,
-        live: state.live,
-        blind: state.blind,
-        xrayShownForRound: state.xrayShownForRound,
-        xrayOwner: state.xrayOwner,
-        logs: state.logs
-      }));
-      if (historyStack.length > 20) historyStack.shift();
-      updateUndoButton();
+      try {
+        historyStack.push(JSON.stringify({
+          round: state.round,
+          roundStarter: state.roundStarter,
+          roundLockId: state.roundLockId,
+          revealed: state.revealed,
+          finished: state.finished,
+          deck: state.deck,
+          reserveDeck: state.reserveDeck,
+          players: state.players,
+          live: state.live,
+          blind: state.blind,
+          xrayShownForRound: state.xrayShownForRound,
+          xrayOwner: state.xrayOwner,
+          logs: state.logs
+        }));
+        if (historyStack.length > 25) historyStack.shift();
+        updateUndoButton();
+      } catch (e) {}
     }
 
     function undoLastAction() {
       if (isOnline() || historyStack.length === 0) return;
-      const snap = JSON.parse(historyStack.pop());
-      Object.assign(state, snap);
-      syncDraftBidToMinimum(true);
-      updateUndoButton();
-      renderArena();
-      FX.play('click');
-      showToast('Son hamle geri alındı.', 'info');
+      try {
+        const snap = JSON.parse(historyStack.pop());
+        Object.assign(state, snap);
+        lastDraftContextKey = '';
+        updateUndoButton();
+        FX.play('click');
+        renderArena();
+        showToast('Son hamle geri alındı.', 'info');
+      } catch (e) {}
     }
 
     function updateUndoButton() {
       const btn = document.getElementById('undoBtn');
-      if (!btn) return;
-      btn.disabled = isOnline() || historyStack.length === 0;
-    }
-
-    function addLog(text) {
-      state.logs.unshift(`[Tur ${state.round}] ${text}`);
-      if (state.logs.length > 40) state.logs.pop();
+      if (btn) btn.disabled = isOnline() || historyStack.length === 0;
     }
 
     // ---------------------------------------------------------
-    // 14. OYUN KURALLARI & HAMLELER (EN AZ 1💰, 5/5 YAK, 1x KİTLE)
+    // 14. OYUN KURALLARI & HAMLELER (2-6 KİŞİ, EN AZ 1💰, YAK, KİTLE)
     // ---------------------------------------------------------
     function getCurrentCard() {
       return state.deck[state.round - 1] || null;
@@ -2656,15 +2955,46 @@
       return { label: '💀 KÖTÜ / TUZAK KART', desc: 'Sıradaki kart zayıf — pas geçmek veya kitlemek için ideal!' };
     }
 
-    // Yeni tur veya yakma sonrası açılış sırasını belirler (Birinin parası 0 ise söz hakkı parası olanda)
+    // Kadrosu henüz dolmamış oyuncuları döndürür
+    function getNonFullPlayers() {
+      const maxSlots = state.cardsPerPlayer || 5;
+      return getPlayerIds().filter(i => state.players[i] && state.players[i].items.length < maxSlots);
+    }
+
+    // Bu turda pas geçmemiş ve kadrosu dolmamış aktif oyuncuları döndürür
+    function getEligibleLivePlayers() {
+      const passed = Array.isArray(state.live.passedPlayers) ? state.live.passedPlayers : [];
+      return getNonFullPlayers().filter(i => !passed.includes(i));
+    }
+
+    // Saat yönünde verilen listeden bir sonraki oyuncuyu seçer
+    function getNextClockwiseFromList(fromPlayer, list) {
+      if (!list || list.length === 0) return 0;
+      const n = state.playerCount || 2;
+      for (let step = 1; step <= n; step++) {
+        const cand = ((fromPlayer - 1 + step) % n) + 1;
+        if (list.includes(cand)) return cand;
+      }
+      return list[0];
+    }
+
+    // Yeni tur veya yakma sonrası açılış sırasını belirler (Parası olanlara öncelik verir)
     function resolveTurnForNewCard(preferredStarter) {
-      const p1 = state.players[1];
-      const p2 = state.players[2];
-      if (p1.items.length >= 5) return 2;
-      if (p2.items.length >= 5) return 1;
-      if (p1.money <= 0 && p2.money > 0) return 2;
-      if (p2.money <= 0 && p1.money > 0) return 1;
-      return preferredStarter === 2 ? 2 : 1;
+      const open = getNonFullPlayers();
+      if (open.length === 0) return 1;
+      const withMoney = open.filter(i => state.players[i].money > 0);
+      const pool = withMoney.length > 0 ? withMoney : open;
+      if (pool.includes(preferredStarter)) return preferredStarter;
+      return getNextClockwiseFromList(preferredStarter, pool);
+    }
+
+    // Bu oyuncunun şu anki turda 0💰 ile kartı parası biten rakibe bırakma hakkı var mı?
+    function isBrokeOpponentDecision(pNum) {
+      if (state.live.lockActive || state.live.highestBidder !== 0) return false;
+      const elig = getEligibleLivePlayers().filter(i => i !== pNum);
+      if (elig.length === 0) return false;
+      const anyoneElseHasMoney = elig.some(i => state.players[i].money > 0);
+      return !anyoneElseHasMoney;
     }
 
     function getMinRequiredBid(pNum) {
@@ -2681,12 +3011,14 @@
     }
 
     function getDraftContextKey() {
-      return `${state.round}_${state.roundLockId}_${state.live.highestBid}_${state.live.highestBidder}_${state.live.currentTurn}_${state.live.lockActive ? 1 : 0}_${state.live.lockBid || 0}`;
+      const passedLen = Array.isArray(state.live.passedPlayers) ? state.live.passedPlayers.length : 0;
+      return `${state.round}_${state.roundLockId}_${state.live.highestBid}_${state.live.highestBidder}_${state.live.currentTurn}_${passedLen}_${state.live.lockActive ? 1 : 0}_${state.live.lockBid || 0}`;
     }
 
     function syncDraftBidToMinimum(forceReset = false) {
       const turn = state.live.currentTurn;
       const p = state.players[turn];
+      if (!p) return;
       const minBid = getMinRequiredBid(turn);
       const ctxKey = getDraftContextKey();
       if (forceReset || ctxKey !== lastDraftContextKey) {
@@ -2705,19 +3037,16 @@
       const submitBtn = document.getElementById('submitLiveBidBtn');
       const turn = state.live.currentTurn;
       const p = state.players[turn];
-      const opp = state.players[turn === 1 ? 2 : 1];
+      if (!p) return;
+
       if (state.live.lockActive) {
         if (submitBtn) submitBtn.innerHTML = `<span>💣</span> Geri Kitle (${liveDraftBid}💰)`;
-      } else if (state.live.highestBidder === 0 && opp && opp.money <= 0 && opp.items.length < 5) {
+      } else if (isBrokeOpponentDecision(turn)) {
         if (submitBtn) submitBtn.innerHTML = `<span>💰</span> Kartı Al (${liveDraftBid}💰)`;
-        if (lockBtn && p && p.lockLeft > 0) {
-          lockBtn.textContent = `💣 Kitle (${liveDraftBid}💰)`;
-        }
+        if (lockBtn && p.lockLeft > 0) lockBtn.textContent = `💣 Kitle (${liveDraftBid}💰)`;
       } else {
         if (submitBtn) submitBtn.innerHTML = `<span>💰</span> Teklif (${liveDraftBid}💰)`;
-        if (lockBtn && p && p.lockLeft > 0) {
-          lockBtn.textContent = `💣 Kitle (${liveDraftBid}💰)`;
-        }
+        if (lockBtn && p.lockLeft > 0) lockBtn.textContent = `💣 Kitle (${liveDraftBid}💰)`;
       }
     }
 
@@ -2752,22 +3081,21 @@
     function submitLiveBid() {
       if (state.finished) return;
       if (state.live.lockActive) {
-        useLockToOpponent();
+        executeLockOffer(state.live.lockBidder);
         return;
       }
       const card = getCurrentCard();
       if (!card) return;
       const pNum = state.live.currentTurn;
-      const opp = pNum === 1 ? 2 : 1;
       const p = state.players[pNum];
-      const oppObj = state.players[opp];
+      const maxSlots = state.cardsPerPlayer || 5;
 
       if (isOnline() && pNum !== state.myPlayerNum) {
-        showToast('Şu an sıra rakipte!', 'warn');
+        showToast('Şu an sıra başka oyuncuda!', 'warn');
         return;
       }
-      if (p.items.length >= 5) {
-        showToast('Kadron zaten 5/5 dolu!', 'warn');
+      if (p.items.length >= maxSlots) {
+        showToast(`Kadron zaten ${maxSlots}/${maxSlots} dolu!`, 'warn');
         return;
       }
 
@@ -2786,18 +3114,17 @@
 
       pushUndoSnapshot();
 
-      // Rakip 5/5 doluysa veya bu teklifin üstüne çıkacak parası yoksa kart doğrudan satılır
-      const oppCannotOutbid = oppObj.items.length >= 5 || oppObj.money < (bid + 1);
-      if (oppCannotOutbid) {
-        const reason = oppObj.items.length >= 5 ? `${oppObj.name} 5/5 dolu` : `${oppObj.name} artıramaz`;
-        addLog(`💰 ${p.name}, "${card.name}" için ${bid}💰 verdi (${reason}) → Kart satıldı!`);
+      // Bu teklifin üstüne çıkabilecek başka aktif oyuncu kaldı mı?
+      const challengers = getEligibleLivePlayers().filter(i => i !== pNum && state.players[i].money >= (bid + 1));
+      if (challengers.length === 0) {
+        addLog(`💰 ${p.name}, "${card.name}" için ${bid}💰 verdi (artırabilecek kimse kalmadı) → Kart satıldı!`);
         awardCardAndAdvance(pNum, bid, false);
         return;
       }
 
       state.live.highestBid = bid;
       state.live.highestBidder = pNum;
-      state.live.currentTurn = opp;
+      state.live.currentTurn = getNextClockwiseFromList(pNum, challengers);
       state.live.deadline = state.activeSettings.timerSec > 0 ? Date.now() + state.activeSettings.timerSec * 1000 : 0;
       addLog(`💰 ${p.name}, "${card.name}" için ${bid}💰 teklif verdi.`);
       FX.play('bid');
@@ -2809,13 +3136,12 @@
       const card = getCurrentCard();
       if (!card) return;
       const pNum = state.live.currentTurn;
-      const opp = pNum === 1 ? 2 : 1;
-      const oppObj = state.players[opp];
       if (isOnline() && pNum !== state.myPlayerNum) {
-        showToast('Şu an sıra rakipte!', 'warn');
+        showToast('Şu an sıra başka oyuncuda!', 'warn');
         return;
       }
 
+      // 1. Kitleme düellosunda Kabul Et
       if (state.live.lockActive) {
         pushUndoSnapshot();
         const lockerNum = state.live.lockBidder;
@@ -2830,15 +3156,34 @@
         return;
       }
 
-      // Rakibin parası 0 ise ve boş yeri varsa, parası olan oyuncu kartı istemezse 0💰 ile rakibe bırakabilir
-      if (state.live.highestBidder === 0 && oppObj.money <= 0 && oppObj.items.length < 5) {
-        pushUndoSnapshot();
-        addLog(`💸 ${state.players[pNum].name} "${card.name}" kartını istemedi! Parası biten ${oppObj.name} 0💰 ile aldı.`);
-        awardCardAndAdvance(opp, 0, false);
-        return;
-      }
-
+      // 2. Henüz teklif yokken (highestBidder === 0)
       if (state.live.highestBidder === 0) {
+        const remainingOthers = getEligibleLivePlayers().filter(i => i !== pNum);
+
+        // Diğer tüm aktif oyuncuların parası 0 ise kartı 0💰 ile sıradaki parası biten oyuncuya bırak
+        if (isBrokeOpponentDecision(pNum) && remainingOthers.length > 0) {
+          pushUndoSnapshot();
+          const brokeTarget = getNextClockwiseFromList(pNum, remainingOthers);
+          addLog(`💸 ${state.players[pNum].name} "${card.name}" kartını istemedi! Parası biten ${state.players[brokeTarget].name} 0💰 ile aldı.`);
+          awardCardAndAdvance(brokeTarget, 0, false);
+          return;
+        }
+
+        // 3-6 kişilik masada henüz başka aktif oyuncular varsa pas geçip sırayı onlara devret
+        if (state.playerCount > 2 && remainingOthers.length > 0) {
+          pushUndoSnapshot();
+          if (!Array.isArray(state.live.passedPlayers)) state.live.passedPlayers = [];
+          if (!state.live.passedPlayers.includes(pNum)) state.live.passedPlayers.push(pNum);
+          const nextTurn = getNextClockwiseFromList(pNum, remainingOthers);
+          state.live.currentTurn = nextTurn;
+          state.live.deadline = state.activeSettings.timerSec > 0 ? Date.now() + state.activeSettings.timerSec * 1000 : 0;
+          addLog(`🏳️ ${state.players[pNum].name} bu karttan çekildi. Sıra: ${state.players[nextTurn].name}`);
+          FX.play('click');
+          syncStateOut();
+          return;
+        }
+
+        // 2 kişide veya masadaki son kalan oyuncuda en az 1💰 zorunlu!
         showToast('Önce en az 1💰 teklif verilmesi zorunludur! Bedavaya kapatılamaz.', 'warn');
         const stage = document.getElementById('auctionStageCard');
         stage.classList.remove('anim-shake');
@@ -2847,16 +3192,33 @@
         return;
       }
 
+      // 3. Aktif bir teklif varken Pas Geç
       pushUndoSnapshot();
+      if (!Array.isArray(state.live.passedPlayers)) state.live.passedPlayers = [];
+      if (!state.live.passedPlayers.includes(pNum)) state.live.passedPlayers.push(pNum);
+
       const winnerNum = state.live.highestBidder;
       const price = state.live.highestBid;
-      addLog(`${state.players[pNum].name} pas geçti! ${card.name} → ${state.players[winnerNum].name} (${price}💰)`);
-      awardCardAndAdvance(winnerNum, price, false);
+      const remainingChallengers = getEligibleLivePlayers().filter(i => i !== winnerNum && state.players[i].money >= (price + 1));
+
+      if (remainingChallengers.length === 0) {
+        addLog(`🏳️ ${state.players[pNum].name} pas geçti! "${card.name}" → ${state.players[winnerNum].name} (${price}💰)`);
+        awardCardAndAdvance(winnerNum, price, false);
+      } else {
+        const nextTurn = getNextClockwiseFromList(pNum, remainingChallengers);
+        state.live.currentTurn = nextTurn;
+        state.live.deadline = state.activeSettings.timerSec > 0 ? Date.now() + state.activeSettings.timerSec * 1000 : 0;
+        addLog(`🏳️ ${state.players[pNum].name} pas geçti. Sıra: ${state.players[nextTurn].name}`);
+        FX.play('click');
+        syncStateOut();
+      }
     }
 
     function useXray() {
       if (state.finished) return;
-      const pNum = state.activeSettings.auctionMode === 'blind' ? (isOnline() ? state.myPlayerNum : (state.players[1].xrayLeft > 0 ? 1 : 2)) : state.live.currentTurn;
+      const pNum = state.activeSettings.auctionMode === 'blind'
+        ? (isOnline() ? state.myPlayerNum : (getPlayerIds().find(i => state.players[i].xrayLeft > 0) || 1))
+        : state.live.currentTurn;
       if (isOnline() && state.activeSettings.auctionMode === 'live' && pNum !== state.myPlayerNum) {
         showToast('X-Ray için sıra sende olmalı.', 'warn');
         return;
@@ -2887,16 +3249,17 @@
       if (state.finished) return;
       const pNum = explicitPlayerNum || (isOnline() ? state.myPlayerNum : state.live.currentTurn);
       if (isOnline() && explicitPlayerNum === null && state.activeSettings.auctionMode === 'live' && pNum !== state.myPlayerNum) {
-        showToast('Sıra rakipteyken sadece 5/5 doluyken ekstra yak kullanabilirsin.', 'warn');
+        showToast('Sıra başka oyuncudayken sadece kadron doluyken ekstra yak kullanabilirsin.', 'warn');
         return;
       }
       performBurnByPlayer(pNum);
     }
 
-    function useExtraFullPlayerBurn() {
+    function useExtraFullPlayerBurn(explicitNum = null) {
       if (state.finished) return;
-      const fullNum = isOnline() ? state.myPlayerNum : (state.players[1].items.length >= 5 ? 1 : 2);
-      if (state.players[fullNum].items.length < 5) return;
+      const maxSlots = state.cardsPerPlayer || 5;
+      const fullNum = explicitNum || (isOnline() ? state.myPlayerNum : getPlayerIds().find(i => state.players[i].items.length >= maxSlots && state.players[i].vetoLeft > 0));
+      if (!fullNum || state.players[fullNum].items.length < maxSlots) return;
       performBurnByPlayer(fullNum);
     }
 
@@ -2921,12 +3284,16 @@
         highestBidder: 0,
         currentTurn: nextTurn,
         deadline: state.activeSettings.timerSec > 0 ? Date.now() + state.activeSettings.timerSec * 1000 : 0,
+        passedPlayers: [],
         lockActive: false,
         lockBid: 0,
-        lockBidder: 0
+        lockBidder: 0,
+        lockTarget: 0
       };
-      state.blind.p1Locked = state.players[1].items.length >= 5;
-      state.blind.p2Locked = state.players[2].items.length >= 5;
+      const maxSlots = state.cardsPerPlayer || 5;
+      getPlayerIds().forEach(i => {
+        state.blind.locked[i] = state.players[i].items.length >= maxSlots;
+      });
       lastDraftContextKey = '';
       liveDraftBid = getMinRequiredBid(nextTurn);
       addLog(`🔥 ${p.name}, "${oldCard ? oldCard.name : 'kart'}" kartını YAKTI! Yerine "${newCard.name}" geldi.`);
@@ -2937,22 +3304,64 @@
     function useLockToOpponent() {
       if (state.finished) return;
       const pNum = state.live.currentTurn;
-      const opp = pNum === 1 ? 2 : 1;
       if (isOnline() && pNum !== state.myPlayerNum) {
         showToast('Sıra sende değil!', 'warn');
         return;
       }
+      if (state.live.lockActive) {
+        executeLockOffer(state.live.lockBidder);
+        return;
+      }
+      const maxSlots = state.cardsPerPlayer || 5;
+      const validTargets = getPlayerIds().filter(i => i !== pNum && state.players[i].items.length < maxSlots);
+      if (validTargets.length === 0) {
+        showToast('Kart kitleyebileceğin boş yeri olan rakip yok!', 'warn');
+        return;
+      }
+      if (validTargets.length === 1) {
+        executeLockOffer(validTargets[0]);
+        return;
+      }
+      // 3-6 kişilik masada hedef seçtirme modalını aç
+      const list = document.getElementById('lockTargetList');
+      document.getElementById('lockTargetHint').textContent = `${liveDraftBid}💰 ödeyerek bu kartı hangi rakibe kitlemek istiyorsun?`;
+      list.innerHTML = validTargets.map(tid => {
+        const tp = state.players[tid];
+        const th = getPlayerTheme(tid);
+        return `
+          <button type="button" onclick="confirmLockTarget(${tid})"
+            class="w-full p-3 rounded-xl bg-slate-950/85 border ${th.border} hover:border-orange-400 flex items-center justify-between gap-2 text-left transition">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full ${th.dot} shrink-0"></span>
+              <span class="text-sm font-black ${th.text} truncate">${escapeHtml(tp.name)}</span>
+            </div>
+            <span class="text-xs font-bold text-slate-300 shrink-0">${tp.items.length}/${maxSlots} Kart • ${tp.money}💰</span>
+          </button>
+        `;
+      }).join('');
+      openModal('lockTargetModal');
+    }
+
+    function confirmLockTarget(targetNum) {
+      closeModal('lockTargetModal');
+      executeLockOffer(targetNum);
+    }
+
+    function executeLockOffer(targetNum) {
+      if (state.finished) return;
+      const pNum = state.live.currentTurn;
       const p = state.players[pNum];
-      const oppObj = state.players[opp];
+      const oppObj = state.players[targetNum];
       const card = getCurrentCard();
-      if (!card) return;
+      const maxSlots = state.cardsPerPlayer || 5;
+      if (!card || !p || !oppObj) return;
 
       if (p.lockLeft <= 0) {
         showToast('Rakibe kitleme hakkını zaten kullandın (Maçta 1 hak)!', 'warn');
         return;
       }
-      if (oppObj.items.length >= 5) {
-        showToast(`${oppObj.name} zaten 5/5 dolu, ona kart kitlenemez!`, 'warn');
+      if (oppObj.items.length >= maxSlots) {
+        showToast(`${oppObj.name} zaten ${maxSlots}/${maxSlots} dolu, ona kart kitlenemez!`, 'warn');
         return;
       }
       if (!state.live.lockActive && state.live.highestBidder !== 0) {
@@ -2979,21 +3388,22 @@
 
       pushUndoSnapshot();
 
-      const oppCanCounter = oppObj.lockLeft > 0 && p.items.length < 5 && oppObj.money >= (offer + step);
+      const oppCanCounter = oppObj.lockLeft > 0 && p.items.length < maxSlots && oppObj.money >= (offer + step);
 
       if (!oppCanCounter) {
         p.money = Math.max(0, p.money - offer);
         p.lockLeft = 0;
         addLog(`💣 ${p.name}, ${offer}💰 ödeyip "${card.name}" kartını ${oppObj.name} kadrosuna KİTLEDİ! (Karşı kitleme imkânı yok)`);
         FX.play('lock');
-        awardCardAndAdvance(opp, 0, true);
+        awardCardAndAdvance(targetNum, 0, true);
         return;
       }
 
       state.live.lockActive = true;
       state.live.lockBid = offer;
       state.live.lockBidder = pNum;
-      state.live.currentTurn = opp;
+      state.live.lockTarget = targetNum;
+      state.live.currentTurn = targetNum;
       state.live.deadline = state.activeSettings.timerSec > 0 ? Date.now() + state.activeSettings.timerSec * 1000 : 0;
 
       addLog(`💣 ${p.name}, ${offer}💰 ile "${card.name}" kartını ${oppObj.name} kadrosuna kitlemek istiyor! (${oppObj.name} kabul edebilir veya en az ${offer + step}💰 ile geri kitleyebilir)`);
@@ -3026,16 +3436,18 @@
       }
       FX.play('sold');
 
-      if (state.round >= state.maxRounds || (state.players[1].items.length >= 5 && state.players[2].items.length >= 5)) {
+      const maxSlots = state.cardsPerPlayer || 5;
+      const allFull = getPlayerIds().every(i => state.players[i].items.length >= maxSlots);
+      if (state.round >= state.maxRounds || allFull) {
         state.finished = true;
         stopLiveTimer();
-        addLog('🏁 Müzayede sona erdi! Kadrolar tamamlandı.');
+        addLog('🏁 Müzayede sona erdi! Tüm kadrolar tamamlandı.');
         syncStateOut();
         return;
       }
 
       state.round += 1;
-      state.roundStarter = state.roundStarter === 1 ? 2 : 1;
+      state.roundStarter = (state.roundStarter % state.playerCount) + 1;
       const nextTurn = resolveTurnForNewCard(state.roundStarter);
 
       state.xrayShownForRound = null;
@@ -3046,39 +3458,37 @@
         highestBidder: 0,
         currentTurn: nextTurn,
         deadline: state.activeSettings.timerSec > 0 && state.activeSettings.auctionMode === 'live' ? Date.now() + state.activeSettings.timerSec * 1000 : 0,
+        passedPlayers: [],
         lockActive: false,
         lockBid: 0,
-        lockBidder: 0
+        lockBidder: 0,
+        lockTarget: 0
       };
-      state.blind = {
-        phase: 'idle',
-        p1Bid: getMinRequiredBid(1),
-        p2Bid: getMinRequiredBid(2),
-        p1Locked: state.players[1].items.length >= 5,
-        p2Locked: state.players[2].items.length >= 5,
-        minBid: 1
-      };
+
+      const nextBids = {};
+      const nextLocked = {};
+      getPlayerIds().forEach(i => {
+        nextBids[i] = state.players[i].money > 0 ? 1 : 0;
+        nextLocked[i] = state.players[i].items.length >= maxSlots;
+      });
+      state.blind = { phase: 'idle', bids: nextBids, locked: nextLocked, minBid: 1 };
+
       lastDraftContextKey = '';
       liveDraftBid = getMinRequiredBid(nextTurn);
-      const nextOpp = state.players[nextTurn === 1 ? 2 : 1];
-      if (nextOpp.money <= 0 && nextOpp.items.length < 5 && state.players[nextTurn].money > 0) {
-        addLog(`Yeni kart açıldı — ${nextOpp.name} parası bittiği için karar ${state.players[nextTurn].name} oyuncusunda!`);
-      } else {
-        addLog(`Yeni kart açıldı — açılış sırası: ${state.players[nextTurn].name} (En az ${liveDraftBid}💰)`);
-      }
+      addLog(`Yeni kart açıldı — açılış sırası: ${state.players[nextTurn].name} (En az ${liveDraftBid}💰)`);
       syncStateOut();
     }
 
     // ---------------------------------------------------------
-    // 15. KÖR TEKLİF (GİZLİ ZARF) MANTIĞI
+    // 15. KÖR TEKLİF (GİZLİ ZARF) MANTIĞI (2 - 6 OYUNCU)
     // ---------------------------------------------------------
     function adjustBlindBid(pNum, delta) {
-      if (state.blind[pNum === 1 ? 'p1Locked' : 'p2Locked']) return;
+      if (state.blind.locked[pNum]) return;
       const p = state.players[pNum];
-      const opp = state.players[pNum === 1 ? 2 : 1];
-      const minBid = (p.money <= 0 || opp.money <= 0) ? 0 : 1;
-      const key = pNum === 1 ? 'p1Bid' : 'p2Bid';
-      state.blind[key] = Math.max(minBid, Math.min((state.blind[key] || minBid) + delta, Math.max(minBid, p.money)));
+      const openOthers = getNonFullPlayers().filter(i => i !== pNum);
+      const allOthersBroke = openOthers.length > 0 && openOthers.every(i => state.players[i].money <= 0);
+      const minBid = (p.money <= 0 || allOthersBroke) ? 0 : 1;
+      state.blind.bids[pNum] = Math.max(minBid, Math.min((state.blind.bids[pNum] || minBid) + delta, Math.max(minBid, p.money)));
       FX.play('click');
       renderBlindPanel();
     }
@@ -3086,57 +3496,66 @@
     function lockBlindBid(pNum) {
       if (isOnline() && pNum !== state.myPlayerNum) return;
       const p = state.players[pNum];
-      const opp = state.players[pNum === 1 ? 2 : 1];
-      if (p.items.length >= 5) return;
-      const keyBid = pNum === 1 ? 'p1Bid' : 'p2Bid';
-      const keyLock = pNum === 1 ? 'p1Locked' : 'p2Locked';
-      const minBid = (p.money <= 0 || opp.money <= 0) ? 0 : 1;
-      if (state.blind[keyBid] < minBid) state.blind[keyBid] = minBid;
-      state.blind[keyLock] = true;
+      const maxSlots = state.cardsPerPlayer || 5;
+      if (p.items.length >= maxSlots) return;
+      const openOthers = getNonFullPlayers().filter(i => i !== pNum);
+      const allOthersBroke = openOthers.length > 0 && openOthers.every(i => state.players[i].money <= 0);
+      const minBid = (p.money <= 0 || allOthersBroke) ? 0 : 1;
+      if ((state.blind.bids[pNum] || 0) < minBid) state.blind.bids[pNum] = minBid;
+      state.blind.locked[pNum] = true;
       FX.play('bid');
       syncStateOut();
     }
 
     function resolveBlindRound() {
-      if (!state.blind.p1Locked || !state.blind.p2Locked) return;
+      const ids = getPlayerIds();
+      if (!ids.every(i => state.blind.locked[i])) return;
       pushUndoSnapshot();
-      const b1 = state.players[1].items.length >= 5 ? -1 : state.blind.p1Bid;
-      const b2 = state.players[2].items.length >= 5 ? -1 : state.blind.p2Bid;
-      let winner = state.roundStarter;
-      if (b1 > b2) winner = 1;
-      else if (b2 > b1) winner = 2;
-      else winner = state.players[state.roundStarter].items.length >= 5 ? (state.roundStarter === 1 ? 2 : 1) : state.roundStarter;
-
-      const winPrice = winner === 1 ? Math.max(0, b1) : Math.max(0, b2);
-      addLog(`✉️ Zarflar açıldı! (${state.players[1].name}: ${b1 < 0 ? 'DOLU' : b1 + '💰'} vs ${state.players[2].name}: ${b2 < 0 ? 'DOLU' : b2 + '💰'}) → ${state.players[winner].name} aldı!`);
-      awardCardAndAdvance(winner, winPrice, false);
+      const maxSlots = state.cardsPerPlayer || 5;
+      const candidates = ids.filter(i => state.players[i].items.length < maxSlots);
+      let bestBid = -1;
+      let tied = [];
+      candidates.forEach(i => {
+        const b = Number(state.blind.bids[i]) || 0;
+        if (b > bestBid) {
+          bestBid = b;
+          tied = [i];
+        } else if (b === bestBid) {
+          tied.push(i);
+        }
+      });
+      const winner = tied.includes(state.roundStarter) ? state.roundStarter : getNextClockwiseFromList(state.roundStarter, tied);
+      const summary = ids.map(i => `${state.players[i].name}: ${state.players[i].items.length >= maxSlots ? 'DOLU' : (state.blind.bids[i] + '💰')}`).join(' | ');
+      addLog(`✉️ Zarflar açıldı! (${summary}) → ${state.players[winner].name} aldı!`);
+      awardCardAndAdvance(winner, Math.max(0, bestBid), false);
     }
 
     function renderBlindPanel() {
       const grid = document.getElementById('blindCardsGrid');
       const revealRow = document.getElementById('blindRevealRow');
-      const bothLocked = state.blind.p1Locked && state.blind.p2Locked;
-      revealRow.classList.toggle('hidden', !bothLocked);
+      const ids = getPlayerIds();
+      const maxSlots = state.cardsPerPlayer || 5;
+      const allLocked = ids.every(i => state.blind.locked[i]);
+      revealRow.classList.toggle('hidden', !allLocked);
 
-      grid.innerHTML = [1, 2].map(pNum => {
+      grid.innerHTML = ids.map(pNum => {
         const p = state.players[pNum];
-        const isLocked = pNum === 1 ? state.blind.p1Locked : state.blind.p2Locked;
-        const val = pNum === 1 ? state.blind.p1Bid : state.blind.p2Bid;
+        const th = getPlayerTheme(pNum);
+        const isLocked = !!state.blind.locked[pNum];
+        const val = state.blind.bids[pNum] != null ? state.blind.bids[pNum] : 1;
         const canControl = !isOnline() || state.myPlayerNum === pNum;
-        const isFull = p.items.length >= 5;
-        const accent = pNum === 1 ? 'border-emerald-500/40' : 'border-purple-500/40';
-        const txtCol = pNum === 1 ? 'text-emerald-300' : 'text-purple-300';
+        const isFull = p.items.length >= maxSlots;
 
         if (isFull) {
-          return `<div class="rounded-xl p-3 bg-slate-900/75 border ${accent} text-center text-xs font-bold text-slate-400">
-            <div class="${txtCol} font-black mb-1">${escapeHtml(p.name)}</div>
-            Kadro 5/5 Dolu
+          return `<div class="rounded-xl p-3 bg-slate-900/75 border ${th.border} text-center text-xs font-bold text-slate-400">
+            <div class="${th.text} font-black mb-1">${escapeHtml(p.name)}</div>
+            Kadro ${maxSlots}/${maxSlots} Dolu
           </div>`;
         }
         return `
-          <div class="rounded-xl p-3 bg-slate-950/80 border ${accent} flex flex-col gap-2">
+          <div class="rounded-xl p-3 bg-slate-950/80 border ${th.border} flex flex-col gap-2">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-black ${txtCol} truncate">${escapeHtml(p.name)}</span>
+              <span class="text-xs font-black ${th.text} truncate">${escapeHtml(p.name)}</span>
               <span class="text-[11px] font-bold text-amber-300">${p.money}💰</span>
             </div>
             ${isLocked ? `
@@ -3155,13 +3574,24 @@
         `;
       }).join('');
 
-      document.getElementById('blindXrayBtn').disabled = !state.activeSettings.xray || !state.deck[state.round] || (state.players[1].xrayLeft <= 0 && state.players[2].xrayLeft <= 0) || state.xrayShownForRound === state.round;
-      document.getElementById('blindVetoP1Btn').disabled = state.players[1].vetoLeft <= 0 || state.reserveDeck.length === 0;
-      document.getElementById('blindVetoP2Btn').disabled = state.players[2].vetoLeft <= 0 || state.reserveDeck.length === 0;
+      const specWrap = document.getElementById('blindSpecialBtns');
+      if (specWrap) {
+        const canXray = state.activeSettings.xray && !!state.deck[state.round] && ids.some(i => state.players[i].xrayLeft > 0) && state.xrayShownForRound !== state.round;
+        const vetoBtns = ids
+          .filter(i => !isOnline() || i === state.myPlayerNum)
+          .map(i => {
+            const dis = state.players[i].vetoLeft <= 0 || state.reserveDeck.length === 0;
+            return `<button type="button" onclick="useVeto(${i})" ${dis ? 'disabled' : ''} class="flex-1 min-w-[90px] py-2 px-2.5 rounded-xl bg-rose-500/15 border border-rose-500/45 text-rose-200 text-xs font-extrabold disabled:opacity-35">🔥 ${escapeHtml(state.players[i].name)} Yak</button>`;
+          }).join('');
+        specWrap.innerHTML = `
+          <button type="button" onclick="useXray()" ${!canXray ? 'disabled' : ''} class="flex-1 min-w-[90px] py-2 px-2.5 rounded-xl bg-sky-500/15 border border-sky-500/45 text-sky-200 text-xs font-extrabold disabled:opacity-35">🔍 X-Ray</button>
+          ${vetoBtns}
+        `;
+      }
     }
 
     // ---------------------------------------------------------
-    // 16. SAYAÇ (TIMER)
+    // 16. CANLI TUR ZAMANLAYICISI
     // ---------------------------------------------------------
     function stopLiveTimer() {
       if (liveTimerInterval) {
@@ -3173,44 +3603,46 @@
     }
 
     function updateLiveTimer() {
+      const badge = document.getElementById('liveTimerBadge');
+      if (!badge) return;
       if (state.finished || state.activeSettings.auctionMode !== 'live' || !state.activeSettings.timerSec || !state.live.deadline) {
         stopLiveTimer();
         return;
       }
-      const badge = document.getElementById('liveTimerBadge');
       badge.classList.remove('hidden');
-      if (liveTimerInterval) return;
-
-      liveTimerInterval = setInterval(() => {
-        if (state.finished || !state.live.deadline) { stopLiveTimer(); return; }
-        const left = Math.max(0, Math.ceil((state.live.deadline - Date.now()) / 1000));
-        badge.textContent = `⏱️ ${left}s`;
-        if (left <= 0) {
+      const tick = () => {
+        if (state.finished || !state.live.deadline) {
           stopLiveTimer();
-          const key = `${state.round}_${state.live.highestBid}_${state.live.currentTurn}`;
-          if (resolvingRoundKey === key) return;
-          resolvingRoundKey = key;
-          if (!isOnline() || state.myPlayerNum === 1) {
-            if (state.live.lockActive || state.live.highestBidder !== 0) {
-              submitLivePass();
-            } else {
-              const turnP = state.live.currentTurn;
-              const autoPrice = state.players[turnP].money > 0 ? 1 : 0;
-              addLog(`⏱️ Süre doldu! ${state.players[turnP].name} kartı zorunlu ${autoPrice}💰 karşılığında aldı.`);
-              awardCardAndAdvance(turnP, autoPrice, false);
-            }
+          return;
+        }
+        const rem = Math.max(0, Math.ceil((state.live.deadline - Date.now()) / 1000));
+        badge.textContent = `⏱️ ${rem}s`;
+        if (rem <= 0) {
+          stopLiveTimer();
+          if (isOnline() && state.live.currentTurn !== state.myPlayerNum) return;
+          if (state.live.lockActive || state.live.highestBidder > 0 || isBrokeOpponentDecision(state.live.currentTurn) || (state.playerCount > 2 && getEligibleLivePlayers().length > 1)) {
+            submitLivePass();
+          } else {
+            liveDraftBid = getMinRequiredBid(state.live.currentTurn);
+            submitLiveBid();
           }
         }
-      }, 250);
+      };
+      tick();
+      if (!liveTimerInterval) {
+        liveTimerInterval = setInterval(tick, 500);
+      }
     }
 
     // ---------------------------------------------------------
-    // 17. ARENA RENDER
+    // 17. ARENA RENDER (2 KİŞİ KLASİK + 3-6 KİŞİ ÇOKLU MASA)
     // ---------------------------------------------------------
     function renderSquadColumn(pNum) {
       const p = state.players[pNum];
+      if (!p) return;
       const prefix = pNum === 1 ? 'p1' : 'p2';
       const panel = document.getElementById(`${prefix}CardPanel`);
+      const maxSlots = state.cardsPerPlayer || 5;
       const isTurn = !state.finished && state.activeSettings.auctionMode === 'live' && state.live.currentTurn === pNum;
 
       panel.classList.toggle('turn-glow-p1', pNum === 1 && isTurn);
@@ -3219,28 +3651,15 @@
 
       document.getElementById(`${prefix}NameDisplay`).textContent = p.name;
       document.getElementById(`${prefix}MoneyDisplay`).textContent = `${p.money}💰`;
-      document.getElementById(`${prefix}CountBadge`).textContent = `${p.items.length} / 5`;
+      document.getElementById(`${prefix}CountBadge`).textContent = `${p.items.length} / ${maxSlots}`;
 
       document.getElementById(`${prefix}XrayPill`).textContent = `🔍 ${p.xrayLeft}`;
       document.getElementById(`${prefix}VetoPill`).textContent = `🔥 ${p.vetoLeft}`;
       document.getElementById(`${prefix}LockPill`).textContent = `💣 ${p.lockLeft}`;
 
-      // Mobil üst canlı bütçe şeridini güncelle
-      const mobChip = document.getElementById(`mobP${pNum}Chip`);
-      const mobName = document.getElementById(`mobP${pNum}Name`);
-      const mobMoney = document.getElementById(`mobP${pNum}Money`);
-      const mobMeta = document.getElementById(`mobP${pNum}Meta`);
-      if (mobChip && mobName && mobMoney && mobMeta) {
-        mobChip.classList.toggle('turn-glow-p1', pNum === 1 && isTurn);
-        mobChip.classList.toggle('turn-glow-p2', pNum === 2 && isTurn);
-        mobName.textContent = p.name;
-        mobMoney.textContent = `${p.money}💰`;
-        mobMeta.textContent = `${p.items.length}/5 • 🔍${p.xrayLeft} 🔥${p.vetoLeft} 💣${p.lockLeft}`;
-      }
-
       const list = document.getElementById(`${prefix}SquadList`);
       const slots = [];
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < maxSlots; i++) {
         const item = p.items[i];
         if (item) {
           slots.push(`
@@ -3261,6 +3680,85 @@
         }
       }
       list.innerHTML = slots.join('');
+    }
+
+    function renderMobilePlayersBar() {
+      const grid = document.getElementById('mobilePlayersGrid');
+      if (!grid) return;
+      const ids = getPlayerIds();
+      const maxSlots = state.cardsPerPlayer || 5;
+      const passed = Array.isArray(state.live.passedPlayers) ? state.live.passedPlayers : [];
+
+      grid.className = `grid ${ids.length >= 5 ? 'grid-cols-3' : 'grid-cols-2'} gap-1.5`;
+      grid.innerHTML = ids.map(pNum => {
+        const p = state.players[pNum];
+        const th = getPlayerTheme(pNum);
+        const isTurn = !state.finished && state.activeSettings.auctionMode === 'live' && state.live.currentTurn === pNum;
+        const isPassed = !state.finished && passed.includes(pNum);
+        return `
+          <div class="rounded-xl px-2 py-1.5 bg-slate-950/85 border ${th.border} ${isTurn ? th.glow : ''} ${isPassed ? 'opacity-50' : ''} flex items-center justify-between gap-1 transition">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1">
+                <span class="w-2 h-2 rounded-full ${th.dot} shrink-0"></span>
+                <span class="text-[10px] sm:text-[11px] font-black ${th.text} truncate">${escapeHtml(p.name)}</span>
+              </div>
+              <div class="text-[9px] font-bold text-slate-400 mt-0.5 truncate">${p.items.length}/${maxSlots} • 🔍${p.xrayLeft} 🔥${p.vetoLeft} 💣${p.lockLeft}</div>
+            </div>
+            <div class="text-xs sm:text-sm font-black text-amber-300 tabular-nums shrink-0">${p.money}💰</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMultiPlayersDesktop() {
+      const grid = document.getElementById('multiPlayersGrid');
+      if (!grid) return;
+      const ids = getPlayerIds();
+      const maxSlots = state.cardsPerPlayer || 5;
+      const passed = Array.isArray(state.live.passedPlayers) ? state.live.passedPlayers : [];
+
+      grid.innerHTML = ids.map(pNum => {
+        const p = state.players[pNum];
+        const th = getPlayerTheme(pNum);
+        const isTurn = !state.finished && state.activeSettings.auctionMode === 'live' && state.live.currentTurn === pNum;
+        const isPassed = !state.finished && passed.includes(pNum);
+        const slots = [];
+        for (let i = 0; i < maxSlots; i++) {
+          const item = p.items[i];
+          if (item) {
+            slots.push(`
+              <div class="rounded-lg px-2 py-1.5 bg-slate-950/85 border ${item.locked ? 'border-orange-500/50' : th.border} flex items-center justify-between gap-1.5">
+                <span class="text-[11px] font-extrabold text-white truncate">${escapeHtml(item.name)}${item.locked ? ' 💣' : ''}</span>
+                <span class="text-[10px] font-black text-amber-300 shrink-0">${item.cost}💰</span>
+              </div>
+            `);
+          } else {
+            slots.push(`<div class="rounded-lg px-2 py-1.5 bg-slate-900/40 border border-dashed border-slate-700/70 text-[10px] font-semibold text-slate-500 text-center">${i + 1}. Boş</div>`);
+          }
+        }
+        return `
+          <div class="panel-card rounded-2xl p-3 flex flex-col gap-2 ${th.border} ${isTurn ? th.glow : ''} ${isPassed ? 'opacity-60' : ''} transition">
+            <div class="flex items-start justify-between gap-1.5">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full ${th.dot} shrink-0"></span>
+                  <h3 class="text-xs sm:text-sm font-black ${th.text} truncate">${escapeHtml(p.name)}</h3>
+                </div>
+                <div class="flex items-center gap-1 mt-1">
+                  ${isTurn ? `<span class="px-1.5 py-0.5 rounded-full border text-[9px] font-black ${th.badge}">⚡ SIRA</span>` : ''}
+                  ${isPassed ? `<span class="px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[9px] font-bold">🏳️ PAS</span>` : ''}
+                  <span class="text-[10px] font-bold text-slate-400">🔍${p.xrayLeft} 🔥${p.vetoLeft} 💣${p.lockLeft}</span>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-base font-black text-amber-300 tabular-nums">${p.money}💰</div>
+                <div class="text-[10px] font-bold text-slate-400">${p.items.length}/${maxSlots}</div>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1">${slots.join('')}</div>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderArena() {
@@ -3284,7 +3782,16 @@
       if (isOnline() && state.roomStatus === 'waiting') {
         waitPanel.classList.remove('hidden');
         waitPanel.classList.add('flex');
+        const joinedIds = getPlayerIds().filter(i => state.players[i] && state.players[i].joined);
+        document.getElementById('waitingRoomTitle').textContent = `Oyuncular Bekleniyor (${joinedIds.length} / ${state.playerCount})`;
         document.getElementById('waitingRoomCodeBig').textContent = state.roomCode;
+        document.getElementById('waitingPlayersList').innerHTML = getPlayerIds().map(i => {
+          const pl = state.players[i];
+          const ok = pl && pl.joined;
+          return `<span class="px-3 py-1.5 rounded-xl text-xs font-extrabold border ${ok ? 'bg-emerald-500/15 border-emerald-500/45 text-emerald-200' : 'bg-slate-900 border-slate-700 text-slate-500'}">${ok ? '✅' : '⏳'} ${escapeHtml(pl ? pl.name : `${i}. Oyuncu`)}</span>`;
+        }).join('');
+        const hostBtn = document.getElementById('hostStartNowBtn');
+        if (hostBtn) hostBtn.classList.toggle('hidden', !(state.myPlayerNum === 1 && joinedIds.length >= 2));
         arenaGrid.classList.add('hidden');
         if (mobBar) mobBar.classList.add('hidden');
         return;
@@ -3295,21 +3802,56 @@
         if (mobBar) mobBar.classList.remove('hidden');
       }
 
-      renderSquadColumn(1);
-      renderSquadColumn(2);
+      // 2 Kişilik Klasik Düzen vs 3-6 Kişilik Çoklu Masa Düzeni
+      const isMulti = state.playerCount > 2;
+      const p1Panel = document.getElementById('p1CardPanel');
+      const p2Panel = document.getElementById('p2CardPanel');
+      const multiPanel = document.getElementById('multiPlayersPanel');
+      const centerCol = document.getElementById('centerStageColumn');
+      const logSec = document.getElementById('eventLogSection');
 
-      // Mobilde oyun sürerken alt panelleri gizle (tek ekran), oyun bitince sonuç ekranıyla beraber göster
-      ['p1CardPanel', 'p2CardPanel', 'eventLogSection'].forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
+      renderMobilePlayersBar();
+
+      if (isMulti) {
+        p1Panel.classList.add('hidden');
+        p1Panel.classList.remove('flex', 'lg:flex');
+        p2Panel.classList.add('hidden');
+        p2Panel.classList.remove('flex', 'lg:flex');
+        centerCol.className = 'lg:col-span-6 flex flex-col gap-2.5 sm:gap-3.5 order-1';
         if (state.finished) {
-          el.classList.remove('hidden', 'lg:flex');
-          el.classList.add('flex');
+          multiPanel.classList.remove('hidden', 'lg:flex');
+          multiPanel.classList.add('flex');
         } else {
-          el.classList.add('hidden', 'lg:flex');
-          el.classList.remove('flex');
+          multiPanel.classList.add('hidden', 'lg:flex');
+          multiPanel.classList.remove('flex');
         }
-      });
+        renderMultiPlayersDesktop();
+      } else {
+        multiPanel.classList.add('hidden');
+        multiPanel.classList.remove('flex', 'lg:flex');
+        centerCol.className = 'lg:col-span-6 flex flex-col gap-2.5 sm:gap-3.5 order-1 lg:order-2';
+        renderSquadColumn(1);
+        renderSquadColumn(2);
+        [p1Panel, p2Panel].forEach(el => {
+          if (state.finished) {
+            el.classList.remove('hidden', 'lg:flex');
+            el.classList.add('flex');
+          } else {
+            el.classList.add('hidden', 'lg:flex');
+            el.classList.remove('flex');
+          }
+        });
+      }
+
+      if (logSec) {
+        if (state.finished) {
+          logSec.classList.remove('hidden', 'lg:flex');
+          logSec.classList.add('flex');
+        } else {
+          logSec.classList.add('hidden', 'lg:flex');
+          logSec.classList.remove('flex');
+        }
+      }
 
       const stage = document.getElementById('auctionStageCard');
       const endSec = document.getElementById('endGameSection');
@@ -3328,7 +3870,7 @@
         const card = getCurrentCard();
         const isBlind = state.activeSettings.auctionMode === 'blind';
         document.getElementById('stageModeBadge').textContent = isBlind ? '✉️ Kör Teklif (Gizli Zarf)' : '🔨 Sıralı Açık Artırma';
-        document.getElementById('stageStarterBadge').textContent = `Açılış: ${state.players[state.roundStarter].name}`;
+        document.getElementById('stageStarterBadge').textContent = `Açılış: ${state.players[state.roundStarter]?.name || ''}`;
         document.getElementById('reserveCountBadge').textContent = `Yedek: ${state.reserveDeck.length}`;
 
         document.getElementById('lotCategoryTag').textContent = card ? (card.category || state.trackLabel) : '';
@@ -3360,11 +3902,14 @@
           renderBlindPanel();
         } else {
           const turn = state.live.currentTurn;
-          const opp = turn === 1 ? 2 : 1;
           const p = state.players[turn];
-          const oppObj = state.players[opp];
+          const th = getPlayerTheme(turn);
+          const maxSlots = state.cardsPerPlayer || 5;
           const isLockDuel = !!state.live.lockActive;
           const step = Number(state.activeSettings.lockStep) || 2;
+          const remainingOthers = getEligibleLivePlayers().filter(i => i !== turn);
+          const brokeDecision = isBrokeOpponentDecision(turn);
+          const canPassZeroInMulti = !isLockDuel && state.live.highestBidder === 0 && state.playerCount > 2 && remainingOthers.length > 0 && !brokeDecision;
 
           syncDraftBidToMinimum(false);
 
@@ -3381,26 +3926,27 @@
           const turnEl = document.getElementById('currentTurnText');
           if (turnEl) {
             turnEl.textContent = p.name;
-            turnEl.className = `text-[11px] sm:text-sm font-black truncate ${turn === 1 ? 'text-emerald-300' : 'text-purple-300'}`;
+            turnEl.className = `text-[11px] sm:text-sm font-black truncate ${th.text}`;
           }
 
-          const oppBrokeDecision = !isLockDuel && state.live.highestBidder === 0 && oppObj.money <= 0 && oppObj.items.length < 5;
           const notice = document.getElementById('turnRuleNotice');
           if (isLockDuel) {
             const lockerName = state.players[state.live.lockBidder].name;
             notice.className = 'rounded-xl px-3 py-2 bg-orange-500/20 border border-orange-400/60 text-[11px] sm:text-xs font-extrabold text-orange-200 text-center';
             notice.textContent = `💣 KİTLEME DÜELLOSU! ${lockerName}, bu kartı ${state.live.lockBid}💰 ile ${p.name} kadrosuna kitlemek istiyor. Kabul et veya en az ${state.live.lockBid + step}💰 verip GERİ KİTLE!`;
-          } else if (oppBrokeDecision) {
+          } else if (brokeDecision) {
             notice.className = 'rounded-xl px-3 py-2 bg-sky-500/15 border border-sky-400/50 text-[11px] sm:text-xs font-extrabold text-sky-200 text-center';
             notice.textContent = p.money > 0
-              ? `💸 ${oppObj.name} parası bitti! ${p.name} istiyorsa en az 1💰 verip alabilir, istemiyorsa 0💰 ile ${oppObj.name} kadrosuna bırakabilir.`
-              : `💸 İki oyuncunun da parası bitti! ${p.name} bu kartı 0💰 ile alabilir veya ${oppObj.name} kadrosuna bırakabilir.`;
+              ? `💸 Diğer aktif oyuncuların parası bitti! ${p.name} istiyorsa en az 1💰 verip alabilir, istemiyorsa 0💰 ile bırakabilir.`
+              : `💸 Aktif oyuncuların parası bitti! ${p.name} kartı 0💰 ile alabilir veya sıradakine bırakabilir.`;
           } else if (state.live.highestBidder === 0) {
             notice.className = 'rounded-xl px-3 py-2 bg-amber-500/10 border border-amber-500/35 text-[11px] sm:text-xs font-bold text-amber-200 text-center';
-            notice.textContent = `${p.name} açılışı yapıyor! En az ${getMinRequiredBid(turn)}💰 teklif zorunludur (veya seçtiğin parayla 💣 Rakibe Kitle).`;
+            notice.textContent = canPassZeroInMulti
+              ? `${p.name}: En az ${getMinRequiredBid(turn)}💰 teklif ver, 💣 Kitle veya Pas Geç (sıra sonrakine geçer).`
+              : `${p.name} açılışı yapıyor! En az ${getMinRequiredBid(turn)}💰 teklif zorunludur (veya seçtiğin parayla 💣 Rakibe Kitle).`;
           } else {
             notice.className = 'rounded-xl px-3 py-2 bg-amber-500/10 border border-amber-500/35 text-[11px] sm:text-xs font-bold text-amber-200 text-center';
-            notice.textContent = `${p.name}: Aynı sayıyı diyemezsin — en az ${state.live.highestBid + 1}💰 artır veya Pas Geç (satılsın).`;
+            notice.textContent = `${p.name}: Aynı sayıyı diyemezsin — en az ${state.live.highestBid + 1}💰 artır veya Pas Geç.`;
           }
 
           document.getElementById('revealCardBtn').classList.toggle('hidden', state.revealed);
@@ -3412,19 +3958,21 @@
 
           if (isLockDuel) {
             const minCounter = state.live.lockBid + step;
-            submitBtn.disabled = !isMyTurn || p.lockLeft <= 0 || oppObj.items.length >= 5 || p.money < minCounter;
+            const lockerObj = state.players[state.live.lockBidder];
+            submitBtn.disabled = !isMyTurn || p.lockLeft <= 0 || lockerObj.items.length >= maxSlots || p.money < minCounter;
             passBtn.textContent = '🏳️ Kabul (0💰)';
             passBtn.disabled = !isMyTurn;
-          } else if (oppBrokeDecision) {
-            submitBtn.disabled = !isMyTurn || p.items.length >= 5 || p.money < getMinRequiredBid(turn);
+          } else if (brokeDecision) {
+            submitBtn.disabled = !isMyTurn || p.items.length >= maxSlots || p.money < getMinRequiredBid(turn);
             passBtn.textContent = '🏳️ Rakibe Bırak (0💰)';
             passBtn.disabled = !isMyTurn;
           } else {
-            submitBtn.disabled = !isMyTurn || p.items.length >= 5 || p.money < getMinRequiredBid(turn);
+            submitBtn.disabled = !isMyTurn || p.items.length >= maxSlots || p.money < getMinRequiredBid(turn);
             passBtn.textContent = '🏳️ Pas Geç';
-            passBtn.disabled = !isMyTurn || state.live.highestBidder === 0;
+            passBtn.disabled = !isMyTurn || (state.live.highestBidder === 0 && !canPassZeroInMulti);
           }
 
+          const hasOpenOpponent = getPlayerIds().some(i => i !== turn && state.players[i].items.length < maxSlots);
           document.getElementById('btnUseXray').disabled = !isMyTurn || p.xrayLeft <= 0 || !state.deck[state.round] || state.xrayShownForRound === state.round;
           document.getElementById('btnUseVeto').disabled = !isMyTurn || p.vetoLeft <= 0 || state.reserveDeck.length === 0;
           const lockBtn = document.getElementById('btnUseLock');
@@ -3436,17 +3984,27 @@
             lockBtn.disabled = true;
           } else {
             lockBtn.textContent = `💣 Kitle (${liveDraftBid}💰)`;
-            lockBtn.disabled = !isMyTurn || oppObj.items.length >= 5 || p.money < 1 || state.live.highestBidder !== 0;
+            lockBtn.disabled = !isMyTurn || !hasOpenOpponent || p.money < 1 || state.live.highestBidder !== 0;
           }
 
           updateDraftDependentButtons();
 
+          // Kadrosu dolu olup hâlâ 🔥 Yak hakkı kalan oyuncular
           const extraBar = document.getElementById('extraFullBurnBar');
-          const fullPlayerNum = [1, 2].find(num => state.players[num].items.length >= 5 && state.players[num].vetoLeft > 0);
-          if (fullPlayerNum && state.reserveDeck.length > 0 && (!isOnline() || state.myPlayerNum === fullPlayerNum)) {
+          const extraBtnsWrap = document.getElementById('extraFullBurnButtons');
+          const fullBurners = getPlayerIds().filter(num =>
+            state.players[num].items.length >= maxSlots &&
+            state.players[num].vetoLeft > 0 &&
+            (!isOnline() || state.myPlayerNum === num)
+          );
+          if (fullBurners.length > 0 && state.reserveDeck.length > 0) {
             extraBar.classList.remove('hidden');
-            document.getElementById('extraFullBurnText').textContent = `${state.players[fullPlayerNum].name} 5/5 dolu! Rakibe çok iyi kart geldiyse yakabilirsin:`;
-            document.getElementById('extraFullBurnBtn').textContent = `🔥 ${state.players[fullPlayerNum].name} Kartı Yaksın`;
+            document.getElementById('extraFullBurnText').textContent = 'Kadrosu dolan oyuncular rakiplere gelen iyi kartı yakabilir:';
+            extraBtnsWrap.innerHTML = fullBurners.map(num => `
+              <button type="button" onclick="useExtraFullPlayerBurn(${num})" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-black transition">
+                🔥 ${escapeHtml(state.players[num].name)} Yaksın
+              </button>
+            `).join('');
           } else {
             extraBar.classList.add('hidden');
           }
@@ -3467,9 +4025,12 @@
     }
 
     // ---------------------------------------------------------
-    // 18. OYUN SONU, YAPAY ZEKA JÜRİSİ VE PNG KART
+    // 18. OYUN SONU, YAPAY ZEKA JÜRİSİ VE PNG KART (2 - 6 OYUNCU)
     // ---------------------------------------------------------
     function renderEndGameSection() {
+      const tag = document.getElementById('endGameRoundsTag');
+      if (tag) tag.textContent = `🏁 ${state.maxRounds} Tur Tamamlandı (${state.playerCount} Oyuncu)!`;
+
       const { steal, overpay } = computeMicroAwards();
       document.getElementById('microAwardsGrid').innerHTML = `
         <div class="rounded-xl p-3 bg-emerald-950/25 border border-emerald-500/35">
@@ -3510,15 +4071,16 @@
 
     function buildJuryPromptText() {
       const jp = JURY_PERSONAS.find(x => x.id === selectedPersona) || JURY_PERSONAS[0];
-      const p1 = state.players[1];
-      const p2 = state.players[2];
+      const playerLines = getPlayerIds().map(i => {
+        const p = state.players[i];
+        return `${i}. ${p.name} (Kalan bütçe ${p.money}💰): ${p.items.map(it => `${it.name} (${it.cost}💰${it.locked ? ', kitlendi' : ''})`).join(', ')}`;
+      });
       return [
-        `Sen 5v5 Açık Artırma oyununda "${jp.name}" (${jp.desc}) karakterinde jüri üyesisin.`,
+        `Sen ${state.playerCount} oyunculu Açık Artırma oyununda "${jp.name}" (${jp.desc}) karakterinde jüri üyesisin.`,
         `Kulvar: ${state.trackLabel}.`,
-        `${p1.name} Kadrosu (Kalan bütçe ${p1.money}💰): ${p1.items.map(i => `${i.name} (${i.cost}💰${i.locked ? ', kitlendi' : ''})`).join(', ')}`,
-        `${p2.name} Kadrosu (Kalan bütçe ${p2.money}💰): ${p2.items.map(i => `${i.name} (${i.cost}💰${i.locked ? ', kitlendi' : ''})`).join(', ')}`,
-        `Bu iki kadroyu esprili ve çarpıcı şekilde yorumla, 100 üzerinden puan ver ve kazananı ilan et!`,
-        `Sadece JSON döndür: {"p1Score":85,"p2Score":80,"winner":"Kazanan Adı","shortSummary":"Tek cümle özet","p1Comment":"1. oyuncu yorumu","p2Comment":"2. oyuncu yorumu"}`
+        ...playerLines,
+        `Tüm kadroları esprili ve çarpıcı şekilde yorumla, her oyuncuya 100 üzerinden puan ver ve kazananı ilan et!`,
+        `Sadece JSON döndür: {"winner":"Kazanan Adı","shortSummary":"Tek cümle özet","scores":[{"playerNum":1,"name":"Oyuncu Adı","score":85,"comment":"Kısa esprili yorum"}]}`
       ].join('\n');
     }
 
@@ -3529,30 +4091,40 @@
     function buildLocalFallbackJury() {
       const jp = JURY_PERSONAS.find(x => x.id === selectedPersona) || JURY_PERSONAS[0];
       const calc = (p) => {
-        if (p.items.length === 0) return 20;
+        if (!p || p.items.length === 0) return 20;
         const avgPower = p.items.reduce((s, i) => s + (Number(i.power) || 70), 0) / p.items.length;
         const budgetBonus = Math.min(8, Math.round(p.money * 0.6));
         return Math.max(40, Math.min(99, Math.round(avgPower * 0.92 + budgetBonus)));
       };
-      let p1Score = calc(state.players[1]);
-      let p2Score = calc(state.players[2]);
-      if (p1Score === p2Score) {
-        if (state.players[1].money > state.players[2].money) p1Score += 1;
-        else if (state.players[2].money > state.players[1].money) p2Score += 1;
-      }
-      const winner = p1Score > p2Score ? state.players[1].name : (p2Score > p1Score ? state.players[2].name : 'Berabere');
+
+      const scores = getPlayerIds().map(i => {
+        const p = state.players[i];
+        const sc = calc(p);
+        return {
+          playerNum: i,
+          name: p.name,
+          score: sc,
+          comment: `${p.name}: ${p.items.length} parçalık kadrosuyla ${sc} puan topladı. Kasada ${p.money}💰 kaldı.`
+        };
+      });
+
+      const sorted = scores.slice().sort((a, b) => b.score - a.score);
+      const isDraw = sorted.length >= 2 && sorted[0].score === sorted[1].score;
+      const winner = isDraw ? 'Berabere' : sorted[0].name;
       const { steal } = computeMicroAwards();
+
       return {
         personaName: `${jp.icon} ${jp.name}`,
         source: 'Yerel Hızlı Jüri',
-        p1Score,
-        p2Score,
+        p1Score: scores[0] ? scores[0].score : 0,
+        p2Score: scores[1] ? scores[1].score : 0,
+        scores,
         winner,
         shortSummary: winner === 'Berabere'
-          ? 'İki kadro da kafa kafaya geldi, jüri ortadan ikiye bölündü!'
-          : `${winner}, özellikle ${steal ? steal.name + ' hamlesi ve ' : ''}kadro dengesiyle kupayı kaptı!`,
-        p1Comment: `${state.players[1].name}: ${state.players[1].items.length} parçalık kadrosuyla ${p1Score} puan topladı. Kasada ${state.players[1].money}💰 kaldı.`,
-        p2Comment: `${state.players[2].name}: ${state.players[2].items.length} parçalık kadrosuyla ${p2Score} puan topladı. Kasada ${state.players[2].money}💰 kaldı.`
+          ? 'Zirvede kafa kafaya eşitlik çıktı, jüri ortadan ikiye bölündü!'
+          : `${winner}, özellikle ${steal ? steal.name + ' hamlesi ve ' : ''}kadro dengesiyle masanın şampiyonu oldu!`,
+        p1Comment: scores[0]?.comment || '',
+        p2Comment: scores[1]?.comment || ''
       };
     }
 
@@ -3572,14 +4144,23 @@
             responseSchema: {
               type: 'OBJECT',
               properties: {
-                p1Score: { type: 'INTEGER' },
-                p2Score: { type: 'INTEGER' },
                 winner: { type: 'STRING' },
                 shortSummary: { type: 'STRING' },
-                p1Comment: { type: 'STRING' },
-                p2Comment: { type: 'STRING' }
+                scores: {
+                  type: 'ARRAY',
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      playerNum: { type: 'INTEGER' },
+                      name: { type: 'STRING' },
+                      score: { type: 'INTEGER' },
+                      comment: { type: 'STRING' }
+                    },
+                    required: ['playerNum', 'name', 'score', 'comment']
+                  }
+                }
               },
-              required: ['p1Score', 'p2Score', 'winner', 'shortSummary', 'p1Comment', 'p2Comment']
+              required: ['winner', 'shortSummary', 'scores']
             }
           }
         };
@@ -3594,15 +4175,30 @@
         const parsed = parseJsonLoose(raw, false);
         if (!parsed) throw new Error('Jüri JSON yanıtı çözümlenemedi.');
 
+        const scores = getPlayerIds().map(i => {
+          const p = state.players[i];
+          const hit = Array.isArray(parsed.scores)
+            ? parsed.scores.find(s => Number(s.playerNum) === i || (s.name && s.name.toLowerCase() === p.name.toLowerCase()))
+            : null;
+          const fallbackScore = i === 1 ? Number(parsed.p1Score) : (i === 2 ? Number(parsed.p2Score) : 70);
+          return {
+            playerNum: i,
+            name: p.name,
+            score: Math.max(0, Math.min(100, Number(hit?.score ?? fallbackScore) || 70)),
+            comment: String(hit?.comment || (i === 1 ? parsed.p1Comment : (i === 2 ? parsed.p2Comment : '')) || '')
+          };
+        });
+
         const finalRes = {
           personaName: `${jp.icon} ${jp.name}`,
           source: 'Canlı Yapay Zeka Jürisi',
-          p1Score: Math.max(0, Math.min(100, Number(parsed.p1Score) || 70)),
-          p2Score: Math.max(0, Math.min(100, Number(parsed.p2Score) || 70)),
+          p1Score: scores[0]?.score || 0,
+          p2Score: scores[1]?.score || 0,
+          scores,
           winner: String(parsed.winner || 'Berabere'),
           shortSummary: String(parsed.shortSummary || ''),
-          p1Comment: String(parsed.p1Comment || ''),
-          p2Comment: String(parsed.p2Comment || '')
+          p1Comment: scores[0]?.comment || '',
+          p2Comment: scores[1]?.comment || ''
         };
         state.lastJuryResult = finalRes;
         recordMatchToSeries(finalRes);
@@ -3628,101 +4224,119 @@
       box.classList.add('flex');
       document.getElementById('juryPersonaBadge').textContent = res.personaName || '🤖 AI Jüri';
       document.getElementById('jurySourceBadge').textContent = res.source || 'Jüri';
-      document.getElementById('juryP1Label').textContent = state.players[1].name;
-      document.getElementById('juryP2Label').textContent = state.players[2].name;
-      document.getElementById('juryP1Score').textContent = res.p1Score;
-      document.getElementById('juryP2Score').textContent = res.p2Score;
+
+      const scores = Array.isArray(res.scores) && res.scores.length
+        ? res.scores
+        : getPlayerIds().map(i => ({
+            playerNum: i,
+            name: state.players[i].name,
+            score: i === 1 ? res.p1Score : res.p2Score,
+            comment: i === 1 ? res.p1Comment : res.p2Comment
+          }));
+
+      const scoresGrid = document.getElementById('juryScoresGrid');
+      scoresGrid.className = `grid ${scores.length >= 3 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2'} gap-2.5 text-center`;
+      scoresGrid.innerHTML = scores.map(sc => {
+        const th = getPlayerTheme(sc.playerNum);
+        return `
+          <div class="rounded-xl p-3 ${th.cardBg} border ${th.border}">
+            <div class="text-xs font-extrabold ${th.text} truncate">${escapeHtml(sc.name)}</div>
+            <div class="text-2xl sm:text-3xl font-black text-white tabular-nums mt-0.5">${sc.score}</div>
+          </div>
+        `;
+      }).join('');
+
       document.getElementById('juryVerdictBox').textContent = `🏆 Kazanan: ${res.winner} — ${res.shortSummary}`;
-      document.getElementById('juryAnalysisBox').innerHTML = `
-        <div class="rounded-xl p-3 bg-emerald-950/25 border border-emerald-500/30 text-slate-200 leading-relaxed">
-          <div class="font-extrabold text-emerald-300 mb-1">${escapeHtml(state.players[1].name)} Analizi</div>
-          ${escapeHtml(res.p1Comment)}
-        </div>
-        <div class="rounded-xl p-3 bg-purple-950/25 border border-purple-500/30 text-slate-200 leading-relaxed">
-          <div class="font-extrabold text-purple-300 mb-1">${escapeHtml(state.players[2].name)} Analizi</div>
-          ${escapeHtml(res.p2Comment)}
-        </div>
-      `;
+      document.getElementById('juryAnalysisBox').innerHTML = scores.map(sc => {
+        const th = getPlayerTheme(sc.playerNum);
+        return `
+          <div class="rounded-xl p-3 ${th.cardBg} border ${th.border} text-slate-200 leading-relaxed">
+            <div class="font-extrabold ${th.text} mb-1">${escapeHtml(sc.name)} Analizi (${sc.score} Puan)</div>
+            ${escapeHtml(sc.comment || '')}
+          </div>
+        `;
+      }).join('');
     }
 
     function downloadResultPng() {
       const res = state.lastJuryResult || buildLocalFallbackJury();
+      const ids = getPlayerIds();
+      const scores = Array.isArray(res.scores) && res.scores.length
+        ? res.scores
+        : ids.map(i => ({ playerNum: i, name: state.players[i].name, score: i === 1 ? res.p1Score : res.p2Score }));
+
+      const rows = Math.ceil(ids.length / 2);
       const canvas = document.createElement('canvas');
       canvas.width = 1080;
-      canvas.height = 1280;
+      canvas.height = 520 + rows * 340 + 120;
       const ctx = canvas.getContext('2d');
 
-      const grad = ctx.createLinearGradient(0, 0, 1080, 1280);
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
       grad.addColorStop(0, '#070a14');
       grad.addColorStop(0.5, '#111827');
       grad.addColorStop(1, '#1e1b4b');
       ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 1080, 1280);
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       ctx.fillStyle = '#fbbf24';
-      ctx.font = '900 54px Inter, sans-serif';
+      ctx.font = '900 50px Inter, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('AÇIK ARTIRMA ARENASI', 540, 100);
+      ctx.fillText('AÇIK ARTIRMA ARENASI', 540, 90);
 
       ctx.fillStyle = '#cbd5e1';
-      ctx.font = '700 28px Inter, sans-serif';
-      ctx.fillText(state.trackLabel, 540, 152);
+      ctx.font = '700 26px Inter, sans-serif';
+      ctx.fillText(`${state.playerCount} Oyuncu • ${state.trackLabel}`, 540, 140);
 
-      ctx.fillStyle = 'rgba(15,23,42,0.88)';
-      ctx.fillRect(80, 200, 920, 180);
+      // Kazanan Bandı
+      ctx.fillStyle = 'rgba(245,158,11,0.16)';
+      ctx.fillRect(80, 180, 920, 88);
       ctx.strokeStyle = '#fbbf24';
       ctx.lineWidth = 3;
-      ctx.strokeRect(80, 200, 920, 180);
-
-      ctx.fillStyle = '#6ee7b7';
-      ctx.font = '800 32px Inter, sans-serif';
-      ctx.fillText(state.players[1].name, 290, 260);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 72px Inter, sans-serif';
-      ctx.fillText(String(res.p1Score), 290, 340);
-
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '900 40px Inter, sans-serif';
-      ctx.fillText('VS', 540, 315);
-
-      ctx.fillStyle = '#d8b4fe';
-      ctx.font = '800 32px Inter, sans-serif';
-      ctx.fillText(state.players[2].name, 790, 260);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 72px Inter, sans-serif';
-      ctx.fillText(String(res.p2Score), 790, 340);
-
+      ctx.strokeRect(80, 180, 920, 88);
       ctx.fillStyle = '#fde68a';
       ctx.font = '900 34px Inter, sans-serif';
-      ctx.fillText(`🏆 Kazanan: ${res.winner}`, 540, 445);
+      ctx.fillText(`🏆 Kazanan: ${res.winner}`, 540, 236);
 
-      const drawSquad = (p, x, color) => {
-        ctx.fillStyle = 'rgba(15,23,42,0.82)';
-        ctx.fillRect(x, 500, 440, 500);
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 2;
-        ctx.strokeRect(x, 500, 440, 500);
+      // Oyuncu Kartları (2'li Satırlar)
+      ids.forEach((pNum, idx) => {
+        const p = state.players[pNum];
+        const th = getPlayerTheme(pNum);
+        const scObj = scores.find(s => s.playerNum === pNum);
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const x = col === 0 ? 80 : 560;
+        const y = 310 + row * 340;
+        const h = 310;
+
+        ctx.fillStyle = 'rgba(15,23,42,0.85)';
+        ctx.fillRect(x, y, 440, h);
+        ctx.strokeStyle = th.hex;
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(x, y, 440, h);
+
         ctx.textAlign = 'left';
-        ctx.fillStyle = color;
-        ctx.font = '800 28px Inter, sans-serif';
-        ctx.fillText(`${p.name} (${p.money}💰)`, x + 26, 550);
+        ctx.fillStyle = th.hex;
+        ctx.font = '800 24px Inter, sans-serif';
+        ctx.fillText(`${p.name} (${p.money}💰)`, x + 22, y + 42);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 30px Inter, sans-serif';
+        ctx.fillText(`${scObj ? scObj.score : '-'} P`, x + 418, y + 44);
+
+        ctx.textAlign = 'left';
         ctx.fillStyle = '#f8fafc';
-        ctx.font = '700 24px Inter, sans-serif';
-        p.items.forEach((it, idx) => {
-          const line = `${idx + 1}. ${it.name} (${it.cost}💰)`;
-          ctx.fillText(line.length > 27 ? line.slice(0, 26) + '…' : line, x + 26, 625 + idx * 66);
+        ctx.font = '600 20px Inter, sans-serif';
+        p.items.slice(0, 5).forEach((it, ii) => {
+          const line = `${ii + 1}. ${it.name} (${it.cost}💰)`;
+          ctx.fillText(line.length > 31 ? line.slice(0, 30) + '…' : line, x + 22, y + 92 + ii * 42);
         });
-      };
-      drawSquad(state.players[1], 80, '#34d399');
-      drawSquad(state.players[2], 560, '#c084fc');
+      });
 
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = '600 24px Inter, sans-serif';
-      ctx.fillText(`Seri Skoru: ${state.series.p1Wins} - ${state.series.p2Wins}`, 540, 1080);
       ctx.fillStyle = '#94a3b8';
       ctx.font = '600 20px Inter, sans-serif';
-      ctx.fillText('berkay275.github.io/acikartirma/', 540, 1180);
+      ctx.fillText('berkay275.github.io/acikartirma/', 540, canvas.height - 45);
 
       const link = document.createElement('a');
       link.download = `acik-artirma-sonuc-${Date.now()}.png`;
@@ -3790,8 +4404,6 @@
       document.getElementById('lobbySeriesPill').addEventListener('click', openHistoryModal);
       document.getElementById('openHistoryEndBtn').addEventListener('click', openHistoryModal);
       document.getElementById('joinRoomBtn').addEventListener('click', () => joinOnlineRoom());
-      document.getElementById('p1NameInput').addEventListener('input', updateSeriesBadges);
-      document.getElementById('p2NameInput').addEventListener('input', updateSeriesBadges);
     }
 
     window.onload = function () {
