@@ -811,10 +811,10 @@
       </div>
       <div class="text-xs sm:text-sm text-slate-300 flex flex-col gap-2.5 leading-relaxed">
         <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800"><strong class="text-amber-300">1. Amaç (5v5):</strong> 10 tur sonunda bütçeni en akıllıca yönetip 5'er maddelik en güçlü kadroyu kurmak.</div>
-        <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800"><strong class="text-emerald-300">2. Sıralı Başlangıç &amp; En Az 1💰:</strong> Her tur ve her yeni maç açılış sırasını sırayla değiştirir (P1 ↔ P2). Her kart için <strong>en az 1💰</strong> verilmesi zorunludur; 0💰 ile bedava kapatma yoktur. Rakip teklif verince aynı sayıyı diyemezsin, en az +1 artırman veya pas geçmen gerekir.</div>
+        <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800"><strong class="text-emerald-300">2. Sıralı Başlangıç &amp; En Az 1💰:</strong> Her tur ve her yeni maç açılış sırasını sırayla değiştirir (P1 ↔ P2). Her kart için <strong>en az 1💰</strong> verilmesi zorunludur; 0💰 ile bedava kapatma yoktur. Bir oyuncunun parası tamamen biterse (0💰), kalan kartlarda parası olan oyuncu isterse en az 1💰 verip alır, istemezse Pas Geç diyerek 0💰 ile parası biten rakibe bırakır.</div>
         <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800"><strong class="text-rose-300">3. 🔥 Kartı Yak (1 Hak — 5/5 Olsa Bile!):</strong> Maç boyunca 1 kez aktif kartı yakıp yedek desteden yeni kart çekebilirsin. Kadron 5/5 dolmuş olsa bile rakibin alacağı çok iyi bir kartı yakıp bozabilirsin!</div>
         <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800"><strong class="text-orange-300">4. 💣 Rakibe Kitle Düellosu (Maçta 1 Hak!):</strong> Kart yeni açıldığında dilediğin tutarı (en az 1💰) seçip rakibe kitleyebilirsin. Rakibin de kitleme hakkı ve parası varsa kabul etmek yerine en az <strong>+2💰</strong> artırarak (ör. 1💰 → rakip 5💰 → sana dönünce min 7💰) sana geri kitleyebilir! Kim kabul ederse kart 0💰'ya ona geçer, son kitleyen parayı öder ve sadece onun kitleme hakkı düşer.</div>
-        <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800"><strong class="text-sky-300">5. 🔍 X-Ray (1 Hak):</strong> Kartın gizli güç puanını ve taktik ipucunu görmeni sağlar.</div>
+        <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800"><strong class="text-sky-300">5. 🔍 X-Ray (1 Hak):</strong> Mevcut kartı değil, <strong>bir sonraki turda gelecek kartın</strong> iyi mi yoksa kötü/tuzak mı olduğunu önceden görmeni sağlar. Online odada sadece kullanan oyuncu görür.</div>
         <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800"><strong class="text-purple-300">6. Seri Skoru &amp; Kulvar Değişimi:</strong> Maç sonunda Yapay Zeka Jürisi puanlar, seri skoru ve maç özeti kaydedilir. Lobiye dönmeden <em>Başka Kulvar Seç &amp; Yeni Maç</em> butonuyla hemen yeni maça geçebilirsin.</div>
       </div>
       <button type="button" onclick="closeModal('rulesModal')" class="btn-gold py-2.5 rounded-xl font-extrabold text-sm">Anladım!</button>
@@ -1353,6 +1353,7 @@
       live: { highestBid: 0, highestBidder: 0, currentTurn: 1, deadline: 0, lockActive: false, lockBid: 0, lockBidder: 0 },
       blind: { phase: 'idle', p1Bid: 1, p2Bid: 1, p1Locked: false, p2Locked: false, minBid: 1 },
       xrayShownForRound: null,
+      xrayOwner: 0,
       logs: [],
       lastJuryResult: null,
       matchRecorded: false,
@@ -1361,6 +1362,7 @@
 
     let selectedPersona = 'spiker';
     let liveDraftBid = 1;
+    let lastDraftContextKey = '';
     let nextMatchSelection = { mode: 'random_track', trackKey: 'football_narrow' };
     let returnToNextMatchAfterCustom = false;
     let resetSeriesArmed = false;
@@ -2160,12 +2162,14 @@
         minBid: 1
       };
       state.xrayShownForRound = null;
+      state.xrayOwner = 0;
       state.logs = [
         `[Tur 1] Müzayede başladı! Kulvar: ${state.trackLabel}. Açılış sırası: ${state.players[firstStarter].name} (En az 1💰)`
       ];
       state.series.p1Name = state.players[1].name;
       state.series.p2Name = state.players[2].name;
       resetJuryUI();
+      lastDraftContextKey = '';
       liveDraftBid = getMinRequiredBid(firstStarter);
     }
 
@@ -2544,6 +2548,7 @@
       );
       state.blind = Object.assign({ phase: 'idle', p1Bid: 1, p2Bid: 1, p1Locked: false, p2Locked: false, minBid: 1 }, data.blind || {});
       state.xrayShownForRound = data.xrayShownForRound || null;
+      state.xrayOwner = Number(data.xrayOwner) || 0;
       state.logs = Array.isArray(data.logs) ? data.logs : [];
       state.lastJuryResult = data.lastJuryResult || null;
       state.matchRecorded = !!data.matchRecorded;
@@ -2578,6 +2583,7 @@
           live: state.live,
           blind: state.blind,
           xrayShownForRound: state.xrayShownForRound,
+          xrayOwner: state.xrayOwner,
           logs: state.logs,
           lastJuryResult: state.lastJuryResult,
           matchRecorded: state.matchRecorded,
@@ -2603,6 +2609,7 @@
         live: state.live,
         blind: state.blind,
         xrayShownForRound: state.xrayShownForRound,
+        xrayOwner: state.xrayOwner,
         logs: state.logs
       }));
       if (historyStack.length > 20) historyStack.shift();
@@ -2613,7 +2620,7 @@
       if (isOnline() || historyStack.length === 0) return;
       const snap = JSON.parse(historyStack.pop());
       Object.assign(state, snap);
-      syncDraftBidToMinimum();
+      syncDraftBidToMinimum(true);
       updateUndoButton();
       renderArena();
       FX.play('click');
@@ -2638,22 +2645,55 @@
       return state.deck[state.round - 1] || null;
     }
 
+    // Bir sonraki turdaki kartın iyi/kötü derecesini döndürür (X-Ray için)
+    function getNextCardXrayInfo() {
+      const nextCard = state.deck[state.round] || null;
+      if (!nextCard) return null;
+      const pw = Number(nextCard.power) || 70;
+      if (pw >= 90) return { label: '🌟 ÇOK İYİ / EFSANE', desc: 'Sıradaki kart süper yıldız seviyesinde — bütçeni koru!' };
+      if (pw >= 80) return { label: '✅ İYİ KART', desc: 'Sıradaki kart güçlü ve alınmaya değer.' };
+      if (pw >= 68) return { label: '⚖️ ORTA SEVİYE', desc: 'Sıradaki kart fena değil, ucuza kapatılabilir.' };
+      return { label: '💀 KÖTÜ / TUZAK KART', desc: 'Sıradaki kart zayıf — pas geçmek veya kitlemek için ideal!' };
+    }
+
+    // Yeni tur veya yakma sonrası açılış sırasını belirler (Birinin parası 0 ise söz hakkı parası olanda)
+    function resolveTurnForNewCard(preferredStarter) {
+      const p1 = state.players[1];
+      const p2 = state.players[2];
+      if (p1.items.length >= 5) return 2;
+      if (p2.items.length >= 5) return 1;
+      if (p1.money <= 0 && p2.money > 0) return 2;
+      if (p2.money <= 0 && p1.money > 0) return 1;
+      return preferredStarter === 2 ? 2 : 1;
+    }
+
     function getMinRequiredBid(pNum) {
       const p = state.players[pNum];
       if (!p) return 1;
-      if (state.live && state.live.lockActive) {
+      if (state.live.lockActive) {
         const step = Number(state.activeSettings.lockStep) || 2;
         return (Number(state.live.lockBid) || 0) + step;
       }
-      const minNext = state.live.highestBidder === 0 ? 1 : state.live.highestBid + 1;
-      if (p.money <= 0 && state.live.highestBidder === 0) return 0;
-      return minNext;
+      if (state.live.highestBidder > 0) {
+        return Number(state.live.highestBid) + 1;
+      }
+      return p.money > 0 ? 1 : 0;
     }
 
-    function syncDraftBidToMinimum() {
+    function getDraftContextKey() {
+      return `${state.round}_${state.roundLockId}_${state.live.highestBid}_${state.live.highestBidder}_${state.live.currentTurn}_${state.live.lockActive ? 1 : 0}_${state.live.lockBid || 0}`;
+    }
+
+    function syncDraftBidToMinimum(forceReset = false) {
       const turn = state.live.currentTurn;
       const p = state.players[turn];
       const minBid = getMinRequiredBid(turn);
+      const ctxKey = getDraftContextKey();
+      if (forceReset || ctxKey !== lastDraftContextKey) {
+        lastDraftContextKey = ctxKey;
+        liveDraftBid = minBid;
+        return;
+      }
       liveDraftBid = Math.max(minBid, Math.min(liveDraftBid || minBid, Math.max(minBid, p.money)));
     }
 
@@ -2665,8 +2705,14 @@
       const submitBtn = document.getElementById('submitLiveBidBtn');
       const turn = state.live.currentTurn;
       const p = state.players[turn];
+      const opp = state.players[turn === 1 ? 2 : 1];
       if (state.live.lockActive) {
         if (submitBtn) submitBtn.innerHTML = `<span>💣</span> Geri Kitle (${liveDraftBid}💰)`;
+      } else if (state.live.highestBidder === 0 && opp && opp.money <= 0 && opp.items.length < 5) {
+        if (submitBtn) submitBtn.innerHTML = `<span>💰</span> Kartı Al (${liveDraftBid}💰)`;
+        if (lockBtn && p && p.lockLeft > 0) {
+          lockBtn.textContent = `💣 Kitle (${liveDraftBid}💰)`;
+        }
       } else {
         if (submitBtn) submitBtn.innerHTML = `<span>💰</span> Teklif (${liveDraftBid}💰)`;
         if (lockBtn && p && p.lockLeft > 0) {
@@ -2713,54 +2759,7 @@
       if (!card) return;
       const pNum = state.live.currentTurn;
       const opp = pNum === 1 ? 2 : 1;
-
-      if (isOnline() && pNum !== state.myPlayerNum) {
-        showToast('Şu an sıra rakipte!', 'warn');
-        return;
-      }
-
-      const p = state.players[pNum];
-      if (p.items.length >= 5) {
-        showToast('Kadron 5/5 dolu! Yeni madde alamazsın.', 'warn');
-        return;
-      }
-
-      const minBid = getMinRequiredBid(pNum);
-      if (liveDraftBid < minBid) {
-        showToast(state.live.highestBidder === 0 ? 'İlk teklif en az 1💰 olmalı!' : `Aynı sayıyı diyemezsin! En az ${minBid}💰 gerekli.`, 'warn');
-        liveDraftBid = minBid;
-        updateDraftDependentButtons();
-        return;
-      }
-      if (p.money < liveDraftBid) {
-        showToast('Yeterli bütçen yok!', 'warn');
-        return;
-      }
-
-      pushUndoSnapshot();
-      state.live.highestBid = liveDraftBid;
-      state.live.highestBidder = pNum;
-
       const oppObj = state.players[opp];
-      if (oppObj.items.length >= 5 || oppObj.money < liveDraftBid + 1) {
-        addLog(`${p.name}, ${card.name} için ${liveDraftBid}💰 verdi ve rakip yükseltemediği için kaptı!`);
-        awardCardAndAdvance(pNum, liveDraftBid, false);
-        return;
-      }
-
-      state.live.currentTurn = opp;
-      state.live.deadline = state.activeSettings.timerSec > 0 ? Date.now() + state.activeSettings.timerSec * 1000 : 0;
-      addLog(`${p.name}, ${card.name} için ${liveDraftBid}💰 teklif verdi.`);
-      liveDraftBid = liveDraftBid + 1;
-      FX.play('bid');
-      syncStateOut();
-    }
-
-    function submitLivePass() {
-      if (state.finished) return;
-      const card = getCurrentCard();
-      if (!card) return;
-      const pNum = state.live.currentTurn;
       if (isOnline() && pNum !== state.myPlayerNum) {
         showToast('Şu an sıra rakipte!', 'warn');
         return;
@@ -2777,6 +2776,14 @@
         addLog(`💣 ${receiver.name} kabul etti! ${locker.name} ${lockPrice}💰 ödeyip "${card.name}" kartını ${receiver.name} kadrosuna KİTLEDİ!`);
         FX.play('lock');
         awardCardAndAdvance(pNum, 0, true);
+        return;
+      }
+
+      // Rakibin parası 0 ise ve boş yeri varsa, parası olan oyuncu kartı istemezse 0💰 ile rakibe bırakabilir
+      if (state.live.highestBidder === 0 && oppObj.money <= 0 && oppObj.items.length < 5) {
+        pushUndoSnapshot();
+        addLog(`💸 ${state.players[pNum].name} "${card.name}" kartını istemedi! Parası biten ${oppObj.name} 0💰 ile aldı.`);
+        awardCardAndAdvance(opp, 0, false);
         return;
       }
 
@@ -2808,14 +2815,19 @@
         showToast('X-Ray hakkın kalmadı.', 'warn');
         return;
       }
+      if (!state.deck[state.round] || state.round >= state.maxRounds) {
+        showToast('Son turdasın, sırada bakılacak başka kart kalmadı!', 'warn');
+        return;
+      }
       if (state.xrayShownForRound === state.round) {
-        showToast('Bu kartın X-Ray bilgisi zaten açık!', 'info');
+        showToast('Sıradaki kartın X-Ray bilgisi zaten açık!', 'info');
         return;
       }
       pushUndoSnapshot();
       p.xrayLeft -= 1;
       state.xrayShownForRound = state.round;
-      addLog(`🔍 ${p.name} X-Ray kullandı!`);
+      state.xrayOwner = pNum;
+      addLog(`🔍 ${p.name} X-Ray kullandı ve sıradaki (Tur ${state.round + 1}) kartın kalitesine baktı!`);
       FX.play('xray');
       syncStateOut();
     }
@@ -2852,8 +2864,7 @@
       const newCard = state.reserveDeck.shift();
       p.vetoLeft -= 1;
       state.deck[state.round - 1] = newCard;
-      state.xrayShownForRound = null;
-      const nextTurn = state.players[state.roundStarter].items.length >= 5 ? (state.roundStarter === 1 ? 2 : 1) : state.roundStarter;
+      const nextTurn = resolveTurnForNewCard(state.roundStarter);
       state.live = {
         highestBid: 0,
         highestBidder: 0,
@@ -2865,6 +2876,7 @@
       };
       state.blind.p1Locked = state.players[1].items.length >= 5;
       state.blind.p2Locked = state.players[2].items.length >= 5;
+      lastDraftContextKey = '';
       liveDraftBid = getMinRequiredBid(nextTurn);
       addLog(`🔥 ${p.name}, "${oldCard ? oldCard.name : 'kart'}" kartını YAKTI! Yerine "${newCard.name}" geldi.`);
       FX.play('burn');
@@ -2973,12 +2985,10 @@
 
       state.round += 1;
       state.roundStarter = state.roundStarter === 1 ? 2 : 1;
-      let nextTurn = state.roundStarter;
-      if (state.players[nextTurn].items.length >= 5) {
-        nextTurn = nextTurn === 1 ? 2 : 1;
-      }
+      const nextTurn = resolveTurnForNewCard(state.roundStarter);
 
       state.xrayShownForRound = null;
+      state.xrayOwner = 0;
       state.roundLockId = `r${state.round}_${Date.now()}`;
       state.live = {
         highestBid: 0,
@@ -2997,8 +3007,14 @@
         p2Locked: state.players[2].items.length >= 5,
         minBid: 1
       };
+      lastDraftContextKey = '';
       liveDraftBid = getMinRequiredBid(nextTurn);
-      addLog(`Yeni kart açıldı — açılış sırası: ${state.players[nextTurn].name} (En az 1💰)`);
+      const nextOpp = state.players[nextTurn === 1 ? 2 : 1];
+      if (nextOpp.money <= 0 && nextOpp.items.length < 5 && state.players[nextTurn].money > 0) {
+        addLog(`Yeni kart açıldı — ${nextOpp.name} parası bittiği için karar ${state.players[nextTurn].name} oyuncusunda!`);
+      } else {
+        addLog(`Yeni kart açıldı — açılış sırası: ${state.players[nextTurn].name} (En az ${liveDraftBid}💰)`);
+      }
       syncStateOut();
     }
 
@@ -3008,7 +3024,8 @@
     function adjustBlindBid(pNum, delta) {
       if (state.blind[pNum === 1 ? 'p1Locked' : 'p2Locked']) return;
       const p = state.players[pNum];
-      const minBid = p.money <= 0 ? 0 : 1;
+      const opp = state.players[pNum === 1 ? 2 : 1];
+      const minBid = (p.money <= 0 || opp.money <= 0) ? 0 : 1;
       const key = pNum === 1 ? 'p1Bid' : 'p2Bid';
       state.blind[key] = Math.max(minBid, Math.min((state.blind[key] || minBid) + delta, Math.max(minBid, p.money)));
       FX.play('click');
@@ -3018,10 +3035,11 @@
     function lockBlindBid(pNum) {
       if (isOnline() && pNum !== state.myPlayerNum) return;
       const p = state.players[pNum];
+      const opp = state.players[pNum === 1 ? 2 : 1];
       if (p.items.length >= 5) return;
       const keyBid = pNum === 1 ? 'p1Bid' : 'p2Bid';
       const keyLock = pNum === 1 ? 'p1Locked' : 'p2Locked';
-      const minBid = p.money <= 0 ? 0 : 1;
+      const minBid = (p.money <= 0 || opp.money <= 0) ? 0 : 1;
       if (state.blind[keyBid] < minBid) state.blind[keyBid] = minBid;
       state.blind[keyLock] = true;
       FX.play('bid');
@@ -3086,7 +3104,7 @@
         `;
       }).join('');
 
-      document.getElementById('blindXrayBtn').disabled = !state.activeSettings.xray || (state.players[1].xrayLeft <= 0 && state.players[2].xrayLeft <= 0) || state.xrayShownForRound === state.round;
+      document.getElementById('blindXrayBtn').disabled = !state.activeSettings.xray || !state.deck[state.round] || (state.players[1].xrayLeft <= 0 && state.players[2].xrayLeft <= 0) || state.xrayShownForRound === state.round;
       document.getElementById('blindVetoP1Btn').disabled = state.players[1].vetoLeft <= 0 || state.reserveDeck.length === 0;
       document.getElementById('blindVetoP2Btn').disabled = state.players[2].vetoLeft <= 0 || state.reserveDeck.length === 0;
     }
@@ -3267,9 +3285,17 @@
         document.getElementById('lotSubtitleText').textContent = state.revealed && card ? (card.hint || '') : 'Kartı açarak müzayedeyi başlat.';
 
         const xrayBox = document.getElementById('xrayRevealBox');
-        if (state.xrayShownForRound === state.round && card) {
-          xrayBox.classList.remove('hidden');
-          xrayBox.textContent = `🔍 X-Ray Güç Skoru: ${card.power || 70} / 100 — "${card.hint || 'Dikkatli değerlendir.'}"`;
+        if (state.xrayShownForRound === state.round) {
+          const nextInfo = getNextCardXrayInfo();
+          if (isOnline() && state.xrayOwner && state.xrayOwner !== state.myPlayerNum) {
+            xrayBox.classList.remove('hidden');
+            xrayBox.textContent = `🔍 ${state.players[state.xrayOwner].name} sıradaki kartın kalitesine X-Ray ile baktı! (Gizli)`;
+          } else if (nextInfo) {
+            xrayBox.classList.remove('hidden');
+            xrayBox.textContent = `🔍 Sıradaki Kart (Tur ${state.round + 1}): ${nextInfo.label} — ${nextInfo.desc}`;
+          } else {
+            xrayBox.classList.add('hidden');
+          }
         } else {
           xrayBox.classList.add('hidden');
         }
@@ -3298,21 +3324,17 @@
             document.getElementById('highestBidText').textContent = state.live.highestBidder === 0 ? '—' : `${state.live.highestBid}💰`;
             document.getElementById('highestBidderText').textContent = state.live.highestBidder === 0 ? 'Teklif Yok' : state.players[state.live.highestBidder].name;
           }
-
-          const turnTxt = document.getElementById('currentTurnText');
-          turnTxt.textContent = p.name;
-          turnTxt.className = `text-xs sm:text-sm font-black truncate ${turn === 1 ? 'text-emerald-300' : 'text-purple-300'}`;
-
-          syncDraftBidToMinimum();
-          const draftLbl = document.getElementById('liveDraftLabel');
-          if (draftLbl) draftLbl.textContent = isLockDuel ? `Geri Kitleme Tutarı (Min ${state.live.lockBid + step}💰)` : 'Teklif / Kitleme Miktarı';
-          updateDraftDependentButtons();
-
+          const oppBrokeDecision = !isLockDuel && state.live.highestBidder === 0 && oppObj.money <= 0 && oppObj.items.length < 5;
           const notice = document.getElementById('turnRuleNotice');
           if (isLockDuel) {
             const lockerName = state.players[state.live.lockBidder].name;
             notice.className = 'rounded-xl px-3 py-2 bg-orange-500/20 border border-orange-400/60 text-[11px] sm:text-xs font-extrabold text-orange-200 text-center';
             notice.textContent = `💣 KİTLEME DÜELLOSU! ${lockerName}, bu kartı ${state.live.lockBid}💰 ile ${p.name} kadrosuna kitlemek istiyor. Kabul et veya en az ${state.live.lockBid + step}💰 verip GERİ KİTLE!`;
+          } else if (oppBrokeDecision) {
+            notice.className = 'rounded-xl px-3 py-2 bg-sky-500/15 border border-sky-400/50 text-[11px] sm:text-xs font-extrabold text-sky-200 text-center';
+            notice.textContent = p.money > 0
+              ? `💸 ${oppObj.name} parası bitti! ${p.name} istiyorsa en az 1💰 verip alabilir, istemiyorsa 0💰 ile ${oppObj.name} kadrosuna bırakabilir.`
+              : `💸 İki oyuncunun da parası bitti! ${p.name} bu kartı 0💰 ile alabilir veya ${oppObj.name} kadrosuna bırakabilir.`;
           } else if (state.live.highestBidder === 0) {
             notice.className = 'rounded-xl px-3 py-2 bg-amber-500/10 border border-amber-500/35 text-[11px] sm:text-xs font-bold text-amber-200 text-center';
             notice.textContent = `${p.name} açılışı yapıyor! En az ${getMinRequiredBid(turn)}💰 teklif zorunludur (veya seçtiğin parayla 💣 Rakibe Kitle).`;
@@ -3333,13 +3355,17 @@
             submitBtn.disabled = !isMyTurn || p.lockLeft <= 0 || oppObj.items.length >= 5 || p.money < minCounter;
             passBtn.textContent = '🏳️ Kabul (0💰)';
             passBtn.disabled = !isMyTurn;
+          } else if (oppBrokeDecision) {
+            submitBtn.disabled = !isMyTurn || p.items.length >= 5 || p.money < getMinRequiredBid(turn);
+            passBtn.textContent = '🏳️ Rakibe Bırak (0💰)';
+            passBtn.disabled = !isMyTurn;
           } else {
             submitBtn.disabled = !isMyTurn || p.items.length >= 5 || p.money < getMinRequiredBid(turn);
             passBtn.textContent = '🏳️ Pas Geç';
             passBtn.disabled = !isMyTurn || state.live.highestBidder === 0;
           }
 
-          document.getElementById('btnUseXray').disabled = !isMyTurn || p.xrayLeft <= 0 || state.xrayShownForRound === state.round;
+          document.getElementById('btnUseXray').disabled = !isMyTurn || p.xrayLeft <= 0 || !state.deck[state.round] || state.xrayShownForRound === state.round;
           document.getElementById('btnUseVeto').disabled = !isMyTurn || p.vetoLeft <= 0 || state.reserveDeck.length === 0;
           const lockBtn = document.getElementById('btnUseLock');
           if (isLockDuel) {
