@@ -289,7 +289,7 @@
           </div>
         </div>
 
-        <!-- KOMPAKT ONLINE ODA BAR (Sadece Ayarlar'da Online Oda seçiliyse görünür) -->
+        <!-- KOMPAKT ONLINE ODA BAR -->
         <div id="onlineLobbyBar" class="hidden rounded-xl p-3.5 bg-sky-950/25 border border-sky-500/35 flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div class="flex items-center gap-2 flex-1">
             <input id="joinRoomCodeInput" type="text" maxlength="4" inputmode="numeric" placeholder="4 Haneli Oda Kodu"
@@ -428,7 +428,8 @@
               <span class="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-black text-xs flex items-center justify-center shrink-0">1</span>
               <h3 id="arenaP1Name" class="font-extrabold text-sm sm:text-base text-white truncate">1. Oyuncu</h3>
               <span id="p1YouTag" class="hidden px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-black">SEN</span>
-              <span id="p1FullTag" class="hidden px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-black">5/5 DOLU</span>
+              <span id="p1TurnTag" class="hidden px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-black">SIRA SENDE</span>
+              <span id="p1FullTag" class="hidden px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] font-black">5/5 DOLU</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <span id="arenaP1Money" class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-extrabold">💰 20</span>
@@ -445,6 +446,10 @@
               class="px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/40 hover:bg-rose-500/25 text-rose-300 text-[11px] font-bold flex items-center gap-1 transition">
               <span>🔥</span> Yak (1)
             </button>
+            <button id="p1LockBtn" type="button" onclick="useLockReverse(1)"
+              class="px-2.5 py-1 rounded-lg bg-orange-500/15 border border-orange-500/40 hover:bg-orange-500/25 text-orange-300 text-[11px] font-bold flex items-center gap-1 transition">
+              <span>💣</span> Kitle (1)
+            </button>
           </div>
 
           <div id="arenaP1Items" class="flex flex-wrap gap-1.5 min-h-[26px]">
@@ -459,7 +464,8 @@
               <span class="w-7 h-7 rounded-lg bg-purple-500/20 border border-purple-500/40 text-purple-300 font-black text-xs flex items-center justify-center shrink-0">2</span>
               <h3 id="arenaP2Name" class="font-extrabold text-sm sm:text-base text-white truncate">2. Oyuncu</h3>
               <span id="p2YouTag" class="hidden px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[10px] font-black">SEN</span>
-              <span id="p2FullTag" class="hidden px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-black">5/5 DOLU</span>
+              <span id="p2TurnTag" class="hidden px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-black">SIRA SENDE</span>
+              <span id="p2FullTag" class="hidden px-1.5 py-0.5 rounded bg-purple-500/20 border border-purple-400/50 text-purple-300 text-[10px] font-black">5/5 DOLU</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <span id="arenaP2Money" class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-extrabold">💰 20</span>
@@ -476,6 +482,10 @@
               class="px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/40 hover:bg-rose-500/25 text-rose-300 text-[11px] font-bold flex items-center gap-1 transition">
               <span>🔥</span> Yak (1)
             </button>
+            <button id="p2LockBtn" type="button" onclick="useLockReverse(2)"
+              class="px-2.5 py-1 rounded-lg bg-orange-500/15 border border-orange-500/40 hover:bg-orange-500/25 text-orange-300 text-[11px] font-bold flex items-center gap-1 transition">
+              <span>💣</span> Kitle (1)
+            </button>
           </div>
 
           <div id="arenaP2Items" class="flex flex-wrap gap-1.5 min-h-[26px]">
@@ -489,7 +499,7 @@
 
         <!-- 5/5 KADRO DOLU BİLGİ ŞERİDİ -->
         <div id="freeClaimBanner" class="hidden rounded-xl px-4 py-2.5 bg-amber-500/15 border border-amber-500/45 text-amber-200 text-xs sm:text-sm font-bold text-center">
-          🎁 Bir oyuncunun kadrosu 5/5 doldu! Kalan kartlar tek tek açılıp diğer oyuncuya bedavadan (0 Para) verilecek.
+          🎁 Bir oyuncunun kadrosu 5/5 doldu! Kalan kartlar tek tek açılıp diğer oyuncuya bedavadan (0 Para) verilecek. (🔥 Yak hakkı hâlâ kullanılabilir!)
         </div>
 
         <!-- 3D Flip Card -->
@@ -543,19 +553,9 @@
           </div>
         </div>
 
-        <!-- NORMAL vs KARŞIYA KİTLE SEÇİCİ -->
-        <div id="auctionTypeSwitchBox" class="hidden flex-col gap-2">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-1.5 rounded-xl bg-slate-950/85 border border-slate-800">
-            <button id="typeNormalBtn" type="button" onclick="setAuctionType('normal')" class="py-2.5 px-3 rounded-lg font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition btn-gold">
-              <span>⚖️</span> Normal Açık Artırma (Almak İçin)
-            </button>
-            <button id="typeReverseBtn" type="button" onclick="setAuctionType('reverse')" class="py-2.5 px-3 rounded-lg font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition text-slate-300 hover:text-white hover:bg-slate-800/60">
-              <span>💣</span> Karşıya Kitle (Rakibe Kitlemek İçin)
-            </button>
-          </div>
-          <div id="reverseBanner" class="hidden rounded-xl px-3.5 py-2.5 bg-gradient-to-r from-rose-950/80 to-orange-950/80 border border-rose-500/50 text-rose-200 text-xs font-bold text-center">
-            💣 TERS AÇIK ARTIRMA AKTİF: Kazanan teklif sahibi parayı öder, kart <strong>RAKİBİN</strong> kadrosuna 0 paraya zorla eklenir!
-          </div>
+        <!-- TERS AÇIK ARTIRMA (KARŞIYA KİTLE) UYARI BANDI -->
+        <div id="reverseBanner" class="hidden rounded-xl px-3.5 py-2.5 bg-gradient-to-r from-rose-950/80 to-orange-950/80 border border-rose-500/50 text-rose-200 text-xs font-bold text-center">
+          💣 TERS AÇIK ARTIRMA AKTİF: Kazanan teklif sahibi parayı öder, kart <strong>RAKİBİN</strong> kadrosuna 0 paraya zorla eklenir!
         </div>
 
         <!-- =====================================================
@@ -563,7 +563,7 @@
              ===================================================== -->
         <div id="freeClaimPanel" class="hidden rounded-xl p-4 sm:p-5 bg-emerald-950/25 border border-emerald-500/45 flex-col items-center text-center gap-3">
           <p id="freeClaimDesc" class="text-xs sm:text-sm text-emerald-200 font-semibold">
-            Rakibin 5/5 kadrosu dolduğu için bu kartı 0 paraya alabilirsin (istersen önce 🔥 Yak kullanabilirsin).
+            Rakibin 5/5 kadrosu dolduğu için bu kartı 0 paraya alabilirsin (rakibin 🔥 Yak hakkı varsa önce yakabilir!).
           </p>
           <button id="freeClaimBtn" type="button" class="w-full max-w-md btn-gold py-3.5 px-6 rounded-xl font-black text-sm sm:text-base flex items-center justify-center gap-2">
             <span>🎁</span>
@@ -572,7 +572,7 @@
         </div>
 
         <!-- =====================================================
-             TEKLİF PANELİ 1: CANLI AÇIK ARTIRMA (SERBEST ARTIRMA + ÇEKİLME)
+             TEKLİF PANELİ 1: CANLI AÇIK ARTIRMA (SIRALI + EN AZ 1💰)
              ===================================================== -->
         <div id="liveAuctionPanel" class="hidden flex-col gap-4">
           <!-- En Yüksek Teklif & Opsiyonel Sayaç Panosu -->
@@ -580,10 +580,10 @@
             <div class="text-center sm:text-left">
               <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">MEVCUT EN YÜKSEK TEKLİF</div>
               <div id="liveHighestDisplay" class="text-2xl sm:text-3xl font-black text-amber-400 mt-0.5">
-                Henüz teklif yok
+                Açılış bekleniyor (En az 1💰)
               </div>
               <div id="liveBidderSubtext" class="text-xs text-slate-400 mt-0.5">
-                İstediğin tutarı girip artırabilir veya çekilebilirsin.
+                Sıradaki oyuncu en az 1💰 teklif vererek artırmayı başlatır.
               </div>
             </div>
 
@@ -593,11 +593,11 @@
               <span id="liveTimerNum" class="text-2xl font-black text-white tabular-nums">-- sn</span>
             </div>
             <div id="liveUntimedBadge" class="px-3 py-1.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300 text-xs font-bold">
-              ♾️ Süresiz Mod (Çekilince Biter)
+              ♾️ Süresiz Mod (Sıralı)
             </div>
           </div>
 
-          <!-- Dinamik Canlı Artırma Kontrolleri (Online tek taraf veya Tek Telefon iki taraf) -->
+          <!-- Dinamik Canlı Artırma Kontrolleri -->
           <div id="liveBidControlsGrid" class="grid grid-cols-1 gap-3"></div>
         </div>
 
@@ -615,7 +615,7 @@
           <!-- 1. Oyuncu -->
           <div class="rounded-xl p-3.5 bg-emerald-950/20 border border-emerald-500/35 flex flex-col items-center justify-between gap-2.5">
             <span id="bidP1Label" class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">1. Oyuncu Teklifi</span>
-            <div id="bidP1Value" class="text-4xl font-black text-amber-400 tabular-nums">0</div>
+            <div id="bidP1Value" class="text-4xl font-black text-amber-400 tabular-nums">1</div>
             <div class="flex flex-wrap justify-center gap-1.5">
               <button type="button" onclick="adjustModBid(1, -1)" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-400 text-xs font-bold">-1</button>
               <button type="button" onclick="adjustModBid(1, 1)" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-400 text-xs font-bold">+1</button>
@@ -634,18 +634,16 @@
           <!-- Orta Moderatör -->
           <div class="rounded-xl p-3.5 bg-slate-950/60 border border-slate-800 flex flex-col items-center justify-center gap-2.5">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Moderatör İşlemi</span>
-            <button id="awardZeroBtn" type="button" onclick="awardZero()" class="w-full py-2.5 px-4 rounded-xl bg-amber-500/15 border border-amber-500/40 hover:bg-amber-500/25 text-amber-300 font-bold text-xs sm:text-sm transition">
-              0 Para / Pas
-            </button>
+            <p class="text-[11px] text-center text-slate-400">En az 1💰 zorunludur; teklifler sıfıra inemez.</p>
             <button type="button" onclick="clearModBids()" class="w-full py-2.5 px-4 rounded-xl bg-rose-500/15 border border-rose-500/40 hover:bg-rose-500/25 text-rose-300 font-bold text-xs sm:text-sm transition">
-              Teklifleri Sıfırla
+              Teklifleri Sıfırla (1💰)
             </button>
           </div>
 
           <!-- 2. Oyuncu -->
           <div class="rounded-xl p-3.5 bg-purple-950/20 border border-purple-500/35 flex flex-col items-center justify-between gap-2.5">
             <span id="bidP2Label" class="text-xs font-extrabold uppercase tracking-wider text-purple-400">2. Oyuncu Teklifi</span>
-            <div id="bidP2Value" class="text-4xl font-black text-amber-400 tabular-nums">0</div>
+            <div id="bidP2Value" class="text-4xl font-black text-amber-400 tabular-nums">1</div>
             <div class="flex flex-wrap justify-center gap-1.5">
               <button type="button" onclick="adjustModBid(2, -1)" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-purple-400 text-xs font-bold">-1</button>
               <button type="button" onclick="adjustModBid(2, 1)" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-purple-400 text-xs font-bold">+1</button>
@@ -798,11 +796,11 @@
         <div id="bidStyleSettingsRow" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <button type="button" id="setBidLive" onclick="updateSetting('bidStyle', 'live')" class="select-tile rounded-xl p-3 text-left">
             <div class="font-extrabold text-xs sm:text-sm text-white">🔨 Canlı Açık Artırma</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">Anlık görülür, serbest artırma, çekilince biter</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Sıralı başlar, en az 1💰 zorunlu, çekilince biter</div>
           </button>
           <button type="button" id="setBidBlind" onclick="updateSetting('bidStyle', 'blind')" class="select-tile rounded-xl p-3 text-left">
             <div class="font-extrabold text-xs sm:text-sm text-white">✉️ Gizli Zarf</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">Kapalı teklif, aynı anda açılır</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Kapalı teklif, aynı anda açılır (En az 1💰)</div>
           </button>
         </div>
       </div>
@@ -844,7 +842,7 @@
           <label class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950/70 border border-slate-800 cursor-pointer">
             <div>
               <div class="text-xs font-extrabold text-sky-300">🔍 Röntgen</div>
-              <div class="text-[10px] text-slate-400">Sonraki kart seviyesi</div>
+              <div class="text-[10px] text-slate-400">1 hak (sonraki kart)</div>
             </div>
             <input id="setXrayChk" type="checkbox" class="sr-only" onchange="updateSetting('xray', this.checked)" />
             <div class="toggle-switch"></div>
@@ -853,7 +851,7 @@
           <label class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950/70 border border-slate-800 cursor-pointer">
             <div>
               <div class="text-xs font-extrabold text-rose-300">🔥 Yak / Veto</div>
-              <div class="text-[10px] text-slate-400">Açık kartı değiştir</div>
+              <div class="text-[10px] text-slate-400">1 hak (5/5'te de açık)</div>
             </div>
             <input id="setVetoChk" type="checkbox" class="sr-only" onchange="updateSetting('veto', this.checked)" />
             <div class="toggle-switch"></div>
@@ -862,7 +860,7 @@
           <label class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950/70 border border-slate-800 cursor-pointer">
             <div>
               <div class="text-xs font-extrabold text-orange-300">💣 Karşıya Kitle</div>
-              <div class="text-[10px] text-slate-400">Ters açık artırma</div>
+              <div class="text-[10px] text-slate-400">Kişi başı 1 hak</div>
             </div>
             <input id="setReverseChk" type="checkbox" class="sr-only" onchange="updateSetting('reverse', this.checked)" />
             <div class="toggle-switch"></div>
@@ -917,12 +915,12 @@
         <button type="button" onclick="closeModal('rulesModal')" class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 font-bold">✕</button>
       </div>
       <ul class="text-xs sm:text-sm text-slate-300 space-y-2 list-disc pl-5 leading-relaxed">
+        <li><strong class="text-white">Sıralı Başlangıç &amp; En Az 1💰:</strong> Her turda açılışı sırayla bir 1. Oyuncu, bir 2. Oyuncu yapar. İlk teklif zorunlu olarak <strong>en az 1💰</strong>'dır; kimse 0💰 ile kart kapatamaz.</li>
         <li><strong class="text-white">5-5 Kadro:</strong> 10 tur sonunda her iki oyuncu tam 5 madde toplar. Biri 5'e ulaşınca kalan kartlar tek tek açılır ve diğer oyuncu <strong>🎁 Bedavadan Al (0 Para)</strong> ile sırayla alır.</li>
-        <li><strong class="text-amber-300">Canlı Açık Artırma:</strong> İstediğin kadar artırma yapabilirsin! Bir oyuncu artırdığında tur otomatik bitmez; karşı taraf daha yüksek teklif verebilir veya <strong>🏳️ Çekil / Rakibe Bırak</strong> diyerek turu bitirir (Süreli Mod açıksa süre 0 olunca biter).</li>
         <li><strong class="text-emerald-300">Kalan Para Önemsizdir:</strong> Oyun sonunda artan paranın puanlamaya <strong>hiçbir etkisi yoktur</strong>. Jüri sadece 5'li kadroların kalitesini puanlar.</li>
-        <li><strong class="text-sky-300">🔍 Röntgen:</strong> Sadece kullanan oyuncuya gizli ekranda bir sonraki turun kartının İyi / Orta / Kötü seviyesini gösterir.</li>
-        <li><strong class="text-rose-300">🔥 Yak / Veto:</strong> Açık kartı yakıp yedek havuzdan yeni kart çeker.</li>
-        <li><strong class="text-orange-300">💣 Karşıya Kitle:</strong> Kötü kartı para ödeyerek rakibe zorla kitlemek için ters açık artırma başlatır.</li>
+        <li><strong class="text-sky-300">🔍 Röntgen (1 Hak):</strong> Sadece kullanan oyuncuya gizli ekranda bir sonraki turun kart seviyesini gösterir.</li>
+        <li><strong class="text-rose-300">🔥 Yak / Veto (1 Hak):</strong> Açık kartı yakıp yedek havuzdan yeni kart çeker. <strong>Kadron 5/5 dolmuş olsa bile</strong> rakibe gelen çok iyi bir kartı yakabilirsin!</li>
+        <li><strong class="text-orange-300">💣 Karşıya Kitle (1 Hak):</strong> Her oyuncunun maç boyunca <strong>1 kez</strong> parayla rakibe kart kitleme hakkı vardır.</li>
       </ul>
       <button type="button" onclick="closeModal('rulesModal')" class="btn-gold py-2.5 rounded-xl font-extrabold text-sm">Anlaşıldı</button>
     </div>
@@ -1202,13 +1200,14 @@
       selectedTrackKey: 'football_narrow',
       // Online bilgiler
       roomCode: null,
-      myPlayerNum: 1, // Online'da 1 (Kurucu) veya 2 (Katılan)
-      roomStatus: 'playing', // 'waiting' | 'playing'
-      // Aktif maç ayarları (Online'da Firebase'den gelir)
+      myPlayerNum: 1,
+      roomStatus: 'playing',
+      // Aktif maç ayarları
       activeSettings: Object.assign({}, settings),
       trackLabel: '🔀 Karışık Kategoriler',
       round: 1,
       maxRounds: 10,
+      roundStarter: 1, // Her tur sırayla 1 <-> 2
       roundLockId: 'r1_0',
       revealed: false,
       finished: false,
@@ -1216,25 +1215,22 @@
       deck: [],
       reserveDeck: [],
       players: {
-        1: { name: '1. Oyuncu', money: 20, items: [], xrayLeft: 1, vetoLeft: 1 },
-        2: { name: '2. Oyuncu', money: 20, items: [], xrayLeft: 1, vetoLeft: 1 }
+        1: { name: '1. Oyuncu', money: 20, items: [], xrayLeft: 1, vetoLeft: 1, lockLeft: 1 },
+        2: { name: '2. Oyuncu', money: 20, items: [], xrayLeft: 1, vetoLeft: 1, lockLeft: 1 }
       },
-      // Canlı Açık Artırma Durumu
       live: {
         highestBid: 0,
-        highestBidder: 0, // 0: yok, 1: P1, 2: P2
+        highestBidder: 0,
+        currentTurn: 1, // Sıralı teklif için
         deadline: 0
       },
-      // Yerel canlı teklif taslakları (oyuncunun input'ta seçtiği sayı)
       draftBids: { 1: 1, 2: 1 },
-      // Moderatör teklifleri
-      modBids: { 1: 0, 2: 0 },
-      // Gizli Zarf
+      modBids: { 1: 1, 2: 1 },
       blind: {
-        phase: 'idle', // 'idle' | 'p1_input' | 'p2_wait' | 'p2_input' | 'countdown' | 'tie'
-        p1Bid: 0, p2Bid: 0,
+        phase: 'idle',
+        p1Bid: 1, p2Bid: 1,
         p1Locked: false, p2Locked: false,
-        minBid: 0
+        minBid: 1
       },
       logs: [],
       lastJuryResult: null
@@ -1243,7 +1239,7 @@
     let historyStack = [];
     let roomRef = null;
     let liveTimerInterval = null;
-    let resolvingRoundKey = null; // Çift çözümleme kilidi!
+    let resolvingRoundKey = null;
     let gavelTimer = null;
     let gavelTargetPlayer = null;
     let gavelSecondsLeft = 0;
@@ -1425,6 +1421,20 @@
       }
     }
 
+    function resetJuryUI() {
+      state.lastJuryResult = null;
+      const resEl = document.getElementById('aiJuryResults');
+      if (resEl) { resEl.classList.add('hidden'); resEl.classList.remove('flex'); }
+      const loadEl = document.getElementById('aiJuryLoading');
+      if (loadEl) { loadEl.classList.add('hidden'); loadEl.classList.remove('flex'); }
+      const p1c = document.getElementById('juryP1Comment');
+      const p2c = document.getElementById('juryP2Comment');
+      const vb = document.getElementById('juryVerdictBox');
+      if (p1c) p1c.textContent = '';
+      if (p2c) p2c.textContent = '';
+      if (vb) vb.textContent = '';
+    }
+
     function loadCustomTracks() {
       const raw = SafeStorage.get(STORAGE_CUSTOM_KEY);
       if (!raw) return;
@@ -1596,9 +1606,12 @@
     function switchScreen(target) {
       stopLiveTimer();
       cancelGavel();
-      if (target === 'lobby' && roomRef) {
-        try { roomRef.off(); } catch (e) {}
-        roomRef = null;
+      if (target === 'lobby') {
+        resetJuryUI();
+        if (roomRef) {
+          try { roomRef.off(); } catch (e) {}
+          roomRef = null;
+        }
       }
       state.screen = target;
       const lobby = document.getElementById('lobbyScreen');
@@ -1729,6 +1742,7 @@
         trackLabel,
         round: 1,
         maxRounds: 10,
+        roundStarter: 1,
         roundLockId: 'r1_0',
         revealed: false,
         finished: false,
@@ -1736,17 +1750,18 @@
         deck: mainDeck,
         reserveDeck: reserve,
         players: {
-          1: { name: p1Name, money: activeSet.budget, items: [], xrayLeft: activeSet.xray ? 1 : 0, vetoLeft: activeSet.veto ? 1 : 0 },
-          2: { name: p2Name, money: activeSet.budget, items: [], xrayLeft: activeSet.xray ? 1 : 0, vetoLeft: activeSet.veto ? 1 : 0 }
+          1: { name: p1Name, money: activeSet.budget, items: [], xrayLeft: activeSet.xray ? 1 : 0, vetoLeft: activeSet.veto ? 1 : 0, lockLeft: activeSet.reverse ? 1 : 0 },
+          2: { name: p2Name, money: activeSet.budget, items: [], xrayLeft: activeSet.xray ? 1 : 0, vetoLeft: activeSet.veto ? 1 : 0, lockLeft: activeSet.reverse ? 1 : 0 }
         },
-        live: { highestBid: 0, highestBidder: 0, deadline: 0 },
-        blind: { phase: 'idle', p1Bid: 0, p2Bid: 0, p1Locked: false, p2Locked: false, minBid: 0 },
-        logs: [`[Tur 1] Müzayede hazırlandı! (${activeSet.timed ? activeSet.timerSec + ' sn Süreli' : 'Süresiz'})`],
+        live: { highestBid: 0, highestBidder: 0, currentTurn: 1, deadline: 0 },
+        blind: { phase: 'idle', p1Bid: 1, p2Bid: 1, p1Locked: false, p2Locked: false, minBid: 1 },
+        logs: [`[Tur 1] Müzayede hazırlandı! Açılış sırası: ${p1Name} (En az 1💰 zorunlu)`],
         lastJuryResult: null
       };
     }
 
     function startOrCreateGame() {
+      resetJuryUI();
       FX.play('fanfare');
       const p1Name = document.getElementById('p1NameInput').value.trim() || '1. Oyuncu';
       const p2Name = document.getElementById('p2NameInput').value.trim() || '2. Oyuncu';
@@ -1768,6 +1783,7 @@
         applyRoomDataToState(data);
         state.roomCode = null;
         state.myPlayerNum = 1;
+        state.modBids = { 1: 1, 2: 1 };
         historyStack = [];
         updateUndoButton();
         switchScreen('arena');
@@ -1828,6 +1844,7 @@
       state.trackLabel = data.trackLabel || '🔀 Karışık Kategoriler';
       state.round = Number(data.round) || 1;
       state.maxRounds = Number(data.maxRounds) || 10;
+      state.roundStarter = Number(data.roundStarter) === 2 ? 2 : 1;
       state.roundLockId = data.roundLockId || `r${state.round}_0`;
       state.revealed = !!data.revealed;
       state.finished = !!data.finished;
@@ -1835,13 +1852,13 @@
       state.deck = Array.isArray(data.deck) ? data.deck : [];
       state.reserveDeck = Array.isArray(data.reserveDeck) ? data.reserveDeck : [];
       state.players = {
-        1: Object.assign({ name: '1. Oyuncu', money: 20, items: [], xrayLeft: 0, vetoLeft: 0 }, data.players && data.players[1]),
-        2: Object.assign({ name: '2. Oyuncu', money: 20, items: [], xrayLeft: 0, vetoLeft: 0 }, data.players && data.players[2])
+        1: Object.assign({ name: '1. Oyuncu', money: 20, items: [], xrayLeft: 0, vetoLeft: 0, lockLeft: 0 }, data.players && data.players[1]),
+        2: Object.assign({ name: '2. Oyuncu', money: 20, items: [], xrayLeft: 0, vetoLeft: 0, lockLeft: 0 }, data.players && data.players[2])
       };
       state.players[1].items = Array.isArray(state.players[1].items) ? state.players[1].items : [];
       state.players[2].items = Array.isArray(state.players[2].items) ? state.players[2].items : [];
-      state.live = Object.assign({ highestBid: 0, highestBidder: 0, deadline: 0 }, data.live || {});
-      state.blind = Object.assign({ phase: 'idle', p1Bid: 0, p2Bid: 0, p1Locked: false, p2Locked: false, minBid: 0 }, data.blind || {});
+      state.live = Object.assign({ highestBid: 0, highestBidder: 0, currentTurn: state.roundStarter, deadline: 0 }, data.live || {});
+      state.blind = Object.assign({ phase: 'idle', p1Bid: 1, p2Bid: 1, p1Locked: false, p2Locked: false, minBid: 1 }, data.blind || {});
       state.logs = Array.isArray(data.logs) ? data.logs : [];
       state.lastJuryResult = data.lastJuryResult || null;
     }
@@ -1857,6 +1874,7 @@
             trackLabel: state.trackLabel,
             round: state.round,
             maxRounds: state.maxRounds,
+            roundStarter: state.roundStarter,
             roundLockId: state.roundLockId,
             revealed: state.revealed,
             finished: state.finished,
@@ -1899,6 +1917,7 @@
       if (isOnline()) return;
       const snapshot = JSON.parse(JSON.stringify({
         round: state.round,
+        roundStarter: state.roundStarter,
         roundLockId: state.roundLockId,
         revealed: state.revealed,
         finished: state.finished,
@@ -1936,7 +1955,7 @@
     }
 
     // ---------------------------------------------------------
-    // 12. KART AÇMA, KARŞIYA KİTLE, RÖNTGEN & YAK / VETO
+    // 12. KART AÇMA, KARŞIYA KİTLE (1 HAK), RÖNTGEN & YAK / VETO (5/5'TE DE AÇIK)
     // ---------------------------------------------------------
     function revealCard() {
       if (state.revealed || state.finished) return;
@@ -1944,43 +1963,61 @@
       FX.play('reveal');
       state.revealed = true;
       state.auctionType = 'normal';
-      state.modBids = { 1: 0, 2: 0 };
+      state.modBids = { 1: 1, 2: 1 };
       const freeTarget = getFreeClaimTarget();
       const timedOn = !freeTarget && state.activeSettings.timed && state.activeSettings.tableType !== 'moderator' && state.activeSettings.bidStyle === 'live';
       state.live = {
         highestBid: 0,
         highestBidder: 0,
+        currentTurn: state.roundStarter,
         deadline: timedOn ? Date.now() + state.activeSettings.timerSec * 1000 : 0
       };
       state.blind = {
         phase: (!freeTarget && state.activeSettings.tableType !== 'moderator' && state.activeSettings.bidStyle === 'blind')
           ? (isOnline() ? 'online_input' : 'p1_input')
           : 'idle',
-        p1Bid: 0, p2Bid: 0, p1Locked: false, p2Locked: false, minBid: 0
+        p1Bid: 1, p2Bid: 1, p1Locked: false, p2Locked: false, minBid: 1
       };
       resetDraftBids();
       const it = currentItem();
-      if (it) addLog(`👁️ Kart açıldı: "${it.name}" (${it.sub})`);
+      if (it) addLog(`👁️ Kart açıldı: "${it.name}" (${it.sub}) — Sıra: ${state.players[state.roundStarter].name}`);
       syncStateOut();
     }
 
-    function setAuctionType(type) {
-      if (!state.revealed || state.finished || getFreeClaimTarget()) return;
-      if (isOnline() && state.myPlayerNum !== 1) return;
-      if (state.auctionType === type) return;
+    function useLockReverse(playerNum) {
+      if (!state.activeSettings.reverse || !state.revealed || state.finished || getFreeClaimTarget()) return;
+      if (isOnline() && playerNum !== state.myPlayerNum) return;
+      const p = state.players[playerNum];
+      const opp = state.players[playerNum === 1 ? 2 : 1];
+      if (p.lockLeft <= 0) {
+        showToast('Karşıya kitleme hakkını zaten kullandın!', 'warn');
+        return;
+      }
+      if (opp.items.length >= 5) {
+        showToast('Rakibin kadrosu zaten 5/5 dolu!', 'warn');
+        return;
+      }
+      if (state.auctionType === 'reverse') {
+        showToast('Bu tur zaten Karşıya Kitle modunda!', 'info');
+        return;
+      }
+
       pushHistory();
-      FX.play('click');
-      state.auctionType = type;
+      FX.play('burn');
+      p.lockLeft = 0;
+      state.auctionType = 'reverse';
       state.live = {
         highestBid: 0,
         highestBidder: 0,
+        currentTurn: playerNum,
         deadline: (state.activeSettings.timed && state.activeSettings.bidStyle === 'live')
           ? Date.now() + state.activeSettings.timerSec * 1000
           : 0
       };
-      state.modBids = { 1: 0, 2: 0 };
+      state.modBids = { 1: 1, 2: 1 };
       resetDraftBids();
-      addLog(type === 'reverse' ? '💣 Karşıya Kitle (Ters Açık Artırma) açıldı!' : '⚖️ Normal Açık Artırma moduna dönüldü.');
+      addLog(`💣 ${p.name}, tek kullanımlık KARŞIYA KİTLE hakkını açtı! Kazanan öder, kart rakibe gider.`);
+      showToast(`💣 ${p.name} Karşıya Kitle başlattı! (Tek kullanımlık hak harcandı)`, 'warn');
       syncStateOut();
     }
 
@@ -1988,7 +2025,7 @@
       if (!state.activeSettings.xray || state.finished || !state.revealed) return;
       if (isOnline() && playerNum !== state.myPlayerNum) return;
       const p = state.players[playerNum];
-      if (p.xrayLeft <= 0 || p.items.length >= 5 || state.round >= state.maxRounds) return;
+      if (p.xrayLeft <= 0 || state.round >= state.maxRounds) return;
 
       const content = document.getElementById('xrayModalContent');
       if (isOnline()) {
@@ -2037,11 +2074,12 @@
       openModal('xrayModal');
     }
 
+    // 5/5 KADRO DOLU OLSA BİLE 🔥 YAK KULLANILABİLİR!
     function useVeto(playerNum) {
       if (!state.activeSettings.veto || state.finished || !state.revealed) return;
       if (isOnline() && playerNum !== state.myPlayerNum) return;
       const p = state.players[playerNum];
-      if (p.vetoLeft <= 0 || p.items.length >= 5 || state.reserveDeck.length === 0) return;
+      if (p.vetoLeft <= 0 || state.reserveDeck.length === 0) return;
 
       pushHistory();
       FX.play('burn');
@@ -2050,19 +2088,20 @@
       state.deck[state.round - 1] = replacement;
       p.vetoLeft = 0;
       state.auctionType = 'normal';
-      state.modBids = { 1: 0, 2: 0 };
+      state.modBids = { 1: 1, 2: 1 };
       const freeTarget = getFreeClaimTarget();
       const timedOn = !freeTarget && state.activeSettings.timed && state.activeSettings.tableType !== 'moderator' && state.activeSettings.bidStyle === 'live';
       state.live = {
         highestBid: 0,
         highestBidder: 0,
+        currentTurn: state.roundStarter,
         deadline: timedOn ? Date.now() + state.activeSettings.timerSec * 1000 : 0
       };
       state.blind = {
         phase: (!freeTarget && state.activeSettings.tableType !== 'moderator' && state.activeSettings.bidStyle === 'blind')
           ? (isOnline() ? 'online_input' : 'p1_input')
           : 'idle',
-        p1Bid: 0, p2Bid: 0, p1Locked: false, p2Locked: false, minBid: 0
+        p1Bid: 1, p2Bid: 1, p1Locked: false, p2Locked: false, minBid: 1
       };
       resetDraftBids();
 
@@ -2078,7 +2117,7 @@
     }
 
     // ---------------------------------------------------------
-    // 13. CANLI AÇIK ARTIRMA TASLAK & TEKLİF KONTROLLERİ
+    // 13. CANLI AÇIK ARTIRMA (SIRALI + ZORUNLU EN AZ 1💰)
     // ---------------------------------------------------------
     function resetDraftBids() {
       state.draftBids = {
@@ -2088,7 +2127,7 @@
     }
 
     function syncDraftBidsToMinimum() {
-      const minNext = state.live.highestBid + 1;
+      const minNext = Math.max(1, state.live.highestBid + 1);
       [1, 2].forEach(num => {
         const maxM = state.players[num].money;
         state.draftBids[num] = Math.min(maxM, Math.max(minNext, Number(state.draftBids[num]) || minNext));
@@ -2096,7 +2135,7 @@
     }
 
     function adjustLiveDraft(num, delta) {
-      const minNext = state.live.highestBid + 1;
+      const minNext = Math.max(1, state.live.highestBid + 1);
       const maxM = state.players[num].money;
       const cur = Number(state.draftBids[num]) || minNext;
       state.draftBids[num] = Math.max(Math.min(maxM, minNext), Math.min(maxM, cur + delta));
@@ -2105,7 +2144,7 @@
     }
 
     function setLiveDraftDirect(num, val) {
-      const minNext = state.live.highestBid + 1;
+      const minNext = Math.max(1, state.live.highestBid + 1);
       const maxM = state.players[num].money;
       const parsed = Math.floor(Number(val) || minNext);
       state.draftBids[num] = Math.max(Math.min(maxM, minNext), Math.min(maxM, parsed));
@@ -2114,26 +2153,25 @@
     function fillLiveLockAmount(num) {
       const opp = num === 1 ? 2 : 1;
       const lockCost = Math.min(state.players[num].money, state.players[opp].money + 1);
-      state.draftBids[num] = Math.max(state.live.highestBid + 1, lockCost);
+      state.draftBids[num] = Math.max(1, state.live.highestBid + 1, lockCost);
       FX.play('click');
       renderLiveAuctionControls();
     }
 
-    // TEKLİF VER / ARTIR — ASLA TURU OTOMATİK BİTİRMEZ!
     function submitLiveBid(playerNum) {
       if (!state.revealed || state.finished) return;
       if (isOnline() && playerNum !== state.myPlayerNum) return;
-      if (state.live.highestBidder === playerNum) {
-        showToast('En yüksek teklif zaten sende! Rakibin hamlesini bekle.', 'info');
+      if (state.live.currentTurn !== playerNum) {
+        showToast(`Şu an sıra ${state.players[state.live.currentTurn].name} oyuncusunda!`, 'info');
         return;
       }
 
       const amount = Number(state.draftBids[playerNum]) || 0;
-      const minRequired = state.live.highestBid + 1;
+      const minRequired = Math.max(1, state.live.highestBid + 1);
       const maxMoney = state.players[playerNum].money;
 
       if (amount < minRequired) {
-        showToast(`Geçmek için en az ${minRequired}💰 teklif vermelisin.`, 'warn');
+        showToast(`En az ${minRequired}💰 teklif vermelisin!`, 'warn');
         return;
       }
       if (amount > maxMoney) {
@@ -2145,27 +2183,33 @@
       FX.play('bid');
       state.live.highestBid = amount;
       state.live.highestBidder = playerNum;
-      // Süreli mod açıksa her yeni teklifte sayaç başa döner; Süresizde 0 kalır.
+      state.live.currentTurn = playerNum === 1 ? 2 : 1;
       state.live.deadline = state.activeSettings.timed ? Date.now() + state.activeSettings.timerSec * 1000 : 0;
 
-      addLog(`🔨 ${state.players[playerNum].name} teklifi ${amount}💰 yaptı.`);
+      addLog(`🔨 ${state.players[playerNum].name} teklifi ${amount}💰 yaptı. Sıra: ${state.players[state.live.currentTurn].name}`);
       syncDraftBidsToMinimum();
       syncStateOut();
     }
 
-    // ÇEKİL / RAKİBE BIRAK — TURU BİTİREN AÇIK ONAY
+    // ÇEKİL / RAKİBE BIRAK — İLK TEKLİF VERİLMEDEN ÇEKİLİNEMEZ (0💰 YOK!)
     function foldLiveAuction(foldingPlayerNum) {
       if (!state.revealed || state.finished) return;
       if (isOnline() && foldingPlayerNum !== state.myPlayerNum) return;
+      if (state.live.currentTurn !== foldingPlayerNum) {
+        showToast(`Şu an sıra ${state.players[state.live.currentTurn].name} oyuncusunda!`, 'info');
+        return;
+      }
+      if (state.live.highestBidder === 0) {
+        showToast('İlk teklifi veren oyuncu çekilemez! En az 1💰 teklif vermek zorunda.', 'warn');
+        return;
+      }
 
       const lockKey = state.roundLockId;
       if (resolvingRoundKey === lockKey) return;
       resolvingRoundKey = lockKey;
 
-      const winnerNum = state.live.highestBidder !== 0
-        ? state.live.highestBidder
-        : (foldingPlayerNum === 1 ? 2 : 1);
-      const cost = state.live.highestBidder !== 0 ? state.live.highestBid : 0;
+      const winnerNum = state.live.highestBidder;
+      const cost = state.live.highestBid;
 
       pushHistory();
       executeTransfer(winnerNum, cost, `(${state.players[foldingPlayerNum].name} çekildi)`);
@@ -2193,7 +2237,6 @@
 
         if (remMs <= 0) {
           stopLiveTimer();
-          // Online modda çift tetiklenmeyi önlemek için sadece Kurucu (1. Oyuncu) süre bitimini işler
           if (isOnline() && state.myPlayerNum !== 1) return;
           const lockKey = state.roundLockId;
           if (resolvingRoundKey === lockKey) return;
@@ -2201,8 +2244,10 @@
 
           const winnerNum = state.live.highestBidder !== 0
             ? state.live.highestBidder
-            : (state.players[1].items.length <= state.players[2].items.length ? 1 : 2);
-          const cost = state.live.highestBidder !== 0 ? state.live.highestBid : 0;
+            : state.roundStarter;
+          const cost = state.live.highestBidder !== 0
+            ? state.live.highestBid
+            : Math.min(1, state.players[winnerNum].money);
           pushHistory();
           executeTransfer(winnerNum, cost, '(Süre doldu)');
         }
@@ -2215,13 +2260,16 @@
       const timerBox = document.getElementById('liveTimerBox');
       const untimedBadge = document.getElementById('liveUntimedBadge');
 
+      const turnNum = state.live.currentTurn === 2 ? 2 : 1;
+      const turnName = state.players[turnNum].name;
+
       if (state.live.highestBidder === 0) {
-        highestEl.textContent = 'Henüz teklif yok (0💰)';
-        subEl.textContent = 'İstediğin tutarı girip ilk teklifi verebilir veya çekilebilirsin.';
+        highestEl.textContent = 'Açılış bekleniyor (En az 1💰)';
+        subEl.textContent = `Sıra ${turnName} oyuncusunda — en az 1💰 teklif vermek zorunda.`;
       } else {
         const bName = state.players[state.live.highestBidder].name;
         highestEl.textContent = `${state.live.highestBid} 💰 — ${bName}`;
-        subEl.textContent = `Geçmek için en az ${state.live.highestBid + 1}💰 teklif verilmeli veya rakip çekilmeli.`;
+        subEl.textContent = `Sıra ${turnName} oyuncusunda: en az ${state.live.highestBid + 1}💰 artırabilir veya çekilebilir.`;
       }
 
       timerBox.classList.toggle('hidden', !state.activeSettings.timed);
@@ -2240,33 +2288,35 @@
       grid.innerHTML = playersToShow.map(num => {
         const p = state.players[num];
         const opp = state.players[num === 1 ? 2 : 1];
+        const isMyTurn = turnNum === num;
         const isLeading = state.live.highestBidder === num;
-        const minNext = state.live.highestBid + 1;
+        const minNext = Math.max(1, state.live.highestBid + 1);
         const canAfford = p.money >= minNext;
+        const canFold = state.live.highestBidder !== 0; // İlk teklif verilmeden çekilme yok!
         const draft = Math.max(Math.min(p.money, minNext), Math.min(p.money, Number(state.draftBids[num]) || minNext));
         state.draftBids[num] = draft;
 
         const isRev = state.auctionType === 'reverse';
-        const showLockFill = isRev && p.money > opp.money && !isLeading && opp.items.length < 5;
+        const showLockFill = isRev && p.money > opp.money && isMyTurn && opp.items.length < 5;
         const borderClass = num === 1 ? 'border-emerald-500/40 bg-emerald-950/20' : 'border-purple-500/40 bg-purple-950/20';
         const titleColor = num === 1 ? 'text-emerald-400' : 'text-purple-400';
 
-        if (isLeading) {
+        if (!isMyTurn) {
           return `
-            <div class="rounded-xl p-4 border ${borderClass} flex flex-col items-center justify-center text-center gap-2 min-h-[175px]">
+            <div class="rounded-xl p-4 border ${borderClass} opacity-75 flex flex-col items-center justify-center text-center gap-2 min-h-[175px]">
               <span class="text-xs font-extrabold uppercase tracking-wider ${titleColor}">${p.name}</span>
-              <div class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-black">
-                👑 EN YÜKSEK TEKLİF SENDE (${state.live.highestBid}💰)
-              </div>
-              <p class="text-xs text-slate-400 mt-1">Rakibin daha yüksek teklif vermesi veya çekilmesi bekleniyor...</p>
+              ${isLeading
+                ? `<div class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-black">👑 EN YÜKSEK TEKLİF SENDE (${state.live.highestBid}💰)</div>`
+                : `<div class="px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold">⏳ Sıra Rakipte</div>`}
+              <p class="text-xs text-slate-400 mt-1">${turnName} oyuncusunun hamlesi bekleniyor...</p>
             </div>
           `;
         }
 
         return `
-          <div class="rounded-xl p-4 border ${borderClass} flex flex-col gap-3">
+          <div class="rounded-xl p-4 border-2 ${num === 1 ? 'border-emerald-400 bg-emerald-950/25' : 'border-purple-400 bg-purple-950/25'} flex flex-col gap-3 shadow-lg">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold uppercase tracking-wider ${titleColor}">${p.name}</span>
+              <span class="text-xs font-extrabold uppercase tracking-wider ${titleColor}">${p.name} • SIRA SENDE</span>
               <span class="text-xs font-bold text-amber-300">Bütçe: ${p.money}💰</span>
             </div>
 
@@ -2297,22 +2347,23 @@
               </div>
             `}
 
-            <button type="button" onclick="foldLiveAuction(${num})" class="w-full py-2 rounded-xl bg-rose-500/15 border border-rose-500/45 hover:bg-rose-500/25 text-rose-300 font-extrabold text-xs transition">
-              🏳️ Çekil / Rakibe Bırak
-            </button>
+            ${canFold
+              ? `<button type="button" onclick="foldLiveAuction(${num})" class="w-full py-2 rounded-xl bg-rose-500/15 border border-rose-500/45 hover:bg-rose-500/25 text-rose-300 font-extrabold text-xs transition">🏳️ Çekil / Rakibe Bırak</button>`
+              : `<div class="text-center text-[11px] text-amber-300/90 font-semibold">İlk açılış teklifinde en az 1💰 zorunludur.</div>`
+            }
           </div>
         `;
       }).join('');
     }
 
     // ---------------------------------------------------------
-    // 14. GİZLİ ZARF (BLIND) MODU (YEREL + ONLINE)
+    // 14. GİZLİ ZARF (BLIND) MODU (EN AZ 1💰)
     // ---------------------------------------------------------
     function adjustBlindDraft(num, delta) {
       const maxM = state.players[num].money;
-      const minB = state.blind.minBid || 0;
-      const cur = Number(state.draftBids[num]) || 0;
-      state.draftBids[num] = Math.max(Math.min(maxM, minB), Math.min(maxM, cur + delta));
+      const minB = Math.min(maxM, Math.max(1, state.blind.minBid || 1));
+      const cur = Number(state.draftBids[num]) || minB;
+      state.draftBids[num] = Math.max(minB, Math.min(maxM, cur + delta));
       FX.play('click');
       renderBlindPanel();
     }
@@ -2321,7 +2372,8 @@
       if (!state.revealed || state.finished) return;
       if (isOnline() && playerNum !== state.myPlayerNum) return;
       const maxM = state.players[playerNum].money;
-      const amount = Math.max(0, Math.min(maxM, Math.floor(Number(state.draftBids[playerNum]) || 0)));
+      const minB = Math.min(maxM, Math.max(1, state.blind.minBid || 1));
+      const amount = Math.max(minB, Math.min(maxM, Math.floor(Number(state.draftBids[playerNum]) || minB)));
 
       FX.play('bid');
       if (isOnline()) {
@@ -2342,7 +2394,7 @@
           state.blind.p1Bid = amount;
           state.blind.p1Locked = true;
           state.blind.phase = 'p2_wait';
-          state.draftBids[2] = Math.min(state.players[2].money, state.blind.minBid || 0);
+          state.draftBids[2] = Math.min(state.players[2].money, Math.max(1, state.blind.minBid || 1));
           renderArena();
         } else {
           state.blind.p2Bid = amount;
@@ -2378,10 +2430,10 @@
 
     function restartBlindTie() {
       FX.play('click');
-      const nextMin = (Number(state.blind.p1Bid) || 0) + 1;
+      const nextMin = (Number(state.blind.p1Bid) || 1) + 1;
       state.blind = {
         phase: isOnline() ? 'online_input' : 'p1_input',
-        p1Bid: 0, p2Bid: 0, p1Locked: false, p2Locked: false,
+        p1Bid: nextMin, p2Bid: nextMin, p1Locked: false, p2Locked: false,
         minBid: nextMin
       };
       state.draftBids[1] = Math.min(state.players[1].money, nextMin);
@@ -2392,7 +2444,7 @@
     function resolveTieCoinFlip() {
       pushHistory();
       const w = Math.random() < 0.5 ? 1 : 2;
-      executeTransfer(w, Number(state.blind.p1Bid) || 0, '(Eşitlik — Yazı-Tura)');
+      executeTransfer(w, Number(state.blind.p1Bid) || 1, '(Eşitlik — Yazı-Tura)');
     }
 
     function renderBlindPanel() {
@@ -2432,7 +2484,8 @@
           `;
           return;
         }
-        const val = Math.max(0, Math.min(p.money, Number(state.draftBids[me]) || 0));
+        const minB = Math.min(p.money, Math.max(1, state.blind.minBid || 1));
+        const val = Math.max(minB, Math.min(p.money, Number(state.draftBids[me]) || minB));
         state.draftBids[me] = val;
         box.innerHTML = `
           <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">✉️ ${p.name} — Gizli Teklifin (Bütçe: ${p.money}💰)</div>
@@ -2451,7 +2504,6 @@
         return;
       }
 
-      // Yerel Tek Telefon Gizli Zarf Akışı
       if (ph === 'p2_wait') {
         box.innerHTML = `
           <div class="text-emerald-300 font-extrabold text-sm">🔒 ${state.players[1].name} zarfını kilitledi!</div>
@@ -2463,7 +2515,8 @@
 
       const activeNum = ph === 'p2_input' ? 2 : 1;
       const p = state.players[activeNum];
-      const val = Math.max(0, Math.min(p.money, Number(state.draftBids[activeNum]) || 0));
+      const minB = Math.min(p.money, Math.max(1, state.blind.minBid || 1));
+      const val = Math.max(minB, Math.min(p.money, Number(state.draftBids[activeNum]) || minB));
       state.draftBids[activeNum] = val;
       box.innerHTML = `
         <div class="text-xs font-extrabold uppercase tracking-wider ${activeNum === 1 ? 'text-emerald-400' : 'text-purple-400'}">✉️ ${p.name} — Gizli Teklifini Gir (Bütçe: ${p.money}💰)</div>
@@ -2482,11 +2535,12 @@
     }
 
     // ---------------------------------------------------------
-    // 15. MODERATÖRLÜ MASA & 3 SN ÇEKİÇ
+    // 15. MODERATÖRLÜ MASA & 3 SN ÇEKİÇ (EN AZ 1💰)
     // ---------------------------------------------------------
     function adjustModBid(num, delta) {
       if (!state.revealed || state.finished) return;
-      const next = Math.max(0, Math.min(state.players[num].money, state.modBids[num] + delta));
+      const minB = Math.min(state.players[num].money, 1);
+      const next = Math.max(minB, Math.min(state.players[num].money, state.modBids[num] + delta));
       if (next !== state.modBids[num]) {
         FX.play('click'); state.modBids[num] = next;
         if (gavelTimer && gavelTargetPlayer !== num && delta > 0) cancelGavel('⚡ Teklif arttı! Çekiç iptal!');
@@ -2512,7 +2566,7 @@
     }
 
     function clearModBids() {
-      cancelGavel(); FX.play('click'); state.modBids = { 1: 0, 2: 0 }; renderArena();
+      cancelGavel(); FX.play('click'); state.modBids = { 1: 1, 2: 1 }; renderArena();
     }
 
     function startGavel(bidderNum) {
@@ -2542,7 +2596,7 @@
       if (gavelTargetPlayer === null) return;
       const b = gavelTargetPlayer;
       cancelGavel(); pushHistory();
-      executeTransfer(b, state.modBids[b]);
+      executeTransfer(b, Math.max(1, state.modBids[b]));
     }
 
     function cancelGavel(msg = null) {
@@ -2551,13 +2605,6 @@
       const ov = document.getElementById('gavelOverlay');
       if (ov) { ov.classList.add('hidden'); ov.classList.remove('flex'); }
       if (msg) showToast(msg, 'warn');
-    }
-
-    function awardZero() {
-      if (!state.revealed || state.finished || state.auctionType === 'reverse') return;
-      cancelGavel(); pushHistory();
-      const t = state.players[1].items.length <= state.players[2].items.length ? 1 : 2;
-      executeTransfer(t, 0, '(0 para / Pas)');
     }
 
     // ---------------------------------------------------------
@@ -2612,18 +2659,19 @@
         const fullP = p1Full ? state.players[1] : state.players[2];
         const remP = p1Full ? state.players[2] : state.players[1];
         if (fullP.items.length === 5 && remP.items.length < 5) {
-          showToast(`🎁 ${fullP.name} 5/5 oldu! Kalan kartları ${remP.name} tek tek bedavadan alacak.`, 'info');
+          showToast(`🎁 ${fullP.name} 5/5 oldu! Kalan kartları ${remP.name} bedavadan alacak. (${fullP.name} isterse 🔥 Yak kullanabilir)`, 'info');
         }
       }
 
       state.round += 1;
+      state.roundStarter = state.roundStarter === 1 ? 2 : 1; // Bir sonraki tur sırayla diğer oyuncu başlar
       state.roundLockId = `r${state.round}_${Date.now()}`;
       resolvingRoundKey = null;
       state.revealed = false;
       state.auctionType = 'normal';
-      state.modBids = { 1: 0, 2: 0 };
-      state.live = { highestBid: 0, highestBidder: 0, deadline: 0 };
-      state.blind = { phase: 'idle', p1Bid: 0, p2Bid: 0, p1Locked: false, p2Locked: false, minBid: 0 };
+      state.modBids = { 1: 1, 2: 1 };
+      state.live = { highestBid: 0, highestBidder: 0, currentTurn: state.roundStarter, deadline: 0 };
+      state.blind = { phase: 'idle', p1Bid: 1, p2Bid: 1, p1Locked: false, p2Locked: false, minBid: 1 };
       resetDraftBids();
       syncStateOut();
     }
@@ -2663,7 +2711,6 @@
       aiPanel.classList.toggle('hidden', !state.finished || waiting);
       aiPanel.classList.toggle('flex', state.finished && !waiting);
 
-      // Günlük
       const logList = document.getElementById('auctionLogList');
       document.getElementById('logCount').textContent = `${state.logs.length} kayıt`;
       logList.innerHTML = state.logs.map(l => `<div class="py-1 border-b border-slate-800/70 last:border-0">${l}</div>`).join('');
@@ -2676,7 +2723,7 @@
 
       const freeBanner = document.getElementById('freeClaimBanner');
       if (freeTarget && !state.finished) {
-        freeBanner.textContent = `🏆 ${state.players[fullPlayerNum].name} 5/5 kadrosunu tamamladı! Kalan kartlar tek tek açılıp 0 Para (Bedava) ile ${state.players[freeTarget].name} oyuncusuna verilecek.`;
+        freeBanner.textContent = `🏆 ${state.players[fullPlayerNum].name} 5/5 kadrosunu tamamladı! Kalan kartlar tek tek açılıp 0 Para ile ${state.players[freeTarget].name} oyuncusuna verilecek. (🔥 Yak hakkı hâlâ açık!)`;
         freeBanner.classList.remove('hidden');
       } else {
         freeBanner.classList.add('hidden');
@@ -2686,22 +2733,34 @@
         const p = state.players[num];
         const opp = state.players[num === 1 ? 2 : 1];
         const isPlayerFull = p.items.length >= 5;
+        const isTurnNow = !freeTarget && !state.finished && state.revealed && state.activeSettings.bidStyle === 'live' && state.activeSettings.tableType !== 'moderator' && state.live.currentTurn === num;
 
         document.getElementById(`arenaP${num}Name`).textContent = p.name;
         document.getElementById(`p${num}YouTag`).classList.toggle('hidden', !(online && state.myPlayerNum === num));
+        document.getElementById(`p${num}TurnTag`).classList.toggle('hidden', !isTurnNow);
         document.getElementById(`p${num}FullTag`).classList.toggle('hidden', !isPlayerFull);
         document.getElementById(`arenaP${num}Money`).textContent = `💰 ${p.money}`;
         document.getElementById(`arenaP${num}Slots`).textContent = `📦 ${p.items.length}/5`;
 
         const xrayBtn = document.getElementById(`p${num}XrayBtn`);
         const vetoBtn = document.getElementById(`p${num}VetoBtn`);
+        const lockBtn = document.getElementById(`p${num}LockBtn`);
         const hideForOpp = online && state.myPlayerNum !== num;
+
         xrayBtn.classList.toggle('hidden', !state.activeSettings.xray || hideForOpp);
         vetoBtn.classList.toggle('hidden', !state.activeSettings.veto || hideForOpp);
-        xrayBtn.disabled = isPlayerFull || p.xrayLeft <= 0 || state.finished || state.round >= state.maxRounds || !state.revealed;
-        vetoBtn.disabled = isPlayerFull || p.vetoLeft <= 0 || state.finished || !state.revealed || state.reserveDeck.length === 0;
+        lockBtn.classList.toggle('hidden', !state.activeSettings.reverse || hideForOpp);
+
+        xrayBtn.disabled = p.xrayLeft <= 0 || state.finished || state.round >= state.maxRounds || !state.revealed;
+        // 🔥 YAK hakkı 5/5 kadro dolsa bile açık!
+        vetoBtn.disabled = p.vetoLeft <= 0 || state.finished || !state.revealed || state.reserveDeck.length === 0;
+        // 💣 KİTLE hakkı kişi başı 1 kez!
+        lockBtn.disabled = p.lockLeft <= 0 || state.finished || !state.revealed || !!freeTarget || opp.items.length >= 5 || isRev;
+
         xrayBtn.classList.toggle('line-through', p.xrayLeft <= 0);
         vetoBtn.classList.toggle('line-through', p.vetoLeft <= 0);
+        lockBtn.classList.toggle('line-through', p.lockLeft <= 0);
+        lockBtn.innerHTML = `<span>💣</span> Kitle (${p.lockLeft})`;
 
         const chipBg = num === 1 ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-200' : 'bg-purple-500/15 border-purple-500/35 text-purple-200';
         const inv = document.getElementById(`arenaP${num}Items`);
@@ -2720,7 +2779,12 @@
       if (state.finished) {
         computeMicroAwards();
         renderArenaPersonas();
-        if (state.lastJuryResult) renderJuryResult(state.lastJuryResult);
+        if (state.lastJuryResult) {
+          renderJuryResult(state.lastJuryResult);
+        } else {
+          const el = document.getElementById('aiJuryResults');
+          if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+        }
         return;
       }
 
@@ -2737,28 +2801,17 @@
           ? `🎁 ${state.players[freeTarget].name} bu kartı 0 Para (Bedava) ile kadrosuna ekleyebilir.`
           : (isRev
             ? '💣 Karşıya Kitle Modu! Kazanan öder, kart rakibe gider.'
-            : 'Teklifler açık — istediğin kadar artırabilir veya çekilebilirsin.');
+            : `Açılış sırası: ${state.players[state.roundStarter].name} • En az 1💰 zorunlu.`);
       } else {
         flipInner.classList.remove('is-flipped');
         document.getElementById('closedCardHint').textContent = freeTarget
           ? `${state.players[freeTarget].name} için sıradaki bedava kart kapalı. Açmak için dokunun.`
-          : 'Kimse sırada ne geldiğini bilmiyor. Açmak için butona dokunun.';
+          : `Açılış sırası: ${state.players[state.roundStarter].name}. Kartı açmak için dokunun.`;
       }
 
-      // Karşıya Kitle Anahtarı
       const isFreeClaimMode = freeTarget !== 0;
-      const swBox = document.getElementById('auctionTypeSwitchBox');
-      const showSw = !isFreeClaimMode && state.activeSettings.reverse && state.revealed && (!online || state.myPlayerNum === 1);
-      swBox.classList.toggle('hidden', !showSw);
-      swBox.classList.toggle('flex', showSw);
       document.getElementById('reverseBanner').classList.toggle('hidden', !isRev || isFreeClaimMode);
 
-      const tNorm = document.getElementById('typeNormalBtn');
-      const tRev = document.getElementById('typeReverseBtn');
-      tNorm.className = !isRev ? 'py-2.5 px-3 rounded-lg font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition btn-gold' : 'py-2.5 px-3 rounded-lg font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition text-slate-300';
-      tRev.className = isRev ? 'py-2.5 px-3 rounded-lg font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition btn-danger-grad' : 'py-2.5 px-3 rounded-lg font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition text-slate-300';
-
-      // Hangi Teklif Paneli Görünecek?
       const freePanel = document.getElementById('freeClaimPanel');
       const livePanel = document.getElementById('liveAuctionPanel');
       const blindPanel = document.getElementById('blindControlsPanel');
@@ -2785,7 +2838,6 @@
         modPanel.classList.remove('hidden'); modPanel.classList.add('grid');
         modPanel.classList.toggle('opacity-45', !state.revealed);
         modPanel.classList.toggle('pointer-events-none', !state.revealed);
-        document.getElementById('awardZeroBtn').classList.toggle('hidden', isRev);
       } else if (state.activeSettings.bidStyle === 'blind') {
         blindPanel.classList.remove('hidden'); blindPanel.classList.add('flex');
         renderBlindPanel();
