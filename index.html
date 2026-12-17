@@ -744,7 +744,7 @@
         <input id="setFirebaseUrlInput" type="text" placeholder="Online Oda Firebase Config JSON veya RTDB URL (Opsiyonel)"
           class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-sky-400 focus:outline-none" />
         <p class="text-[10px] text-slate-400 leading-relaxed">
-          Bu bilgiler sadece senin cihazında saklanır. Online oda açmak istersen eski <code>index8.html</code> dosyanın içindeki Firebase config JSON satırını buraya yapıştırabilirsin.
+          Varsayılan Online Oda sunucusu ve Yapay Zeka bağlantısı otomatik hazırdır; istersen kendi anahtarını veya sunucunu yazıp üzerine kaydedebilirsin.
         </p>
       </div>
 
@@ -995,6 +995,8 @@
     const STORAGE_FIREBASE_KEY = 'muzayede_firebase_config';
     const STORAGE_LAST_ROOM_KEY = 'muzayede_last_room';
     const STORAGE_SERIES_KEY = 'muzayede_series_history_v1';
+    const DEFAULT_FIREBASE_URL = 'https://acikartirma-e9d51-default-rtdb.europe-west1.firebasedatabase.app';
+    const DEFAULT_PROXY_URL = 'https://acikartirma-ai.omertokgoz2005.workers.dev';
 
     // XSS Koruması
     function escapeHtml(str) {
@@ -1413,7 +1415,7 @@
     }
 
     function initFirebaseFromStorage() {
-      const raw = (SafeStorage.get(STORAGE_FIREBASE_KEY) || '').trim();
+      const raw = (SafeStorage.get(STORAGE_FIREBASE_KEY) || DEFAULT_FIREBASE_URL).trim();
       const hint = document.getElementById('firebaseStatusHint');
       if (!raw || typeof firebase === 'undefined') {
         fbDb = null;
@@ -1425,7 +1427,7 @@
         if (raw.startsWith('{')) {
           cfg = JSON.parse(raw);
         } else if (raw.startsWith('https://')) {
-          cfg = { databaseURL: raw };
+          cfg = { databaseURL: raw.replace(/\/+$/, '') };
         }
         if (!cfg || !cfg.databaseURL) {
           if (hint) hint.textContent = 'Geçersiz Firebase URL/JSON (Ayarlar’ı kontrol et).';
@@ -1454,8 +1456,8 @@
       document.getElementById('setVeto').checked = !!settings.veto;
       document.getElementById('setReverse').checked = !!settings.reverse;
       document.getElementById('setApiKeyInput').value = SafeStorage.get(STORAGE_API_KEY) || '';
-      document.getElementById('setProxyUrlInput').value = SafeStorage.get(STORAGE_PROXY_KEY) || '';
-      document.getElementById('setFirebaseUrlInput').value = SafeStorage.get(STORAGE_FIREBASE_KEY) || '';
+      document.getElementById('setProxyUrlInput').value = SafeStorage.get(STORAGE_PROXY_KEY) || DEFAULT_PROXY_URL;
+      document.getElementById('setFirebaseUrlInput').value = SafeStorage.get(STORAGE_FIREBASE_KEY) || DEFAULT_FIREBASE_URL;
       openModal('settingsModal');
     }
 
@@ -1657,15 +1659,15 @@
 
     async function callGeminiWithRetry(payload, maxRetries = 2) {
       const userKey = (SafeStorage.get(STORAGE_API_KEY) || '').trim();
-      const proxyUrl = (SafeStorage.get(STORAGE_PROXY_KEY) || '').trim();
+      const proxyUrl = (SafeStorage.get(STORAGE_PROXY_KEY) || DEFAULT_PROXY_URL).trim();
+      const directEndpoints = [
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${userKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${userKey}`
+      ];
 
-      const endpoints = proxyUrl
-        ? [proxyUrl]
-        : [
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${userKey}`,
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${userKey}`,
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${userKey}`
-          ];
+      const endpoints = userKey
+        ? [...directEndpoints, ...(proxyUrl ? [proxyUrl] : [])]
+        : [...(proxyUrl ? [proxyUrl] : []), ...directEndpoints];
 
       let lastErr = new Error('AI sunucusuna ulaşılamadı.');
 
