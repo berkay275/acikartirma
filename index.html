@@ -2759,6 +2759,57 @@
       if (!card) return;
       const pNum = state.live.currentTurn;
       const opp = pNum === 1 ? 2 : 1;
+      const p = state.players[pNum];
+      const oppObj = state.players[opp];
+
+      if (isOnline() && pNum !== state.myPlayerNum) {
+        showToast('Şu an sıra rakipte!', 'warn');
+        return;
+      }
+      if (p.items.length >= 5) {
+        showToast('Kadron zaten 5/5 dolu!', 'warn');
+        return;
+      }
+
+      const minBid = getMinRequiredBid(pNum);
+      const bid = Number(liveDraftBid) || 0;
+      if (bid < minBid) {
+        showToast(`En az ${minBid}💰 teklif vermelisin!`, 'warn');
+        liveDraftBid = minBid;
+        updateDraftDependentButtons();
+        return;
+      }
+      if (bid > p.money) {
+        showToast(`Bütçen yetersiz (${p.money}💰)!`, 'warn');
+        return;
+      }
+
+      pushUndoSnapshot();
+
+      // Rakip 5/5 doluysa veya bu teklifin üstüne çıkacak parası yoksa kart doğrudan satılır
+      const oppCannotOutbid = oppObj.items.length >= 5 || oppObj.money < (bid + 1);
+      if (oppCannotOutbid) {
+        const reason = oppObj.items.length >= 5 ? `${oppObj.name} 5/5 dolu` : `${oppObj.name} artıramaz`;
+        addLog(`💰 ${p.name}, "${card.name}" için ${bid}💰 verdi (${reason}) → Kart satıldı!`);
+        awardCardAndAdvance(pNum, bid, false);
+        return;
+      }
+
+      state.live.highestBid = bid;
+      state.live.highestBidder = pNum;
+      state.live.currentTurn = opp;
+      state.live.deadline = state.activeSettings.timerSec > 0 ? Date.now() + state.activeSettings.timerSec * 1000 : 0;
+      addLog(`💰 ${p.name}, "${card.name}" için ${bid}💰 teklif verdi.`);
+      FX.play('bid');
+      syncStateOut();
+    }
+
+    function submitLivePass() {
+      if (state.finished) return;
+      const card = getCurrentCard();
+      if (!card) return;
+      const pNum = state.live.currentTurn;
+      const opp = pNum === 1 ? 2 : 1;
       const oppObj = state.players[opp];
       if (isOnline() && pNum !== state.myPlayerNum) {
         showToast('Şu an sıra rakipte!', 'warn');
@@ -3315,6 +3366,8 @@
           const isLockDuel = !!state.live.lockActive;
           const step = Number(state.activeSettings.lockStep) || 2;
 
+          syncDraftBidToMinimum(false);
+
           document.getElementById('highestBidLabel').textContent = isLockDuel ? 'Kitleme Teklifi' : 'En Yüksek Teklif';
           document.getElementById('highestBidderLabel').textContent = isLockDuel ? 'Kitlemek İsteyen' : 'Lider';
           if (isLockDuel) {
@@ -3324,6 +3377,13 @@
             document.getElementById('highestBidText').textContent = state.live.highestBidder === 0 ? '—' : `${state.live.highestBid}💰`;
             document.getElementById('highestBidderText').textContent = state.live.highestBidder === 0 ? 'Teklif Yok' : state.players[state.live.highestBidder].name;
           }
+
+          const turnEl = document.getElementById('currentTurnText');
+          if (turnEl) {
+            turnEl.textContent = p.name;
+            turnEl.className = `text-[11px] sm:text-sm font-black truncate ${turn === 1 ? 'text-emerald-300' : 'text-purple-300'}`;
+          }
+
           const oppBrokeDecision = !isLockDuel && state.live.highestBidder === 0 && oppObj.money <= 0 && oppObj.items.length < 5;
           const notice = document.getElementById('turnRuleNotice');
           if (isLockDuel) {
@@ -3378,6 +3438,8 @@
             lockBtn.textContent = `💣 Kitle (${liveDraftBid}💰)`;
             lockBtn.disabled = !isMyTurn || oppObj.items.length >= 5 || p.money < 1 || state.live.highestBidder !== 0;
           }
+
+          updateDraftDependentButtons();
 
           const extraBar = document.getElementById('extraFullBurnBar');
           const fullPlayerNum = [1, 2].find(num => state.players[num].items.length >= 5 && state.players[num].vetoLeft > 0);
