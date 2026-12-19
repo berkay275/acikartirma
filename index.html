@@ -2557,6 +2557,7 @@
         applyFreshMatchToState(state.mode, state.selectedTrackKey, namesMap, 1, cfg, true);
         SafeStorage.set(STORAGE_LAST_ROOM_KEY, code);
         switchScreen('arena');
+        renderArena();
         syncStateOut();
         listenToOnlineRoom(code);
         FX.play('fanfare');
@@ -2896,6 +2897,8 @@
           resetJuryUI();
         }
         renderArena();
+      }, (err) => {
+        showToast(`Online oda dinleme hatası: ${err.message}`, 'error');
       });
     }
 
@@ -2947,6 +2950,7 @@
         state.players[assignedSlot].name = myName;
         state.players[assignedSlot].joined = true;
         switchScreen('arena');
+        renderArena();
         listenToOnlineRoom(code);
         FX.play('fanfare');
         showToast(`Oda ${code} bağlantısı kuruldu! Kurucu kulvarı seçip başlattığında oyun açılacak.`, 'success');
@@ -3096,34 +3100,42 @@
 
     function syncStateOut() {
       if (isOnline()) {
-        fbDb.ref(`rooms/${state.roomCode}`).set({
-          status: state.roomStatus,
-          mode: state.mode,
-          selectedTrackKey: state.selectedTrackKey,
-          playerCount: state.playerCount,
-          cardsPerPlayer: state.cardsPerPlayer,
-          activeSettings: state.activeSettings,
-          trackLabel: state.trackLabel,
-          round: state.round,
-          maxRounds: state.maxRounds,
-          matchStarter: state.matchStarter,
-          roundStarter: state.roundStarter,
-          roundLockId: state.roundLockId,
-          revealed: state.revealed,
-          finished: state.finished,
-          auctionType: state.auctionType,
-          deck: state.deck,
-          reserveDeck: state.reserveDeck,
-          players: state.players,
-          live: state.live,
-          blind: state.blind,
-          xrayShownForRound: state.xrayShownForRound,
-          xrayOwner: state.xrayOwner,
-          logs: state.logs,
-          lastJuryResult: state.lastJuryResult,
-          matchRecorded: state.matchRecorded,
-          series: state.series
-        });
+        renderArena();
+        try {
+          const cleanPayload = JSON.parse(JSON.stringify({
+            status: state.roomStatus,
+            mode: state.mode,
+            selectedTrackKey: state.selectedTrackKey,
+            playerCount: state.playerCount,
+            cardsPerPlayer: state.cardsPerPlayer,
+            activeSettings: state.activeSettings,
+            trackLabel: state.trackLabel,
+            round: state.round,
+            maxRounds: state.maxRounds,
+            matchStarter: state.matchStarter,
+            roundStarter: state.roundStarter,
+            roundLockId: state.roundLockId,
+            revealed: state.revealed,
+            finished: state.finished,
+            auctionType: state.auctionType,
+            deck: state.deck,
+            reserveDeck: state.reserveDeck,
+            players: state.players,
+            live: state.live,
+            blind: state.blind,
+            xrayShownForRound: state.xrayShownForRound,
+            xrayOwner: state.xrayOwner,
+            logs: state.logs,
+            lastJuryResult: state.lastJuryResult,
+            matchRecorded: state.matchRecorded,
+            series: state.series
+          }));
+          fbDb.ref(`rooms/${state.roomCode}`).set(cleanPayload).catch((err) => {
+            showToast(`Online oda senkron hatası: ${err.message}`, 'error');
+          });
+        } catch (err) {
+          showToast(`Online oda verisi hazırlanamadı: ${err.message}`, 'error');
+        }
       } else {
         renderArena();
       }
@@ -4043,12 +4055,14 @@
         }
         renderWaitingRoomTrackSelector();
         arenaGrid.classList.add('hidden');
+        arenaGrid.classList.remove('grid');
         if (mobBar) mobBar.classList.add('hidden');
         return;
       } else {
         waitPanel.classList.add('hidden');
         waitPanel.classList.remove('flex');
         arenaGrid.classList.remove('hidden');
+        arenaGrid.classList.add('grid');
         if (mobBar) mobBar.classList.remove('hidden');
       }
 
@@ -4732,14 +4746,18 @@
 
         // Oyun başlangıç durumunu temizle
         resetGameStateOnly(currentGame);
+        renderOnlineBar();
+        renderActiveGame();
 
-        fbDb.ref(`party_rooms/${code}`).set({
+        const cleanPartyInit = JSON.parse(JSON.stringify({
           game: currentGame,
           hostUid: myUid,
           createdAt: Date.now(),
           members: online.members,
           payload: getGamePayload(currentGame)
-        }).then(() => {
+        }));
+
+        fbDb.ref(`party_rooms/${code}`).set(cleanPartyInit).then(() => {
           listenPartyRoom(code);
           FX.play('fanfare');
           showToast(`Online parti odası ${code} kuruldu! Kodu arkadaşlarına gönder.`, 'success');
@@ -4861,71 +4879,19 @@
           renderActiveGame();
           return;
         }
-        fbDb.ref(`party_rooms/${online.roomCode}/payload`).set(getGamePayload(currentGame));
-      }
-
-      function renderOnlineBar() {
-        const bar = document.getElementById('partyOnlineBar');
-        if (!bar) return;
-
-        if (isOnlineRoom()) {
-          const mems = getMembersList();
-          bar.innerHTML = `
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/60 text-sky-200 text-xs font-black tracking-wider">
-                  🌐 ODA: ${escapeHtml(online.roomCode)}
-                </span>
-                <span class="text-[11px] font-bold text-slate-300">👥 ${mems.length} Kişi Bağlı ${online.isHost ? '• 👑 Kurucu' : ''}</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="PartyHub.copyPartyLink()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[11px] font-extrabold">📋 Linki Kopyala</button>
-                <button type="button" onclick="PartyHub.leaveOnlineRoom()" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-[11px] font-extrabold">🚪 Çık</button>
-              </div>
-            </div>
-            <div class="flex flex-wrap gap-1.5">
-              ${mems.map(m => `
-                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${m.uid === myUid ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200' : 'bg-slate-900 border-slate-700 text-slate-300'}">
-                  ${m.uid === online.hostUid ? '👑 ' : ''}${escapeHtml(m.name)}${m.uid === myUid ? ' (Sen)' : ''}
-                </span>
-              `).join('')}
-            </div>
-          `;
-          return;
+        try {
+          const cleanPayload = JSON.parse(JSON.stringify(getGamePayload(currentGame)));
+          fbDb.ref(`party_rooms/${online.roomCode}/payload`).set(cleanPayload).catch(err => {
+            showToast(`Parti odası senkron hatası: ${err.message}`, 'error');
+          });
+        } catch (err) {
+          showToast(`Parti verisi hazırlanamadı: ${err.message}`, 'error');
         }
-
-        const isOnl = online.mode === 'online';
-        bar.innerHTML = `
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="PartyHub.setPartyMode('local')" class="select-tile ${!isOnl ? 'active' : ''} rounded-xl py-2 px-3 text-xs font-black text-white flex items-center justify-center gap-1.5">
-              <span>📱</span> Tek Telefon
-            </button>
-            <button type="button" onclick="PartyHub.setPartyMode('online')" class="select-tile ${isOnl ? 'active' : ''} rounded-xl py-2 px-3 text-xs font-black text-white flex items-center justify-center gap-1.5">
-              <span>🌐</span> Online Oda
-            </button>
-          </div>
-          ${isOnl ? `
-            <div class="flex flex-col sm:flex-row gap-2 pt-1">
-              <input type="text" maxlength="16" value="${escapeHtml(online.myName)}" placeholder="Senin Adın"
-                oninput="PartyHub.setMyOnlineName(this.value)"
-                class="sm:w-36 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white focus:border-sky-400 focus:outline-none" />
-              <button type="button" onclick="PartyHub.createOnlineRoom()" class="btn-gold px-4 py-2 rounded-xl text-xs font-black shrink-0">
-                🌐 Yeni Oda Kur
-              </button>
-              <div class="flex-1 flex gap-1.5">
-                <input id="partyJoinCodeInput" type="text" maxlength="6" inputmode="numeric" placeholder="4 haneli kod..."
-                  class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-sky-500/45 text-xs font-black text-white tracking-widest uppercase focus:outline-none" />
-                <button type="button" onclick="PartyHub.joinOnlineRoom()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black shrink-0">
-                  🔗 Katıl
-                </button>
-              </div>
-            </div>
-          ` : ''}
-        `;
       }
 
+      // Zamanlayıcı ve dizi yardımcıları
       function clearTimers() {
-        timers.forEach(id => clearInterval(id));
+        timers.forEach(t => clearInterval(t));
         timers = [];
       }
 
@@ -4935,12 +4901,8 @@
         return id;
       }
 
-      function pickRand(arr) {
-        return arr[Math.floor(Math.random() * arr.length)];
-      }
-
       function shuffle(arr) {
-        const a = arr.slice();
+        const a = Array.isArray(arr) ? arr.slice() : [];
         for (let i = a.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [a[i], a[j]] = [a[j], a[i]];
@@ -4948,17 +4910,127 @@
         return a;
       }
 
+      function pickRand(arr) {
+        if (!Array.isArray(arr) || arr.length === 0) return '';
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      // Ortak Online Oda / Tek Telefon Kontrol Barı (5 Parti Oyunu İçin)
+      function renderOnlineBar() {
+        const bar = document.getElementById('partyOnlineBar');
+        if (!bar) return;
+        const onl = online.mode === 'online';
+        const inRoom = isOnlineRoom();
+        const mems = getMembersList();
+        const isTeamGame = currentGame === 'wavelength' || currentGame === 'taboo';
+
+        if (!inRoom) {
+          bar.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="grid grid-cols-2 gap-1.5 w-full sm:w-auto">
+                <button type="button" onclick="PartyHub.setPartyMode('local')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-black border transition ${!onl ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-900 text-slate-300 border-slate-700'}">
+                  📱 Tek Telefon
+                </button>
+                <button type="button" onclick="PartyHub.setPartyMode('online')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-black border transition ${onl ? 'bg-sky-500 text-slate-950 border-sky-400' : 'bg-slate-900 text-slate-300 border-slate-700'}">
+                  🌐 Online Oda
+                </button>
+              </div>
+              <span class="text-[11px] font-bold text-slate-400">
+                ${onl ? '4 haneli kodla arkadaşlarını bu oyuna bağla' : 'Aynı telefondan yan yana oyna'}
+              </span>
+            </div>
+            ${onl ? `
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1 border-t border-slate-800/80">
+                <input type="text" maxlength="16" value="${escapeHtml(online.myName)}" placeholder="Oyuncu adın..."
+                  oninput="PartyHub.setMyOnlineName(this.value)"
+                  class="sm:col-span-4 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white focus:border-sky-400 focus:outline-none" />
+                <button type="button" onclick="PartyHub.createOnlineRoom()"
+                  class="sm:col-span-3 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition">
+                  🌐 Yeni Oda Kur
+                </button>
+                <div class="sm:col-span-5 flex gap-1.5">
+                  <input id="partyJoinCodeInput" type="text" maxlength="6" inputmode="numeric" placeholder="Oda kodu..."
+                    class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-sky-500/45 text-xs font-black text-white tracking-widest uppercase focus:outline-none" />
+                  <button type="button" onclick="PartyHub.joinOnlineRoom()"
+                    class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black shrink-0 transition">
+                    🔗 Katıl
+                  </button>
+                </div>
+              </div>
+            ` : ''}
+          `;
+          return;
+        }
+
+        bar.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-3 py-1 rounded-xl bg-sky-500/20 border border-sky-400/50 text-sky-200 text-xs font-black tracking-wider">
+                🌐 Oda: ${escapeHtml(online.roomCode)}
+              </span>
+              <span class="text-[11px] font-bold text-slate-300">
+                ${online.isHost ? '👑 Kurucu Sensin' : '👤 Misafir'} • ${mems.length} Kişi
+              </span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="PartyHub.copyPartyLink()"
+                class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[11px] font-extrabold transition">
+                📋 Linki Kopyala
+              </button>
+              <button type="button" onclick="PartyHub.leaveOnlineRoom()"
+                class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-[11px] font-extrabold transition">
+                🚪 Çık
+              </button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-800/80">
+            ${mems.map(m => `
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${m.uid === myUid ? 'bg-amber-500/15 border-amber-400/50 text-amber-200' : 'bg-slate-900 border-slate-700 text-slate-300'}">
+                ${m.uid === online.hostUid ? '👑 ' : ''}${escapeHtml(m.name)}${isTeamGame ? ` (${Number(m.team) === 1 ? 'B' : 'A'})` : ''}
+              </span>
+            `).join('')}
+          </div>
+        `;
+      }
+
       // =======================================================
-      // OYUN 1: 🕵️ ARAMIZDAKİ CASUS (IMPOSTOR / SPYFALL)
+      // OYUN 1: 🕵️ ARAMIZDAKİ CASUS (IMPOSTOR / KÖSTEBEK)
       // =======================================================
       const SPY_CATS = {
-        'Mekanlar (Klasik)': ['Hastane', 'Havalimanı', 'Denizaltı', 'Okul Kantini', 'Halı Saha', 'Uzay İstasyonu', 'Hamam', 'Düğün Salonu', 'Süpermarket', 'Kütüphane', 'Lunapark', 'Polis Karakolu', 'İnternet Kafe', 'Berber', 'Stadyum'],
-        'Futbolcular': ['Lionel Messi', 'Cristiano Ronaldo', 'Alex de Souza', 'Arda Güler', 'Mauro Icardi', 'Fernando Muslera', 'Zlatan Ibrahimović', 'Kylian Mbappé', 'Ronaldinho', 'Neymar', 'Erling Haaland', 'Hakan Çalhanoğlu', 'Ricardo Quaresma', 'Gheorghe Hagi', 'Luka Modrić'],
-        'Yemek & İçecek': ['İskender Kebap', 'Lahmacun', 'Kokoreç', 'Mantı', 'Baklava', 'Çiğ Köfte', 'Simit & Çay', 'Adana Kebap', 'Künefe', 'Midye Dolma', 'Kuru Fasulye', 'Islak Hamburger', 'Su Böreği', 'Tantuni', 'Ayran'],
-        'Dizi & Film': ['Kurtlar Vadisi', 'Breaking Bad', 'Ezel', 'Gibi', 'Hababam Sınıfı', 'Yüzüklerin Efendisi', 'Recep İvedik', 'G.O.R.A.', 'Behzat Ç.', 'Leyla ile Mecnun', 'Prison Break', 'Squid Game', 'Harry Potter', 'Interstellar', 'Batman'],
-        'Şehir & Ülke': ['İstanbul', 'Ankara', 'İzmir', 'Antalya', 'Trabzon', 'Gaziantep', 'Tokyo', 'Paris', 'New York', 'Roma', 'Londra', 'Kahire', 'Rio de Janeiro', 'Barselona', 'Amsterdam'],
-        'Meslekler': ['Cerrah', 'Pilot', 'Hakem', 'İtfaiyeci', 'Astronot', 'Aşçı', 'Avukat', 'Yazılımcı', 'Taksici', 'Öğretmen', 'Dedektif', 'Sihirbaz', 'Kaptan', 'Diş Hekimi', 'Mimar'],
-        'Günlük Eşyalar': ['Diş Fırçası', 'Şemsiye', 'Powerbank', 'Tırnak Makası', 'Mikrodalga', 'Kulaklık', 'Çaydanlık', 'Ütü', 'Süpürge', 'Valiz', 'Gözlük', 'Saat', 'Klavye', 'Yastık', 'El Feneri']
+        'Yemek & İçecek': [
+          'İskender Kebap', 'Lahmacun', 'Kokoreç', 'Mantı', 'Baklava', 'Künefe', 'Çiğ Köfte', 'Tantuni',
+          'Menemen', 'Kuru Fasulye', 'Simit', 'Türk Kahvesi', 'Ayran', 'Salep', 'Midye Dolma',
+          'Cağ Kebabı', 'Su Böreği', 'Islak Hamburger', 'Adana Kebap', 'Sütlaç'
+        ],
+        'Futbol & Spor': [
+          'Lionel Messi', 'Cristiano Ronaldo', 'Alex de Souza', 'Gheorghe Hagi', 'Fernando Muslera',
+          'Arda Güler', 'Mauro Icardi', 'Kylian Mbappé', 'Erling Haaland', 'Zinedine Zidane',
+          'Fatih Terim', 'Şenol Güneş', 'Halı Saha', 'Ofsayt', 'Penaltı', 'Şampiyonlar Ligi',
+          'Derbi', 'VAR Hakemi', 'Rövaşata', 'Kırmızı Kart'
+        ],
+        'Mekânlar': [
+          'Hastane', 'Havalimanı', 'Düğün Salonu', 'Berber', 'İnternet Kafe', 'Kütüphane',
+          'Hamam', 'Stadyum', 'Metro', 'Lunapark', 'Okul Kantini', 'Spor Salonu', 'Sinema',
+          'Otopark', 'Plaj', 'Kamp Alanı', 'AVM', 'Eczane', 'Pazar Yeri', 'Vapur'
+        ],
+        'Dizi & Film': [
+          'Kurtlar Vadisi', 'Breaking Bad', 'Gibi', 'Leyla ile Mecnun', 'Ezel', 'Behzat Ç.',
+          'Hababam Sınıfı', 'G.O.R.A.', 'Yüzüklerin Efendisi', 'Harry Potter', 'Interstellar',
+          'Game of Thrones', 'Prison Break', 'Recep İvedik', 'The Godfather', 'Fight Club',
+          'Squid Game', 'Matrix', 'Batman', 'Spider-Man'
+        ],
+        'Eşya & Teknoloji': [
+          'Powerbank', 'Şemsiye', 'Diş Fırçası', 'Çaydanlık', 'Asansör', 'Kulaklık', 'Akıllı Saat',
+          'Robot Süpürge', 'Drone', 'Tost Makinesi', 'Klima', 'Buzdolabı', 'Güneş Gözlüğü',
+          'Sırt Çantası', 'Kumanda', 'Alarm Saati', 'Mikrofon', 'Klavye', 'El Feneri', 'Valiz'
+        ],
+        'Meslekler': [
+          'Pilot', 'İtfaiyeci', 'Astronot', 'Cerrah', 'Avukat', 'Aşçı', 'Hakem', 'Berber',
+          'Dedektif', 'Sihirbaz', 'Yazılımcı', 'Kaptan', 'Mimar', 'Öğretmen', 'Veteriner',
+          'Fotoğrafçı', 'DJ', 'Taksi Şoförü', 'Kasap', 'Pazarlamacı'
+        ]
       };
 
       let spy = {
@@ -4978,40 +5050,40 @@
         myHideCard: false,
         discussEndAt: 0,
         timeLeft: 180,
-        votes: {}, // { voterUid: targetIdx }
+        votes: {},
         eliminatedIdx: -1,
         spyGuessResult: null
       };
 
       function spyAddPlayer() {
-        if (spy.players.length >= 10) return showToast('En fazla 10 oyuncu eklenebilir.', 'warn');
+        if (spy.players.length >= 10) return showToast('En fazla 10 oyuncu ekleyebilirsin!', 'warn');
         spy.players.push(`Oyuncu ${spy.players.length + 1}`);
         FX.play('click');
         renderSpy();
       }
 
       function spyRemovePlayer(idx) {
-        if (spy.players.length <= 3) return showToast('Casus oyunu en az 3 kişiyle oynanır.', 'warn');
+        if (spy.players.length <= 3) return showToast('Casus oyunu için en az 3 oyuncu gerekli!', 'warn');
         spy.players.splice(idx, 1);
-        if (spy.spyCount >= Math.floor(spy.players.length / 2)) spy.spyCount = 1;
         FX.play('click');
         renderSpy();
       }
 
       async function spyGenerateAiWord() {
         const topic = (document.getElementById('spyAiTopicInput')?.value || '').trim();
-        if (!topic) return showToast('Önce bir konu yaz (Örn: Oyun karakterleri).', 'warn');
+        if (!topic) return showToast('Önce AI için bir konu yaz (Örn: Süper Lig, Marvel).', 'warn');
         const btn = document.getElementById('spyAiBtn');
         if (btn) { btn.disabled = true; btn.textContent = '🤖 Üretiliyor...'; }
         try {
-          const raw = await callGeminiWithRetry({
-            contents: [{ parts: [{ text: `"${topic}" kategorisinden Aramızdaki Casus (Impostor) oyunu için herkesin bildiği 1 adet net Türkçe kelime/isim seç. Sadece kelimeyi yaz, başka açıklama yazma.` }] }]
-          });
-          const word = raw.replace(/["'*\n]/g, '').trim().slice(0, 40);
-          if (!word) throw new Error('Kelime üretilemedi');
-          spyStartGame(word, `✨ ${topic}`);
+          const prompt = `"${topic}" konusu için Aramızdaki Casus (Spyfall/Impostor) oyununda kullanılacak herkesin bildiği tek bir Türkçe gizli kelime veya isim öner. Sadece JSON döndür: {"word":"Kelime","category":"Kısa Kategori Adı"}`;
+          const raw = await callGeminiWithRetry({ contents: [{ parts: [{ text: prompt }] }] });
+          const parsed = parseJsonLoose(raw, false);
+          const word = String(parsed?.word || '').trim();
+          const cat = String(parsed?.category || topic).trim();
+          if (!word) throw new Error('Kelime ayrıştırılamadı');
+          spyStartGame(word, cat);
         } catch (err) {
-          showToast(`AI kelime üretemedi (${err.message}), hazır kategoriden başlatabilirsin.`, 'warn');
+          showToast(`AI kelime üretemedi (${err.message}).`, 'warn');
           if (btn) { btn.disabled = false; btn.textContent = '🤖 AI Kelimeyle Başlat'; }
         }
       }
