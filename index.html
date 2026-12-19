@@ -1318,6 +1318,41 @@
         .replace(/'/g, '&#39;');
     }
 
+    // Firebase RTDB anahtarlarında yasaklı (. # $ / [ ]) karakterleri temizler
+    function toSafeFirebaseKey(key) {
+      const cleaned = String(key ?? '')
+        .replace(/[.#$\/\[\]]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return cleaned || 'Oyuncu';
+    }
+
+    function sanitizeWinsByName(obj) {
+      const out = {};
+      if (!obj || typeof obj !== 'object') return out;
+      Object.entries(obj).forEach(([k, v]) => {
+        const sk = toSafeFirebaseKey(k);
+        out[sk] = (out[sk] || 0) + (Number(v) || 0);
+      });
+      return out;
+    }
+
+    // Tüm nesneyi Firebase RTDB'ye uyumlu (undefined ve yasaklı anahtarsız) hale getirir
+    function sanitizeForFirebase(val) {
+      if (val === undefined) return null;
+      if (val === null || typeof val !== 'object') return val;
+      if (Array.isArray(val)) {
+        return val.map(item => (item === undefined ? null : sanitizeForFirebase(item)));
+      }
+      const out = {};
+      Object.keys(val).forEach(k => {
+        if (val[k] === undefined) return;
+        const safeKey = toSafeFirebaseKey(k);
+        out[safeKey] = sanitizeForFirebase(val[k]);
+      });
+      return out;
+    }
+
     function showToast(msg, type = 'info') {
       const container = document.getElementById('toastContainer');
       if (!container) return;
@@ -1843,7 +1878,7 @@
             p1Wins: Number(parsed.p1Wins) || 0,
             p2Wins: Number(parsed.p2Wins) || 0,
             draws: Number(parsed.draws) || 0,
-            winsByName: parsed.winsByName && typeof parsed.winsByName === 'object' ? parsed.winsByName : {},
+            winsByName: parsed.winsByName && typeof parsed.winsByName === 'object' ? sanitizeWinsByName(parsed.winsByName) : {},
             history: Array.isArray(parsed.history) ? parsed.history : []
           };
         }
@@ -2706,7 +2741,8 @@
       }
 
       if (res.winner && res.winner !== 'Berabere') {
-        state.series.winsByName[res.winner] = (state.series.winsByName[res.winner] || 0) + 1;
+        const safeWinnerKey = toSafeFirebaseKey(res.winner);
+        state.series.winsByName[safeWinnerKey] = (state.series.winsByName[safeWinnerKey] || 0) + 1;
       }
 
       const { steal, overpay } = computeMicroAwards();
@@ -3092,7 +3128,7 @@
           p1Wins: Number(data.series.p1Wins) || 0,
           p2Wins: Number(data.series.p2Wins) || 0,
           draws: Number(data.series.draws) || 0,
-          winsByName: data.series.winsByName && typeof data.series.winsByName === 'object' ? data.series.winsByName : {},
+          winsByName: data.series.winsByName && typeof data.series.winsByName === 'object' ? sanitizeWinsByName(data.series.winsByName) : {},
           history: Array.isArray(data.series.history) ? data.series.history : []
         };
       }
@@ -3102,7 +3138,7 @@
       if (isOnline()) {
         renderArena();
         try {
-          const cleanPayload = JSON.parse(JSON.stringify({
+          const cleanPayload = sanitizeForFirebase({
             status: state.roomStatus,
             mode: state.mode,
             selectedTrackKey: state.selectedTrackKey,
@@ -3129,7 +3165,7 @@
             lastJuryResult: state.lastJuryResult,
             matchRecorded: state.matchRecorded,
             series: state.series
-          }));
+          });
           fbDb.ref(`rooms/${state.roomCode}`).set(cleanPayload).catch((err) => {
             showToast(`Online oda senkron hatası: ${err.message}`, 'error');
           });
@@ -4749,13 +4785,13 @@
         renderOnlineBar();
         renderActiveGame();
 
-        const cleanPartyInit = JSON.parse(JSON.stringify({
+        const cleanPartyInit = sanitizeForFirebase({
           game: currentGame,
           hostUid: myUid,
           createdAt: Date.now(),
           members: online.members,
           payload: getGamePayload(currentGame)
-        }));
+        });
 
         fbDb.ref(`party_rooms/${code}`).set(cleanPartyInit).then(() => {
           listenPartyRoom(code);
@@ -4880,7 +4916,7 @@
           return;
         }
         try {
-          const cleanPayload = JSON.parse(JSON.stringify(getGamePayload(currentGame)));
+          const cleanPayload = sanitizeForFirebase(getGamePayload(currentGame));
           fbDb.ref(`party_rooms/${online.roomCode}/payload`).set(cleanPayload).catch(err => {
             showToast(`Parti odası senkron hatası: ${err.message}`, 'error');
           });
