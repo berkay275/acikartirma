@@ -2680,11 +2680,12 @@
 
       const nonLocked = all.filter(i => !i.locked);
       const stealPool = nonLocked.length ? nonLocked : all;
-      const steal = stealPool.slice().sort((a, b) => ((b.power || 70) - b.cost * 3) - ((a.power || 70) - a.cost * 3))[0];
+      const steal = stealPool.slice().sort((a, b) => ((b.power || 70) - b.cost * 2.5) - ((a.power || 70) - a.cost * 2.5))[0];
 
       const paidPool = all.filter(i => i.cost > 0);
+      // Süper yıldızlara yüksek bedel ödemek kazık sayılmaz; düşük/orta kaliteye para harcamak kazık sayılır
       const overpay = paidPool.length
-        ? paidPool.slice().sort((a, b) => (b.cost * 3 - (b.power || 70)) - (a.cost * 3 - (a.power || 70)))[0]
+        ? paidPool.slice().sort((a, b) => ((100 - (b.power || 70)) * 1.6 + b.cost * 1.5) - ((100 - (a.power || 70)) * 1.6 + a.cost * 1.5))[0]
         : null;
 
       return { steal, overpay };
@@ -4325,12 +4326,17 @@
         return `${i}. ${p.name}: ${p.items.map(it => `${it.name}${it.locked ? ' (rakip kitledi)' : ''}`).join(', ')}`;
       });
       return [
-        `Sen ${state.playerCount} oyunculu Açık Artırma oyununda "${jp.name}" (${jp.desc}) karakterinde jüri üyesisin.`,
-        `Kulvar: ${state.trackLabel}.`,
-        `ÖNEMLİ KURAL: Kalan paranın/bütçenin puanlamada HİÇBİR önemi yoktur! Sadece ve sadece kurulan kadroların kalitesine, gücüne ve uyumuna göre puan ver.`,
+        `Sen ${state.playerCount} oyunculu Açık Artırma oyununda "${jp.name}" (${jp.desc}) üslubuyla konuşan jüri üyesisin.`,
+        `Kulvar / Konu: ${state.trackLabel}.`,
+        `KESİN PUANLAMA KURALLARI (ASLA İHLAL ETME):`,
+        `1. PUANLAMA %100 OBJEKTİF VE GERÇEKÇİ OLMALIDIR: Her oyuncunun kadrosundaki maddeleri "${state.trackLabel}" başlığına göre gerçek dünyadaki başarı, kupa, istatistik, kalite ve prestijine göre tek tek değerlendir.`,
+        `2. MİZAH VEYA TROL UĞRUNA PUAN ŞİŞİRME: "Kaos", "eğlence", "ironi", "sempati" gibi sebeplerle bariz şekilde daha zayıf olan kadroya asla daha yüksek puan verme! Gerçek hayatta açık ara daha başarılı ve kaliteli olan kadro mutlaka açık ara daha yüksek puan alıp kazanmalıdır.`,
+        `3. KARAKTER SADECE YORUM ÜSLUBUNDADIR: "${jp.name}" karakteri yalnızca yazdığın yorumların tonunu ve esprisini belirler; objektif sıralamayı ve puan adaletini asla bozmaz.`,
+        `4. KALAN PARA ÖNEMSİZ: Kalan paranın/bütçenin puanlamada HİÇBİR önemi yoktur; sadece kadrodaki maddelerin gerçek kalitesine göre 100 üzerinden puan ver.`,
+        `5. KAZANAN TUTARLILIĞI: "winner" alanı mutlaka "scores" dizisinde en yüksek puanı alan oyuncunun tam adı olmalıdır (eşitlikte "Berabere").`,
+        `KADROLAR:`,
         ...playerLines,
-        `Tüm kadroları esprili ve çarpıcı şekilde yorumla, her oyuncuya 100 üzerinden puan ver ve kazananı ilan et!`,
-        `Sadece JSON döndür: {"winner":"Kazanan Adı","shortSummary":"Tek cümle özet","scores":[{"playerNum":1,"name":"Oyuncu Adı","score":85,"comment":"Kısa esprili yorum"}]}`
+        `Sadece geçerli JSON döndür: {"winner":"Kazanan Adı","shortSummary":"Tek cümle özet","scores":[{"playerNum":1,"name":"Oyuncu Adı","score":85,"comment":"Kısa esprili ama gerçekçi yorum"}]}`
       ].join('\n');
     }
 
@@ -4438,13 +4444,19 @@
           };
         });
 
+        // Kazanan isminin her zaman en yüksek puanlı oyuncuyla tutarlı olmasını garanti et
+        const sortedScores = scores.slice().sort((a, b) => b.score - a.score);
+        const computedWinner = (sortedScores.length >= 2 && sortedScores[0].score === sortedScores[1].score)
+          ? 'Berabere'
+          : (sortedScores[0]?.name || String(parsed.winner || 'Berabere'));
+
         const finalRes = {
           personaName: `${jp.icon} ${jp.name}`,
           source: 'Canlı Yapay Zeka Jürisi',
           p1Score: scores[0]?.score || 0,
           p2Score: scores[1]?.score || 0,
           scores,
-          winner: String(parsed.winner || 'Berabere'),
+          winner: computedWinner,
           shortSummary: String(parsed.shortSummary || ''),
           p1Comment: scores[0]?.comment || '',
           p2Comment: scores[1]?.comment || ''
